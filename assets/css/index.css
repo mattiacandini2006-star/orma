@@ -26,6 +26,18 @@
   initial-value: 400;
 }
 
+@property --title-light {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --title-bold {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
 :root {
   --color-black: #333333;
   --color-white: #ffffff;
@@ -122,16 +134,19 @@ a {
   display: inline-flex;
   align-items: center;
   text-decoration: none;
-  color: var(--color-white);
+  color: var(--logo-color, var(--color-white));
   font-family: var(--font-display);
   font-size: 22px;
   line-height: 1;
   height: 40px;
+  transition: color 0.35s cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
-.site-logo img {
+.site-logo img,
+.site-logo svg {
   height: 40px;
   width: auto;
+  display: block;
   object-fit: contain;
   transform: scale(1);
   transform-origin: center center;
@@ -141,7 +156,10 @@ a {
 
 .site-logo:hover img,
 .site-logo:active img,
-.site-logo:focus-visible img {
+.site-logo:focus-visible img,
+.site-logo:hover svg,
+.site-logo:active svg,
+.site-logo:focus-visible svg {
   transform: scale(1.1);
 }
 
@@ -187,9 +205,11 @@ a {
   line-height: 1;
   text-transform: uppercase;
   text-decoration: none;
-  color: var(--color-white);
+  color: var(--menu-color, var(--color-white));
   white-space: nowrap;
-  transition: --menu-wght 0.48s cubic-bezier(0.25, 0.1, 0.25, 1);
+  transition:
+    --menu-wght 0.48s cubic-bezier(0.25, 0.1, 0.25, 1),
+    color 0.35s cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
 .site-menu a:hover,
@@ -402,7 +422,28 @@ a {
   pointer-events: none;
 }
 
+@keyframes orma-title-weight {
+  0%,
+  100% {
+    --title-light: 2.2px;
+    --title-bold: 0px;
+    transform: scaleX(0.985);
+  }
+  25%,
+  75% {
+    --title-light: 0px;
+    --title-bold: 0px;
+    transform: scaleX(1);
+  }
+  50% {
+    --title-light: 0px;
+    --title-bold: 3.6px;
+    transform: scaleX(1.025);
+  }
+}
+
 .orma-page-opening__title {
+  position: relative;
   grid-column: 1 / -1;
   justify-self: start;
   font-family: var(--font-display);
@@ -412,6 +453,20 @@ a {
   text-transform: uppercase;
   color: var(--color-white);
   margin: 0;
+  transform-origin: left bottom;
+  -webkit-text-stroke: var(--title-light) var(--color-black);
+  paint-order: fill stroke;
+  animation: orma-title-weight 4.5s ease-in-out infinite;
+}
+
+.orma-page-opening__title::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  color: transparent;
+  -webkit-text-stroke: var(--title-bold) var(--color-white);
+  paint-order: stroke fill;
+  pointer-events: none;
 }
 
 .orma-section:has(.orma-page-opening) + .orma-section:has(.orma-large-text, .orma-text) {

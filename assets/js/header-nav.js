@@ -36,26 +36,48 @@
     delete btn.dataset.ctaColor;
   }
 
+  function applyTextAccentColor(el, cssVar) {
+    const color = pickCtaColor(el.dataset.accentLastColor);
+    el.dataset.accentLastColor = color;
+    el.style.setProperty(cssVar, color);
+  }
+
+  function clearTextAccentColor(el, cssVar) {
+    el.style.removeProperty(cssVar);
+  }
+
   document.addEventListener('pointerover', (event) => {
     const btn = event.target.closest('.orma-button');
-    if (!btn) {
-      return;
+    if (btn && (!event.relatedTarget || !btn.contains(event.relatedTarget))) {
+      applyCtaHoverColor(btn);
     }
-    if (event.relatedTarget && btn.contains(event.relatedTarget)) {
-      return;
+
+    const menuLink = event.target.closest('.site-menu a');
+    if (menuLink && (!event.relatedTarget || !menuLink.contains(event.relatedTarget))) {
+      applyTextAccentColor(menuLink, '--menu-color');
     }
-    applyCtaHoverColor(btn);
+
+    const logo = event.target.closest('.site-logo');
+    if (logo && (!event.relatedTarget || !logo.contains(event.relatedTarget))) {
+      applyTextAccentColor(logo, '--logo-color');
+    }
   });
 
   document.addEventListener('pointerout', (event) => {
     const btn = event.target.closest('.orma-button');
-    if (!btn) {
-      return;
+    if (btn && (!event.relatedTarget || !btn.contains(event.relatedTarget))) {
+      clearCtaHoverColor(btn);
     }
-    if (event.relatedTarget && btn.contains(event.relatedTarget)) {
-      return;
+
+    const menuLink = event.target.closest('.site-menu a');
+    if (menuLink && (!event.relatedTarget || !menuLink.contains(event.relatedTarget))) {
+      clearTextAccentColor(menuLink, '--menu-color');
     }
-    clearCtaHoverColor(btn);
+
+    const logo = event.target.closest('.site-logo');
+    if (logo && (!event.relatedTarget || !logo.contains(event.relatedTarget))) {
+      clearTextAccentColor(logo, '--logo-color');
+    }
   });
 
   document.addEventListener('focusin', (event) => {
@@ -63,12 +85,32 @@
     if (btn && !btn.dataset.ctaColor) {
       applyCtaHoverColor(btn);
     }
+
+    const menuLink = event.target.closest('.site-menu a');
+    if (menuLink) {
+      applyTextAccentColor(menuLink, '--menu-color');
+    }
+
+    const logo = event.target.closest('.site-logo');
+    if (logo) {
+      applyTextAccentColor(logo, '--logo-color');
+    }
   });
 
   document.addEventListener('focusout', (event) => {
     const btn = event.target.closest('.orma-button');
     if (btn) {
       clearCtaHoverColor(btn);
+    }
+
+    const menuLink = event.target.closest('.site-menu a');
+    if (menuLink) {
+      clearTextAccentColor(menuLink, '--menu-color');
+    }
+
+    const logo = event.target.closest('.site-logo');
+    if (logo) {
+      clearTextAccentColor(logo, '--logo-color');
     }
   });
 
