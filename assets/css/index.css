@@ -456,7 +456,7 @@ a {
   transform-origin: left bottom;
   -webkit-text-stroke: var(--title-light) var(--color-black);
   paint-order: fill stroke;
-  animation: orma-title-weight 4.5s ease-in-out infinite;
+  animation: orma-title-weight 2.6s ease-in-out infinite;
 }
 
 .orma-page-opening__title::after {
