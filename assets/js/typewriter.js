@@ -126,8 +126,8 @@
     const chars = item.chars;
     const total = chars.length;
 
-    // Slightly slower, crisp sequential speed (~28ms/char, capped ~1150ms for long paragraphs)
-    const targetDuration = Math.min(1150, Math.max(200, total * 28));
+    // Crisp sequential speed (~20ms/char, capped ~800ms for long paragraphs)
+    const targetDuration = Math.min(800, Math.max(140, total * 20));
     const msPerChar = targetDuration / total;
     const trailSteps = 3;
     const totalSteps = total + trailSteps;
