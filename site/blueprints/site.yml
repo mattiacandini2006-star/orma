@@ -32,10 +32,16 @@ tabs:
     label: Footer
     icon: box
     fields:
+      footerLogo:
+        label: Logo del footer
+        type: filepicker
+        multiple: false
+        uploads: logo
+        help: Carica o seleziona l'immagine del logo da mostrare nel footer (SVG, PNG, JPG o WebP).
       footerInfo:
-        label: Footer del sito
-        type: info
-        text: Il footer è attualmente vuoto (rettangolo #333333 alto 377px con sfumatura standard sul lato superiore). I contenuti potranno essere aggiunti qui in seguito.
+        label: Informazioni
+        type: writer
+        placeholder: Inserisci le informazioni del footer (contatti, indirizzo, crediti, link…)
 
   settings:
     label: Impostazioni
