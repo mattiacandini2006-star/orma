@@ -1,5 +1,75 @@
 (() => {
+  const CTA_COLORS = ['#3D4DF3', '#F84A25', '#FFE733'];
   let activeController = null;
+  let activeWipe = null;
+  let cursorX = window.innerWidth / 2;
+  let cursorY = window.innerHeight / 2;
+
+  window.addEventListener(
+    'pointermove',
+    (event) => {
+      cursorX = event.clientX;
+      cursorY = event.clientY;
+    },
+    { passive: true }
+  );
+
+  function pickCtaColor(prevColor) {
+    const pool = prevColor
+      ? CTA_COLORS.filter((c) => c !== prevColor)
+      : CTA_COLORS;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  function applyCtaHoverColor(btn) {
+    const color = pickCtaColor(btn.dataset.ctaLastColor);
+    btn.dataset.ctaColor = color;
+    btn.dataset.ctaLastColor = color;
+    btn.style.setProperty('--cta-bg', color);
+    btn.style.setProperty('--cta-color', color === '#FFE733' ? '#333333' : '#ffffff');
+  }
+
+  function clearCtaHoverColor(btn) {
+    btn.style.removeProperty('--cta-bg');
+    btn.style.removeProperty('--cta-color');
+    delete btn.dataset.ctaColor;
+  }
+
+  document.addEventListener('pointerover', (event) => {
+    const btn = event.target.closest('.orma-button');
+    if (!btn) {
+      return;
+    }
+    if (event.relatedTarget && btn.contains(event.relatedTarget)) {
+      return;
+    }
+    applyCtaHoverColor(btn);
+  });
+
+  document.addEventListener('pointerout', (event) => {
+    const btn = event.target.closest('.orma-button');
+    if (!btn) {
+      return;
+    }
+    if (event.relatedTarget && btn.contains(event.relatedTarget)) {
+      return;
+    }
+    clearCtaHoverColor(btn);
+  });
+
+  document.addEventListener('focusin', (event) => {
+    const btn = event.target.closest('.orma-button');
+    if (btn && !btn.dataset.ctaColor) {
+      applyCtaHoverColor(btn);
+    }
+  });
+
+  document.addEventListener('focusout', (event) => {
+    const btn = event.target.closest('.orma-button');
+    if (btn) {
+      clearCtaHoverColor(btn);
+    }
+  });
 
   function normalizePath(url) {
     const path = url.pathname.replace(/\/+$/, '');
@@ -73,6 +143,89 @@
     });
   }
 
+  function maxRadiusFrom(x, y) {
+    const dx = Math.max(x, window.innerWidth - x);
+    const dy = Math.max(y, window.innerHeight - y);
+    return Math.hypot(dx, dy) + 32;
+  }
+
+  function animateCircle(el, { fromRadius, toRadius, duration, ease, getCenter }) {
+    return new Promise((resolve) => {
+      const start = performance.now();
+
+      function step(now) {
+        if (!el.isConnected) {
+          resolve();
+          return;
+        }
+        const t = Math.min(1, (now - start) / duration);
+        const eased = ease(t);
+        const radius = fromRadius + (toRadius - fromRadius) * eased;
+        const { x, y } = getCenter();
+        el.style.clipPath = `circle(${Math.max(0, radius).toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`;
+
+        if (t < 1) {
+          requestAnimationFrame(step);
+        } else {
+          resolve();
+        }
+      }
+
+      requestAnimationFrame(step);
+    });
+  }
+
+  const easeOutQuart = (t) => 1 - Math.pow(1 - t, 4);
+  const easeInOutCubic = (t) =>
+    t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+  async function fetchDocument(url, signal) {
+    const response = await fetch(url.href, {
+      signal,
+      headers: { 'X-Requested-With': 'orma-nav' },
+    });
+
+    if (!response.ok) {
+      return null;
+    }
+
+    const html = await response.text();
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const nextMain = doc.querySelector('main.site-main');
+    if (!nextMain) {
+      return null;
+    }
+
+    return { doc, nextMain };
+  }
+
+  function applyDocument(url, { doc, nextMain }, push) {
+    const currentMain = document.querySelector('main.site-main');
+    if (!currentMain) {
+      window.location.href = url.href;
+      return false;
+    }
+
+    currentMain.replaceWith(nextMain);
+    document.title = doc.title;
+    syncHeaderFromDoc(doc);
+    window.dispatchEvent(new CustomEvent('orma:navigate'));
+
+    if (push) {
+      window.history.pushState({ url: url.href }, '', url.href);
+    }
+
+    if (url.hash) {
+      const target = document.getElementById(url.hash.slice(1));
+      if (target) {
+        target.scrollIntoView();
+        return true;
+      }
+    }
+    window.scrollTo(0, 0);
+    return true;
+  }
+
   async function navigate(url, { push = true } = {}) {
     if (activeController) {
       activeController.abort();
@@ -82,48 +235,84 @@
     optimisticHeaderUpdate(url);
 
     try {
-      const response = await fetch(url.href, {
-        signal: activeController.signal,
-        headers: { 'X-Requested-With': 'orma-nav' },
-      });
-
-      if (!response.ok) {
+      const result = await fetchDocument(url, activeController.signal);
+      if (!result) {
         window.location.href = url.href;
         return;
       }
-
-      const html = await response.text();
-      const doc = new DOMParser().parseFromString(html, 'text/html');
-      const nextMain = doc.querySelector('main.site-main');
-      const currentMain = document.querySelector('main.site-main');
-
-      if (!nextMain || !currentMain) {
-        window.location.href = url.href;
-        return;
-      }
-
-      currentMain.replaceWith(nextMain);
-      document.title = doc.title;
-      syncHeaderFromDoc(doc);
-      window.dispatchEvent(new CustomEvent('orma:navigate'));
-
-      if (push) {
-        window.history.pushState({ url: url.href }, '', url.href);
-      }
-
-      if (url.hash) {
-        const target = document.getElementById(url.hash.slice(1));
-        if (target) {
-          target.scrollIntoView();
-          return;
-        }
-      }
-      window.scrollTo(0, 0);
+      applyDocument(url, result, push);
     } catch (error) {
       if (error.name === 'AbortError') {
         return;
       }
       window.location.href = url.href;
+    }
+  }
+
+  async function navigateWithCtaWipe(url, color, originX, originY) {
+    if (activeController) {
+      activeController.abort();
+    }
+    activeController = new AbortController();
+
+    if (activeWipe && activeWipe.isConnected) {
+      activeWipe.remove();
+    }
+
+    const wipe = document.createElement('div');
+    wipe.className = 'orma-cta-wipe';
+    wipe.style.backgroundColor = color;
+    wipe.style.clipPath = `circle(0px at ${originX}px ${originY}px)`;
+    document.body.appendChild(wipe);
+    activeWipe = wipe;
+
+    const expandRadius = maxRadiusFrom(originX, originY);
+
+    const expandPromise = animateCircle(wipe, {
+      fromRadius: 0,
+      toRadius: expandRadius,
+      duration: 520,
+      ease: easeOutQuart,
+      getCenter: () => ({ x: originX, y: originY }),
+    });
+
+    const fetchPromise = fetchDocument(url, activeController.signal).catch((err) => {
+      if (err.name === 'AbortError') {
+        return 'aborted';
+      }
+      return null;
+    });
+
+    const [, result] = await Promise.all([expandPromise, fetchPromise]);
+
+    if (result === 'aborted') {
+      wipe.remove();
+      return;
+    }
+
+    if (!result) {
+      window.location.href = url.href;
+      return;
+    }
+
+    // Swap the new page underneath the solid color overlay
+    applyDocument(url, result, true);
+
+    // Brief hold at full color, then absorb into the live cursor position
+    await new Promise((r) => setTimeout(r, 70));
+
+    const shrinkStartRadius = maxRadiusFrom(cursorX, cursorY);
+    await animateCircle(wipe, {
+      fromRadius: shrinkStartRadius,
+      toRadius: 0,
+      duration: 560,
+      ease: easeInOutCubic,
+      getCenter: () => ({ x: cursorX, y: cursorY }),
+    });
+
+    wipe.remove();
+    if (activeWipe === wipe) {
+      activeWipe = null;
     }
   }
 
@@ -179,6 +368,19 @@
     }
 
     event.preventDefault();
+
+    if (link.classList.contains('orma-button')) {
+      const rect = link.getBoundingClientRect();
+      const hasPointerCoords = event.clientX !== 0 || event.clientY !== 0;
+      const originX = hasPointerCoords ? event.clientX : rect.left + rect.width / 2;
+      const originY = hasPointerCoords ? event.clientY : rect.top + rect.height / 2;
+      cursorX = originX;
+      cursorY = originY;
+      const color = link.dataset.ctaColor || pickCtaColor();
+      navigateWithCtaWipe(url, color, originX, originY);
+      return;
+    }
+
     navigate(url, { push: true });
   });
 

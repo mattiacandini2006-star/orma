@@ -328,13 +328,15 @@ a {
 
 .orma-button {
   --cta-wght: 400;
+  --cta-bg: var(--color-white);
+  --cta-color: var(--color-black);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   height: 40px;
   width: calc((100% - var(--grid-gutter)) / 2);
-  background-color: var(--color-white);
-  color: var(--color-black);
+  background-color: var(--cta-bg);
+  color: var(--cta-color);
   font-family: var(--font-body);
   font-weight: var(--cta-wght);
   font-variation-settings: 'wght' var(--cta-wght);
@@ -344,7 +346,11 @@ a {
   text-decoration: none;
   text-align: center;
   white-space: nowrap;
-  transition: --cta-wght 0.48s cubic-bezier(0.25, 0.1, 0.25, 1);
+  cursor: pointer;
+  transition:
+    --cta-wght 0.48s cubic-bezier(0.25, 0.1, 0.25, 1),
+    background-color 0.35s cubic-bezier(0.25, 0.1, 0.25, 1),
+    color 0.35s cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
 .orma-button:hover,
@@ -352,6 +358,14 @@ a {
 .orma-button:active {
   --cta-wght: 900;
   text-decoration: none;
+}
+
+.orma-cta-wipe {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  pointer-events: none;
+  will-change: clip-path;
 }
 
 /* Page Opening Block */
