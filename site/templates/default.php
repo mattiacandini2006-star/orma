@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><?= $page->title()->esc() ?> — <?= $site->title()->esc() ?></title>
   <?= css('assets/css/index.css') ?>
+  <?= js('assets/js/header-nav.js', ['defer' => true]) ?>
 </head>
 <body>
   <?php snippet('header') ?>
