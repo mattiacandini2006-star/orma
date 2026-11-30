@@ -221,19 +221,23 @@ a {
 .orma-page-opening {
   position: relative;
   width: 100%;
-  height: 60vh;
-  min-height: 360px;
+  height: 80vh;
+  min-height: 440px;
   background: linear-gradient(
     to bottom,
-    var(--color-black) 0%,
-    var(--color-black) 70%,
-    var(--color-white) 100%
+    rgba(51, 51, 51, 1) 0%,
+    rgba(51, 51, 51, 1) calc(100% - 100px),
+    rgba(51, 51, 51, 0.96) calc(100% - 78px),
+    rgba(51, 51, 51, 0.72) calc(100% - 57px),
+    rgba(51, 51, 51, 0.35) calc(100% - 35px),
+    rgba(51, 51, 51, 0.1) calc(100% - 17px),
+    rgba(51, 51, 51, 0) 100%
   );
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--grid-gutter);
   align-items: end;
-  padding: calc(var(--header-height) + 40px) var(--page-padding) 16vh;
+  padding: calc(var(--header-height) + 40px) var(--page-padding) 140px;
 }
 
 .orma-page-opening::before {
