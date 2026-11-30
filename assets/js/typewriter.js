@@ -141,7 +141,7 @@
       const next = queue.shift();
       if (next && !next.done && next.el.isConnected) {
         const total = next.chars.length;
-        const targetDuration = Math.min(760, Math.max(150, total * 18));
+        const targetDuration = Math.min(1250, Math.max(240, total * 30));
         next.msPerChar = targetDuration / total;
         next.startTime = now;
         next.resolvedCount = 0;
@@ -169,8 +169,8 @@
       startNextItem(now);
     }
 
-    // Chaotically mutate unresolved letters & colors ~every 50ms
-    const shouldScramble = now - lastScrambleTime >= 50;
+    // Chaotically mutate unresolved letters & colors ~every 110ms
+    const shouldScramble = now - lastScrambleTime >= 110;
     if (shouldScramble) {
       lastScrambleTime = now;
       activeScrambling.forEach((item) => {
@@ -181,10 +181,10 @@
         const chars = item.chars;
         for (let i = item.resolvedCount; i < chars.length; i++) {
           const entry = chars[i];
-          if (Math.random() < 0.72) {
+          if (Math.random() < 0.55) {
             entry.el.textContent = randomCharFor(entry.orig);
           }
-          if (Math.random() < 0.65) {
+          if (Math.random() < 0.55) {
             entry.el.style.color = randomColor();
           }
         }
