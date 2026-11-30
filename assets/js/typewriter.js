@@ -26,7 +26,8 @@
   let currentRaf = null;
   let flushTimer = null;
   let mainObserver = null;
-  let chromeObserver = null;
+  let headerObserver = null;
+  let footerObserver = null;
 
   function pickColor(prevColor) {
     if (prevColor && Math.random() < 0.25) {
@@ -35,13 +36,8 @@
     return TRAIL_COLORS[Math.floor(Math.random() * TRAIL_COLORS.length)];
   }
 
-  function prepareElement(el, scope, priority) {
-    if (el.dataset.twPrepared === '1') {
-      return null;
-    }
-    el.dataset.twPrepared = '1';
-
-    const originalHTML = el.innerHTML;
+  function wrapChars(el, originalHTML) {
+    el.innerHTML = originalHTML;
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
     const textNodes = [];
     let node;
@@ -49,10 +45,6 @@
       if (node.nodeValue && node.nodeValue.length > 0) {
         textNodes.push(node);
       }
-    }
-
-    if (textNodes.length === 0) {
-      return null;
     }
 
     const visibleChars = [];
@@ -81,7 +73,18 @@
       textNode.parentNode.replaceChild(frag, textNode);
     });
 
-    if (visibleChars.length === 0) {
+    return visibleChars;
+  }
+
+  function prepareElement(el, scope, priority, repeatable) {
+    if (el.dataset.twPrepared === '1') {
+      return null;
+    }
+    el.dataset.twPrepared = '1';
+
+    const originalHTML = el.innerHTML;
+    const chars = wrapChars(el, originalHTML);
+    if (chars.length === 0) {
       return null;
     }
 
@@ -89,11 +92,42 @@
       el,
       scope,
       priority,
+      repeatable,
       originalHTML,
-      chars: visibleChars,
+      chars,
       queued: false,
       done: false,
+      hidden: true,
     };
+  }
+
+  function resetItem(item) {
+    if (!item.repeatable || !item.el.isConnected) {
+      return;
+    }
+
+    // If currently typing, stop it and move to next in queue
+    if (currentItem === item) {
+      if (currentRaf) {
+        cancelAnimationFrame(currentRaf);
+        currentRaf = null;
+      }
+      currentItem = null;
+      runNext();
+    }
+
+    // Remove from queue if waiting
+    const idx = queue.indexOf(item);
+    if (idx !== -1) {
+      queue.splice(idx, 1);
+    }
+
+    if (!item.hidden) {
+      item.chars = wrapChars(item.el, item.originalHTML);
+      item.hidden = true;
+    }
+    item.queued = false;
+    item.done = false;
   }
 
   function sortQueue() {
@@ -123,6 +157,7 @@
     }
 
     currentItem = item;
+    item.hidden = false;
     const chars = item.chars;
     const total = chars.length;
 
@@ -208,15 +243,22 @@
       (entries) => {
         let added = false;
         entries.forEach((entry) => {
-          if (!entry.isIntersecting) {
+          const item = itemMap.get(entry.target);
+          if (!item) {
             return;
           }
-          const item = itemMap.get(entry.target);
-          if (item && !item.queued && !item.done) {
-            observer.unobserve(entry.target);
-            item.queued = true;
-            queue.push(item);
-            added = true;
+
+          if (entry.isIntersecting) {
+            if (!item.queued && !item.done) {
+              if (!item.repeatable) {
+                observer.unobserve(entry.target);
+              }
+              item.queued = true;
+              queue.push(item);
+              added = true;
+            }
+          } else if (item.repeatable) {
+            resetItem(item);
           }
         });
 
@@ -225,8 +267,8 @@
         }
       },
       {
-        threshold: 0.05,
-        rootMargin: '0px 0px -10px 0px',
+        threshold: 0.01,
+        rootMargin: '0px',
       }
     );
 
@@ -235,26 +277,30 @@
   }
 
   function initChrome() {
-    const items = [];
+    const headerItems = [];
     document.querySelectorAll(HEADER_SELECTOR).forEach((el) => {
       if (el.textContent && el.textContent.trim().length > 0) {
-        const prepared = prepareElement(el, 'chrome', 0);
+        const prepared = prepareElement(el, 'chrome', 0, false);
         if (prepared) {
-          items.push(prepared);
+          headerItems.push(prepared);
         }
       }
     });
+    if (headerItems.length > 0) {
+      headerObserver = observeElements(headerItems);
+    }
+
+    const footerItems = [];
     document.querySelectorAll(FOOTER_SELECTOR).forEach((el) => {
       if (el.textContent && el.textContent.trim().length > 0) {
-        const prepared = prepareElement(el, 'chrome', 2);
+        const prepared = prepareElement(el, 'chrome', 2, true);
         if (prepared) {
-          items.push(prepared);
+          footerItems.push(prepared);
         }
       }
     });
-
-    if (items.length > 0) {
-      chromeObserver = observeElements(items);
+    if (footerItems.length > 0) {
+      footerObserver = observeElements(footerItems);
     }
   }
 
@@ -268,7 +314,6 @@
       mainObserver = null;
     }
 
-    // Cancel running main animation if navigating away mid-type
     if (currentItem && currentItem.scope === 'main') {
       if (currentRaf) {
         cancelAnimationFrame(currentRaf);
@@ -277,7 +322,6 @@
       currentItem = null;
     }
 
-    // Remove pending main items from queue, keep chrome items
     for (let i = queue.length - 1; i >= 0; i--) {
       if (queue[i].scope === 'main') {
         queue.splice(i, 1);
@@ -292,7 +336,7 @@
     const items = [];
     main.querySelectorAll(MAIN_SELECTOR).forEach((el) => {
       if (el.textContent && el.textContent.trim().length > 0) {
-        const prepared = prepareElement(el, 'main', 1);
+        const prepared = prepareElement(el, 'main', 1, true);
         if (prepared) {
           items.push(prepared);
         }
