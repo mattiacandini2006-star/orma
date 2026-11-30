@@ -273,6 +273,18 @@ a {
   text-align: left;
 }
 
+.orma-section--dark .orma-grid:has(> .orma-column:nth-child(2):last-child) > .orma-column:nth-child(1) {
+  grid-column: 1 / span 5;
+}
+
+.orma-section--dark .orma-grid:has(> .orma-column:nth-child(2):last-child) > .orma-column:nth-child(2) {
+  grid-column: 7 / span 5;
+}
+
+.orma-section--dark .orma-grid:has(> .orma-column:nth-child(2):last-child) .orma-button {
+  width: calc(60% - var(--grid-gutter) * 0.4);
+}
+
 .orma-section--dark .orma-heading {
   font-family: var(--font-display);
   font-weight: 400;
@@ -711,7 +723,9 @@ h3,
     font-size: clamp(2.5rem, 12vw, 4rem);
   }
 
-  .orma-column {
+  .orma-column,
+  .orma-section--dark .orma-grid:has(> .orma-column:nth-child(2):last-child) > .orma-column:nth-child(1),
+  .orma-section--dark .orma-grid:has(> .orma-column:nth-child(2):last-child) > .orma-column:nth-child(2) {
     grid-column: span 12;
   }
 
@@ -723,7 +737,8 @@ h3,
     margin-top: 40px;
   }
 
-  .orma-button {
+  .orma-button,
+  .orma-section--dark .orma-grid:has(> .orma-column:nth-child(2):last-child) .orma-button {
     width: 100%;
   }
 
