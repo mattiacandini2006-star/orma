@@ -1,5 +1,9 @@
 (() => {
-  const TRAIL_COLORS = ['#3D4DF3', '#F84A25', '#FFE733'];
+  const CHAOS_COLORS = ['#3D4DF3', '#F84A25', '#FFE733'];
+  const UPPER_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const LOWER_CHARS = 'abcdefghijklmnopqrstuvwxyz';
+  const DIGIT_CHARS = '0123456789';
+
   const MAIN_SELECTOR = [
     '.orma-page-opening__title',
     '.orma-heading',
@@ -22,18 +26,31 @@
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const queue = [];
+  const activeScrambling = new Set();
   let currentItem = null;
-  let currentRaf = null;
+  let loopRaf = null;
+  let lastScrambleTime = 0;
   let flushTimer = null;
   let mainObserver = null;
   let headerObserver = null;
   let footerObserver = null;
 
-  function pickColor(prevColor) {
-    if (prevColor && Math.random() < 0.25) {
-      return prevColor;
+  function randomColor() {
+    return CHAOS_COLORS[Math.floor(Math.random() * CHAOS_COLORS.length)];
+  }
+
+  function randomCharFor(original) {
+    if (/[A-ZÀ-ÖØ-Þ]/.test(original)) {
+      return UPPER_CHARS[Math.floor(Math.random() * UPPER_CHARS.length)];
     }
-    return TRAIL_COLORS[Math.floor(Math.random() * TRAIL_COLORS.length)];
+    if (/[a-zà-öø-ÿ]/.test(original)) {
+      return LOWER_CHARS[Math.floor(Math.random() * LOWER_CHARS.length)];
+    }
+    if (/[0-9]/.test(original)) {
+      return DIGIT_CHARS[Math.floor(Math.random() * DIGIT_CHARS.length)];
+    }
+    // Punctuation or symbols occasionally glitch into letters too
+    return LOWER_CHARS[Math.floor(Math.random() * LOWER_CHARS.length)];
   }
 
   function wrapChars(el, originalHTML) {
@@ -47,33 +64,29 @@
       }
     }
 
-    const visibleChars = [];
-    let prevColor = null;
+    const chars = [];
 
     textNodes.forEach((textNode) => {
       const frag = document.createDocumentFragment();
-      const chars = Array.from(textNode.nodeValue);
+      const letters = Array.from(textNode.nodeValue);
 
-      chars.forEach((ch) => {
-        const span = document.createElement('span');
-        span.className = /\s/.test(ch) ? 'tw-char tw-space' : 'tw-char';
-        span.textContent = ch;
-        span.style.visibility = 'hidden';
-
+      letters.forEach((ch) => {
         if (/\s/.test(ch)) {
-          visibleChars.push({ el: span, isSpace: true, color: null });
+          frag.appendChild(document.createTextNode(ch));
         } else {
-          const color = pickColor(prevColor);
-          prevColor = color;
-          visibleChars.push({ el: span, isSpace: false, color });
+          const span = document.createElement('span');
+          span.className = 'tw-char';
+          span.textContent = randomCharFor(ch);
+          span.style.color = randomColor();
+          frag.appendChild(span);
+          chars.push({ el: span, orig: ch, resolved: false });
         }
-        frag.appendChild(span);
       });
 
       textNode.parentNode.replaceChild(frag, textNode);
     });
 
-    return visibleChars;
+    return chars;
   }
 
   function prepareElement(el, scope, priority, repeatable) {
@@ -97,37 +110,11 @@
       chars,
       queued: false,
       done: false,
-      hidden: true,
+      scrambled: true,
+      resolvedCount: 0,
+      startTime: null,
+      msPerChar: 18,
     };
-  }
-
-  function resetItem(item) {
-    if (!item.repeatable || !item.el.isConnected) {
-      return;
-    }
-
-    // If currently typing, stop it and move to next in queue
-    if (currentItem === item) {
-      if (currentRaf) {
-        cancelAnimationFrame(currentRaf);
-        currentRaf = null;
-      }
-      currentItem = null;
-      runNext();
-    }
-
-    // Remove from queue if waiting
-    const idx = queue.indexOf(item);
-    if (idx !== -1) {
-      queue.splice(idx, 1);
-    }
-
-    if (!item.hidden) {
-      item.chars = wrapChars(item.el, item.originalHTML);
-      item.hidden = true;
-    }
-    item.queued = false;
-    item.done = false;
   }
 
   function sortQueue() {
@@ -144,84 +131,128 @@
     });
   }
 
-  function runNext() {
+  function startNextItem(now) {
     if (currentItem || queue.length === 0) {
       return;
     }
 
     sortQueue();
-    const item = queue.shift();
-    if (!item || item.done || !item.el.isConnected) {
-      runNext();
+    while (queue.length > 0) {
+      const next = queue.shift();
+      if (next && !next.done && next.el.isConnected) {
+        const total = next.chars.length;
+        const targetDuration = Math.min(760, Math.max(150, total * 18));
+        next.msPerChar = targetDuration / total;
+        next.startTime = now;
+        next.resolvedCount = 0;
+        currentItem = next;
+        activeScrambling.add(next);
+        return;
+      }
+    }
+  }
+
+  function ensureLoop() {
+    if (loopRaf !== null) {
+      return;
+    }
+    if (!currentItem && activeScrambling.size === 0 && queue.length === 0) {
+      return;
+    }
+    loopRaf = requestAnimationFrame(tick);
+  }
+
+  function tick(now) {
+    loopRaf = null;
+
+    if (!currentItem && queue.length > 0) {
+      startNextItem(now);
+    }
+
+    // Chaotically mutate unresolved letters & colors ~every 50ms
+    const shouldScramble = now - lastScrambleTime >= 50;
+    if (shouldScramble) {
+      lastScrambleTime = now;
+      activeScrambling.forEach((item) => {
+        if (item.done || !item.el.isConnected) {
+          activeScrambling.delete(item);
+          return;
+        }
+        const chars = item.chars;
+        for (let i = item.resolvedCount; i < chars.length; i++) {
+          const entry = chars[i];
+          if (Math.random() < 0.72) {
+            entry.el.textContent = randomCharFor(entry.orig);
+          }
+          if (Math.random() < 0.65) {
+            entry.el.style.color = randomColor();
+          }
+        }
+      });
+    }
+
+    // Advance decryption wave on the active item
+    if (currentItem) {
+      const item = currentItem;
+      if (!item.el.isConnected) {
+        activeScrambling.delete(item);
+        currentItem = null;
+      } else {
+        const elapsed = now - item.startTime;
+        const targetResolved = Math.min(
+          item.chars.length,
+          Math.floor(elapsed / item.msPerChar) + 1
+        );
+
+        while (item.resolvedCount < targetResolved) {
+          const entry = item.chars[item.resolvedCount];
+          entry.el.textContent = entry.orig;
+          entry.el.style.color = '';
+          entry.resolved = true;
+          item.resolvedCount++;
+        }
+
+        if (item.resolvedCount >= item.chars.length) {
+          item.done = true;
+          item.scrambled = false;
+          item.el.innerHTML = item.originalHTML;
+          item.el.dataset.twDone = '1';
+          activeScrambling.delete(item);
+          currentItem = null;
+          startNextItem(now);
+        }
+      }
+    }
+
+    if (currentItem || activeScrambling.size > 0 || queue.length > 0) {
+      loopRaf = requestAnimationFrame(tick);
+    }
+  }
+
+  function resetItem(item) {
+    if (!item.repeatable || !item.el.isConnected) {
       return;
     }
 
-    currentItem = item;
-    item.hidden = false;
-    const chars = item.chars;
-    const total = chars.length;
+    activeScrambling.delete(item);
 
-    // Crisp sequential speed (~20ms/char, capped ~800ms for long paragraphs)
-    const targetDuration = Math.min(800, Math.max(140, total * 20));
-    const msPerChar = targetDuration / total;
-    const trailSteps = 3;
-    const totalSteps = total + trailSteps;
-
-    const nonSpaceRevealed = [];
-    let currentIndex = 0;
-    let startTime = null;
-
-    function applyTrail(endOffset) {
-      const len = nonSpaceRevealed.length;
-      const trailStart = Math.max(0, len - 3 + endOffset);
-
-      for (let i = Math.max(0, trailStart - 6); i < len; i++) {
-        const entry = nonSpaceRevealed[i];
-        if (i >= trailStart && i < len) {
-          entry.el.style.color = entry.color;
-        } else {
-          entry.el.style.color = '';
-        }
-      }
+    if (currentItem === item) {
+      currentItem = null;
     }
 
-    function frame(now) {
-      if (currentItem !== item) {
-        return;
-      }
-      if (startTime === null) {
-        startTime = now;
-      }
-
-      const elapsed = now - startTime;
-      const targetStep = Math.min(totalSteps, Math.floor(elapsed / msPerChar) + 1);
-      const revealLimit = Math.min(total, targetStep);
-
-      while (currentIndex < revealLimit) {
-        const entry = chars[currentIndex];
-        entry.el.style.visibility = 'visible';
-        if (!entry.isSpace) {
-          nonSpaceRevealed.push(entry);
-        }
-        currentIndex++;
-      }
-
-      const endOffset = Math.max(0, targetStep - total);
-      applyTrail(endOffset);
-
-      if (targetStep < totalSteps) {
-        currentRaf = requestAnimationFrame(frame);
-      } else {
-        item.done = true;
-        item.el.innerHTML = item.originalHTML;
-        item.el.dataset.twDone = '1';
-        currentItem = null;
-        currentRaf = null;
-        runNext();
-      }
+    const idx = queue.indexOf(item);
+    if (idx !== -1) {
+      queue.splice(idx, 1);
     }
 
-    currentRaf = requestAnimationFrame(frame);
+    if (!item.scrambled) {
+      item.chars = wrapChars(item.el, item.originalHTML);
+      item.scrambled = true;
+    }
+    item.resolvedCount = 0;
+    item.startTime = null;
+    item.queued = false;
+    item.done = false;
   }
 
   function scheduleQueueStart() {
@@ -231,7 +262,7 @@
     flushTimer = setTimeout(() => {
       flushTimer = null;
       sortQueue();
-      runNext();
+      ensureLoop();
     }, 24);
   }
 
@@ -255,6 +286,7 @@
               }
               item.queued = true;
               queue.push(item);
+              activeScrambling.add(item);
               added = true;
             }
           } else if (item.repeatable) {
@@ -315,18 +347,22 @@
     }
 
     if (currentItem && currentItem.scope === 'main') {
-      if (currentRaf) {
-        cancelAnimationFrame(currentRaf);
-        currentRaf = null;
-      }
+      activeScrambling.delete(currentItem);
       currentItem = null;
     }
 
     for (let i = queue.length - 1; i >= 0; i--) {
       if (queue[i].scope === 'main') {
+        activeScrambling.delete(queue[i]);
         queue.splice(i, 1);
       }
     }
+
+    activeScrambling.forEach((item) => {
+      if (item.scope === 'main') {
+        activeScrambling.delete(item);
+      }
+    });
 
     const main = document.querySelector('main.site-main');
     if (!main) {
@@ -346,7 +382,7 @@
     if (items.length > 0) {
       mainObserver = observeElements(items);
     } else {
-      runNext();
+      ensureLoop();
     }
   }
 
