@@ -43,6 +43,10 @@ body {
   padding: 0;
 }
 
+html {
+  background-color: var(--color-black);
+}
+
 body {
   background-color: var(--color-white);
   color: var(--color-black);
@@ -204,6 +208,10 @@ a {
   padding: 0;
 }
 
+.orma-section:first-child:has(.orma-page-opening) {
+  margin-top: calc(var(--header-height) * -1);
+}
+
 .orma-section--dark {
   background-color: var(--color-black);
   color: var(--color-white);
@@ -211,22 +219,37 @@ a {
 
 /* Page Opening Block */
 .orma-page-opening {
+  position: relative;
   width: 100%;
-  height: 50vh;
-  min-height: 320px;
+  height: 60vh;
+  min-height: 360px;
   background: linear-gradient(
     to bottom,
     var(--color-black) 0%,
     var(--color-black) 70%,
     var(--color-white) 100%
   );
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-start;
-  padding: 40px var(--page-padding) 16vh;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--grid-gutter);
+  align-items: end;
+  padding: calc(var(--header-height) + 40px) var(--page-padding) 16vh;
+}
+
+.orma-page-opening::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 100vh;
+  background-color: var(--color-black);
+  pointer-events: none;
 }
 
 .orma-page-opening__title {
+  grid-column: 1 / -1;
+  justify-self: start;
   font-family: var(--font-display);
   font-weight: 400;
   font-size: 96px;
