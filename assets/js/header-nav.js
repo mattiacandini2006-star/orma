@@ -1,5 +1,6 @@
 (() => {
   const CTA_COLORS = ['#3D4DF3', '#F84A25', '#FFE733'];
+  const ENABLE_CTA_OIL_STAIN = false;
   let activeController = null;
   let activeWipe = null;
   let cursorX = window.innerWidth / 2;
@@ -369,7 +370,7 @@
 
     event.preventDefault();
 
-    if (link.classList.contains('orma-button')) {
+    if (ENABLE_CTA_OIL_STAIN && link.classList.contains('orma-button')) {
       const rect = link.getBoundingClientRect();
       const hasPointerCoords = event.clientX !== 0 || event.clientY !== 0;
       const originX = hasPointerCoords ? event.clientX : rect.left + rect.width / 2;
