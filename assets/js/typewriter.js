@@ -14,17 +14,19 @@
     '.orma-gallery figcaption',
   ].join(', ');
 
-  const CHROME_SELECTOR = [
-    '.site-menu a',
-    '.site-footer__info p',
-    '.site-footer__info li',
-  ].join(', ');
+  const HEADER_SELECTOR = '.site-menu a';
+  const FOOTER_SELECTOR = '.site-footer__info p, .site-footer__info li';
 
   const prefersReducedMotion =
     window.matchMedia &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  let mainController = null;
+  const queue = [];
+  let currentItem = null;
+  let currentRaf = null;
+  let flushTimer = null;
+  let mainObserver = null;
+  let chromeObserver = null;
 
   function pickColor(prevColor) {
     if (prevColor && Math.random() < 0.25) {
@@ -33,7 +35,7 @@
     return TRAIL_COLORS[Math.floor(Math.random() * TRAIL_COLORS.length)];
   }
 
-  function prepareElement(el) {
+  function prepareElement(el, scope, priority) {
     if (el.dataset.twPrepared === '1') {
       return null;
     }
@@ -85,153 +87,141 @@
 
     return {
       el,
+      scope,
+      priority,
       originalHTML,
       chars: visibleChars,
-      started: false,
+      queued: false,
       done: false,
     };
   }
 
-  function createScope(root, selector) {
-    const timers = new Set();
-    const rafs = new Set();
-    let destroyed = false;
-
-    const elements = Array.from(root.querySelectorAll(selector)).filter(
-      (el) => el.textContent && el.textContent.trim().length > 0
-    );
-
-    const itemMap = new Map();
-    elements.forEach((el) => {
-      const prepared = prepareElement(el);
-      if (prepared) {
-        itemMap.set(el, prepared);
+  function sortQueue() {
+    queue.sort((a, b) => {
+      if (a.priority !== b.priority) {
+        return a.priority - b.priority;
       }
+      const rectA = a.el.getBoundingClientRect();
+      const rectB = b.el.getBoundingClientRect();
+      if (Math.abs(rectA.top - rectB.top) > 16) {
+        return rectA.top - rectB.top;
+      }
+      return rectA.left - rectB.left;
     });
+  }
 
-    function animateItem(item) {
-      if (destroyed || item.started || item.done) {
-        return;
-      }
-      item.started = true;
-
-      const chars = item.chars;
-      const total = chars.length;
-
-      // Very fast typing: ~14ms/char for short texts, capped around ~580ms for long paragraphs
-      const targetDuration = Math.min(580, Math.max(140, total * 14));
-      const msPerChar = targetDuration / total;
-      const trailSteps = 3;
-      const totalSteps = total + trailSteps;
-
-      const nonSpaceRevealed = [];
-      let currentIndex = 0;
-      let startTime = null;
-
-      function applyTrail(endOffset) {
-        const len = nonSpaceRevealed.length;
-        const trailStart = Math.max(0, len - 3 + endOffset);
-
-        for (let i = Math.max(0, trailStart - 6); i < len; i++) {
-          const entry = nonSpaceRevealed[i];
-          if (i >= trailStart && i < len) {
-            entry.el.style.color = entry.color;
-          } else {
-            entry.el.style.color = '';
-          }
-        }
-      }
-
-      function frame(now) {
-        if (destroyed) {
-          return;
-        }
-        if (startTime === null) {
-          startTime = now;
-        }
-
-        const elapsed = now - startTime;
-        const targetStep = Math.min(totalSteps, Math.floor(elapsed / msPerChar) + 1);
-        const revealLimit = Math.min(total, targetStep);
-
-        while (currentIndex < revealLimit) {
-          const entry = chars[currentIndex];
-          entry.el.style.visibility = 'visible';
-          if (!entry.isSpace) {
-            nonSpaceRevealed.push(entry);
-          }
-          currentIndex++;
-        }
-
-        const endOffset = Math.max(0, targetStep - total);
-        applyTrail(endOffset);
-
-        if (targetStep < totalSteps) {
-          const rafId = requestAnimationFrame(frame);
-          rafs.add(rafId);
-        } else {
-          item.done = true;
-          item.el.innerHTML = item.originalHTML;
-          item.el.dataset.twDone = '1';
-        }
-      }
-
-      const rafId = requestAnimationFrame(frame);
-      rafs.add(rafId);
+  function runNext() {
+    if (currentItem || queue.length === 0) {
+      return;
     }
 
-    let pendingBatch = [];
-    let batchTimer = null;
+    sortQueue();
+    const item = queue.shift();
+    if (!item || item.done || !item.el.isConnected) {
+      runNext();
+      return;
+    }
 
-    function flushBatch() {
-      batchTimer = null;
-      if (destroyed || pendingBatch.length === 0) {
+    currentItem = item;
+    const chars = item.chars;
+    const total = chars.length;
+
+    // Slightly slower, crisp sequential speed (~28ms/char, capped ~1150ms for long paragraphs)
+    const targetDuration = Math.min(1150, Math.max(200, total * 28));
+    const msPerChar = targetDuration / total;
+    const trailSteps = 3;
+    const totalSteps = total + trailSteps;
+
+    const nonSpaceRevealed = [];
+    let currentIndex = 0;
+    let startTime = null;
+
+    function applyTrail(endOffset) {
+      const len = nonSpaceRevealed.length;
+      const trailStart = Math.max(0, len - 3 + endOffset);
+
+      for (let i = Math.max(0, trailStart - 6); i < len; i++) {
+        const entry = nonSpaceRevealed[i];
+        if (i >= trailStart && i < len) {
+          entry.el.style.color = entry.color;
+        } else {
+          entry.el.style.color = '';
+        }
+      }
+    }
+
+    function frame(now) {
+      if (currentItem !== item) {
         return;
       }
+      if (startTime === null) {
+        startTime = now;
+      }
 
-      const batch = pendingBatch.slice();
-      pendingBatch = [];
+      const elapsed = now - startTime;
+      const targetStep = Math.min(totalSteps, Math.floor(elapsed / msPerChar) + 1);
+      const revealLimit = Math.min(total, targetStep);
 
-      // Sort top-to-bottom, then left-to-right
-      batch.sort((a, b) => {
-        const rectA = a.el.getBoundingClientRect();
-        const rectB = b.el.getBoundingClientRect();
-        if (Math.abs(rectA.top - rectB.top) > 16) {
-          return rectA.top - rectB.top;
+      while (currentIndex < revealLimit) {
+        const entry = chars[currentIndex];
+        entry.el.style.visibility = 'visible';
+        if (!entry.isSpace) {
+          nonSpaceRevealed.push(entry);
         }
-        return rectA.left - rectB.left;
-      });
+        currentIndex++;
+      }
 
-      batch.forEach((item, idx) => {
-        const delay = idx * 75;
-        if (delay === 0) {
-          animateItem(item);
-        } else {
-          const timerId = setTimeout(() => {
-            timers.delete(timerId);
-            animateItem(item);
-          }, delay);
-          timers.add(timerId);
-        }
-      });
+      const endOffset = Math.max(0, targetStep - total);
+      applyTrail(endOffset);
+
+      if (targetStep < totalSteps) {
+        currentRaf = requestAnimationFrame(frame);
+      } else {
+        item.done = true;
+        item.el.innerHTML = item.originalHTML;
+        item.el.dataset.twDone = '1';
+        currentItem = null;
+        currentRaf = null;
+        runNext();
+      }
     }
+
+    currentRaf = requestAnimationFrame(frame);
+  }
+
+  function scheduleQueueStart() {
+    if (flushTimer) {
+      return;
+    }
+    flushTimer = setTimeout(() => {
+      flushTimer = null;
+      sortQueue();
+      runNext();
+    }, 24);
+  }
+
+  function observeElements(items) {
+    const itemMap = new Map();
+    items.forEach((item) => itemMap.set(item.el, item));
 
     const observer = new IntersectionObserver(
       (entries) => {
+        let added = false;
         entries.forEach((entry) => {
           if (!entry.isIntersecting) {
             return;
           }
           const item = itemMap.get(entry.target);
-          if (item && !item.started && !item.done) {
+          if (item && !item.queued && !item.done) {
             observer.unobserve(entry.target);
-            pendingBatch.push(item);
+            item.queued = true;
+            queue.push(item);
+            added = true;
           }
         });
 
-        if (pendingBatch.length > 0 && !batchTimer) {
-          batchTimer = setTimeout(flushBatch, 16);
-          timers.add(batchTimer);
+        if (added) {
+          scheduleQueueStart();
         }
       },
       {
@@ -240,31 +230,79 @@
       }
     );
 
-    itemMap.forEach((_item, el) => observer.observe(el));
+    items.forEach((item) => observer.observe(item.el));
+    return observer;
+  }
 
-    return {
-      destroy() {
-        destroyed = true;
-        observer.disconnect();
-        timers.forEach((id) => clearTimeout(id));
-        timers.clear();
-        rafs.forEach((id) => cancelAnimationFrame(id));
-        rafs.clear();
-      },
-    };
+  function initChrome() {
+    const items = [];
+    document.querySelectorAll(HEADER_SELECTOR).forEach((el) => {
+      if (el.textContent && el.textContent.trim().length > 0) {
+        const prepared = prepareElement(el, 'chrome', 0);
+        if (prepared) {
+          items.push(prepared);
+        }
+      }
+    });
+    document.querySelectorAll(FOOTER_SELECTOR).forEach((el) => {
+      if (el.textContent && el.textContent.trim().length > 0) {
+        const prepared = prepareElement(el, 'chrome', 2);
+        if (prepared) {
+          items.push(prepared);
+        }
+      }
+    });
+
+    if (items.length > 0) {
+      chromeObserver = observeElements(items);
+    }
   }
 
   function initMain() {
     if (prefersReducedMotion) {
       return;
     }
-    if (mainController) {
-      mainController.destroy();
-      mainController = null;
+
+    if (mainObserver) {
+      mainObserver.disconnect();
+      mainObserver = null;
     }
+
+    // Cancel running main animation if navigating away mid-type
+    if (currentItem && currentItem.scope === 'main') {
+      if (currentRaf) {
+        cancelAnimationFrame(currentRaf);
+        currentRaf = null;
+      }
+      currentItem = null;
+    }
+
+    // Remove pending main items from queue, keep chrome items
+    for (let i = queue.length - 1; i >= 0; i--) {
+      if (queue[i].scope === 'main') {
+        queue.splice(i, 1);
+      }
+    }
+
     const main = document.querySelector('main.site-main');
-    if (main) {
-      mainController = createScope(main, MAIN_SELECTOR);
+    if (!main) {
+      return;
+    }
+
+    const items = [];
+    main.querySelectorAll(MAIN_SELECTOR).forEach((el) => {
+      if (el.textContent && el.textContent.trim().length > 0) {
+        const prepared = prepareElement(el, 'main', 1);
+        if (prepared) {
+          items.push(prepared);
+        }
+      }
+    });
+
+    if (items.length > 0) {
+      mainObserver = observeElements(items);
+    } else {
+      runNext();
     }
   }
 
@@ -272,7 +310,7 @@
     if (prefersReducedMotion) {
       return;
     }
-    createScope(document, CHROME_SELECTOR);
+    initChrome();
     initMain();
   });
 
