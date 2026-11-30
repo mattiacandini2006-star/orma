@@ -28,6 +28,15 @@ tabs:
             type: text
             help: Opzionale. Se lasciata vuota, verrà usato il titolo della pagina.
 
+  footer:
+    label: Footer
+    icon: box
+    fields:
+      footerInfo:
+        label: Footer del sito
+        type: info
+        text: Il footer è attualmente vuoto (rettangolo #333333 alto 377px con sfumatura standard sul lato superiore). I contenuti potranno essere aggiunti qui in seguito.
+
   settings:
     label: Impostazioni
     icon: cog
