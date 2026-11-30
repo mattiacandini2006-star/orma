@@ -1,0 +1,17 @@
+name: Bottone (CTA)
+icon: url
+fields:
+  label:
+    label: Testo bottone
+    type: text
+    required: true
+    placeholder: Es. SCOPRI ARCHIVIO
+  page:
+    label: Pagina interna
+    type: pagepicker
+    multiple: false
+    help: Seleziona una pagina del sito.
+  url:
+    label: Link esterno (opzionale)
+    type: url
+    help: Usato solo se non è selezionata una pagina interna.

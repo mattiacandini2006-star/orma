@@ -213,8 +213,113 @@ a {
 }
 
 .orma-section--dark {
+  position: relative;
+  min-height: 100vh;
+  margin-top: 300px;
+  margin-bottom: 100px;
   background-color: var(--color-black);
   color: var(--color-white);
+  display: flex;
+  align-items: center;
+  padding: 80px var(--page-padding);
+}
+
+.orma-section--dark::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% - 1px);
+  height: 101px;
+  background: linear-gradient(
+    to top,
+    rgba(51, 51, 51, 1) 0%,
+    rgba(51, 51, 51, 0.96) 22%,
+    rgba(51, 51, 51, 0.72) 43%,
+    rgba(51, 51, 51, 0.35) 65%,
+    rgba(51, 51, 51, 0.1) 83%,
+    rgba(51, 51, 51, 0) 100%
+  );
+  pointer-events: none;
+}
+
+.orma-section--dark::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% - 1px);
+  height: 101px;
+  background: linear-gradient(
+    to bottom,
+    rgba(51, 51, 51, 1) 0%,
+    rgba(51, 51, 51, 0.96) 22%,
+    rgba(51, 51, 51, 0.72) 43%,
+    rgba(51, 51, 51, 0.35) 65%,
+    rgba(51, 51, 51, 0.1) 83%,
+    rgba(51, 51, 51, 0) 100%
+  );
+  pointer-events: none;
+}
+
+.orma-section--dark .orma-grid {
+  width: 100%;
+  align-items: stretch;
+}
+
+.orma-section--dark .orma-column {
+  gap: 0;
+  height: 100%;
+  text-align: left;
+}
+
+.orma-section--dark .orma-heading {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 64px;
+  line-height: 1;
+  text-transform: uppercase;
+  text-align: left;
+}
+
+.orma-section--dark .orma-heading + .orma-text {
+  margin-top: 100px;
+}
+
+.orma-section--dark .orma-text {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-variation-settings: 'wght' 400;
+  font-size: 32px;
+  line-height: 1.25;
+  text-align: left;
+}
+
+/* CTA Button Block */
+.orma-button-wrap {
+  margin-top: auto;
+  padding-top: 60px;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.orma-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  width: calc((100% - var(--grid-gutter)) / 2);
+  background-color: var(--color-white);
+  color: var(--color-black);
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-variation-settings: 'wght' 400;
+  font-size: 20px;
+  line-height: 1;
+  text-transform: uppercase;
+  text-decoration: none;
+  text-align: center;
+  white-space: nowrap;
 }
 
 /* Page Opening Block */
@@ -608,6 +713,18 @@ h3,
 
   .orma-column {
     grid-column: span 12;
+  }
+
+  .orma-section--dark .orma-heading {
+    font-size: clamp(2rem, 9vw, 3rem);
+  }
+
+  .orma-section--dark .orma-heading + .orma-text {
+    margin-top: 40px;
+  }
+
+  .orma-button {
+    width: 100%;
   }
 
   .orma-gallery__grid {
