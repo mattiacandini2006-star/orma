@@ -14,6 +14,12 @@
   font-display: swap;
 }
 
+@property --menu-wght {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 400;
+}
+
 :root {
   --color-black: #333333;
   --color-white: #ffffff;
@@ -162,23 +168,24 @@ a {
 }
 
 .site-menu a {
+  --menu-wght: 400;
   display: inline-block;
   font-family: var(--font-body);
-  font-weight: 400;
-  font-variation-settings: 'wght' 400;
+  font-weight: var(--menu-wght);
+  font-variation-settings: 'wght' var(--menu-wght);
   font-size: 15px;
   line-height: 1;
   text-transform: uppercase;
   text-decoration: none;
   color: var(--color-white);
   white-space: nowrap;
-  transition: font-variation-settings 0.48s cubic-bezier(0.25, 0.1, 0.25, 1);
+  transition: --menu-wght 0.48s cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
 .site-menu a:hover,
 .site-menu a:focus-visible,
 .site-menu a.is-active {
-  font-variation-settings: 'wght' 900;
+  --menu-wght: 900;
   text-decoration: none;
 }
 
