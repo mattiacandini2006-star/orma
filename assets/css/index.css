@@ -218,11 +218,16 @@ a {
   margin-top: calc(var(--header-height) * -1);
 }
 
+.orma-section:not(:has(.orma-page-opening, .orma-heading, .orma-large-text, .orma-text, .orma-button, .orma-image, .orma-gallery, .orma-spacer, .orma-archive-grid)) {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
 .orma-section--dark {
   position: relative;
   min-height: 100vh;
   margin-top: 300px;
-  margin-bottom: 100px;
+  margin-bottom: 500px;
   background-color: var(--color-black);
   color: var(--color-white);
   display: flex;
