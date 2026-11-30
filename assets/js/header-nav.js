@@ -80,36 +80,58 @@
     }
   });
 
+  function clearAllStaleAccents() {
+    document.querySelectorAll('.site-menu a').forEach((el) => {
+      if (!el.matches(':hover')) {
+        clearTextAccentColor(el, '--menu-color');
+      }
+    });
+    document.querySelectorAll('.site-logo').forEach((el) => {
+      if (!el.matches(':hover')) {
+        clearTextAccentColor(el, '--logo-color');
+      }
+    });
+    document.querySelectorAll('.orma-button').forEach((el) => {
+      if (!el.matches(':hover')) {
+        clearCtaHoverColor(el);
+      }
+    });
+  }
+
+  window.addEventListener('blur', clearAllStaleAccents);
+  window.addEventListener('focus', clearAllStaleAccents);
+  document.addEventListener('visibilitychange', clearAllStaleAccents);
+
   document.addEventListener('focusin', (event) => {
     const btn = event.target.closest('.orma-button');
-    if (btn && !btn.dataset.ctaColor) {
+    if (btn && btn.matches(':focus-visible') && !btn.dataset.ctaColor) {
       applyCtaHoverColor(btn);
     }
 
     const menuLink = event.target.closest('.site-menu a');
-    if (menuLink) {
+    if (menuLink && menuLink.matches(':focus-visible')) {
       applyTextAccentColor(menuLink, '--menu-color');
     }
 
     const logo = event.target.closest('.site-logo');
-    if (logo) {
+    if (logo && logo.matches(':focus-visible')) {
       applyTextAccentColor(logo, '--logo-color');
     }
   });
 
   document.addEventListener('focusout', (event) => {
     const btn = event.target.closest('.orma-button');
-    if (btn) {
+    if (btn && !btn.matches(':hover')) {
       clearCtaHoverColor(btn);
     }
 
     const menuLink = event.target.closest('.site-menu a');
-    if (menuLink) {
+    if (menuLink && !menuLink.matches(':hover')) {
       clearTextAccentColor(menuLink, '--menu-color');
     }
 
     const logo = event.target.closest('.site-logo');
-    if (logo) {
+    if (logo && !logo.matches(':hover')) {
       clearTextAccentColor(logo, '--logo-color');
     }
   });
@@ -405,12 +427,14 @@
     if (samePage) {
       if (!url.hash) {
         event.preventDefault();
+        link.blur();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
       return;
     }
 
     event.preventDefault();
+    link.blur();
 
     if (ENABLE_CTA_OIL_STAIN && link.classList.contains('orma-button')) {
       const rect = link.getBoundingClientRect();
