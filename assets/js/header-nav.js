@@ -105,6 +105,7 @@
       currentMain.replaceWith(nextMain);
       document.title = doc.title;
       syncHeaderFromDoc(doc);
+      window.dispatchEvent(new CustomEvent('orma:navigate'));
 
       if (push) {
         window.history.pushState({ url: url.href }, '', url.href);

@@ -6,6 +6,7 @@
   <title><?= $page->title()->esc() ?> — <?= $site->title()->esc() ?></title>
   <?= css('assets/css/index.css') ?>
   <?= js('assets/js/header-nav.js', ['defer' => true]) ?>
+  <?= js('assets/js/typewriter.js', ['defer' => true]) ?>
 </head>
 <body>
   <?php snippet('header') ?>
