@@ -355,8 +355,10 @@ h3,
 
 .orma-text {
   font-family: var(--font-body);
-  font-size: 16px;
-  line-height: 1.55;
+  font-weight: 400;
+  font-variation-settings: 'wght' 400;
+  font-size: 32px;
+  line-height: 1.25;
 }
 
 .orma-text > :first-child {
