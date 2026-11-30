@@ -492,11 +492,25 @@ h3,
   display: block;
 }
 
+.site-footer__orma-contact {
+  grid-column: 8 / span 2;
+}
+
+.site-footer__right-stack {
+  grid-column: 11 / span 2;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
 .site-footer__info {
-  grid-column: 6 / span 7;
   font-family: var(--font-body);
-  font-size: 16px;
-  line-height: 1.55;
+  font-weight: 400;
+  font-variation-settings: 'wght' 400;
+  font-size: 15px;
+  line-height: 1.45;
+  text-transform: uppercase;
+  text-align: center;
 }
 
 .site-footer__info > :first-child {
@@ -508,7 +522,7 @@ h3,
 }
 
 .site-footer__info p {
-  margin: 0 0 1em;
+  margin: 0 0 0.75em;
 }
 
 .site-footer__info a {
@@ -558,7 +572,8 @@ h3,
   }
 
   .site-footer__logo,
-  .site-footer__info {
+  .site-footer__orma-contact,
+  .site-footer__right-stack {
     grid-column: span 12;
   }
 }

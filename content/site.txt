@@ -27,7 +27,15 @@ Footerlogo: - 'file://vv5mc0nvxpkozdci'
 
 ----
 
-Footerinfo: <p>ORMA CONTACT RISMA CONTACT SOCIAL</p>
+Footerormacontact: <p>ORMA CONTACT</p>
+
+----
+
+Footerrismacontact: <p>RISMA CONTACT</p>
+
+----
+
+Footersocial: <p>SOCIAL</p>
 
 ----
 

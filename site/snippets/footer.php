@@ -1,9 +1,13 @@
 <?php
 $footerLogo = $site->footerLogo()->toFile();
-$footerInfo = $site->footerInfo();
+$footerOrmaContact = $site->footerOrmaContact();
+$footerRismaContact = $site->footerRismaContact();
+$footerSocial = $site->footerSocial();
+$hasRightCol = $footerRismaContact->isNotEmpty() || $footerSocial->isNotEmpty();
+$hasContent = $footerLogo || $footerOrmaContact->isNotEmpty() || $hasRightCol;
 ?>
 <footer class="site-footer">
-  <?php if ($footerLogo || $footerInfo->isNotEmpty()): ?>
+  <?php if ($hasContent): ?>
     <div class="site-footer__inner">
       <?php if ($footerLogo): ?>
         <div class="site-footer__logo">
@@ -11,9 +15,25 @@ $footerInfo = $site->footerInfo();
         </div>
       <?php endif ?>
 
-      <?php if ($footerInfo->isNotEmpty()): ?>
-        <div class="site-footer__info">
-          <?= $footerInfo ?>
+      <?php if ($footerOrmaContact->isNotEmpty()): ?>
+        <div class="site-footer__info site-footer__orma-contact">
+          <?= $footerOrmaContact ?>
+        </div>
+      <?php endif ?>
+
+      <?php if ($hasRightCol): ?>
+        <div class="site-footer__right-stack">
+          <?php if ($footerRismaContact->isNotEmpty()): ?>
+            <div class="site-footer__info site-footer__risma-contact">
+              <?= $footerRismaContact ?>
+            </div>
+          <?php endif ?>
+
+          <?php if ($footerSocial->isNotEmpty()): ?>
+            <div class="site-footer__info site-footer__social">
+              <?= $footerSocial ?>
+            </div>
+          <?php endif ?>
         </div>
       <?php endif ?>
     </div>

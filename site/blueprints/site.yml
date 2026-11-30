@@ -38,10 +38,18 @@ tabs:
         multiple: false
         uploads: logo
         help: Carica o seleziona l'immagine del logo da mostrare nel footer (SVG, PNG, JPG o WebP).
-      footerInfo:
-        label: Informazioni
+      footerOrmaContact:
+        label: Orma Contact
         type: writer
-        placeholder: Inserisci le informazioni del footer (contatti, indirizzo, crediti, link…)
+        placeholder: Inserisci i contatti Orma…
+      footerRismaContact:
+        label: Risma Contact
+        type: writer
+        placeholder: Inserisci i contatti Risma…
+      footerSocial:
+        label: Social
+        type: writer
+        placeholder: Inserisci i link o riferimenti social…
 
   settings:
     label: Impostazioni
