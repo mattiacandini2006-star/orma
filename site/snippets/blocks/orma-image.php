@@ -9,6 +9,7 @@
         <?php
           $svg = $image->read();
           $svg = preg_replace('/<rect\b[^>]*\/?>/i', '', $svg);
+          $svg = preg_replace('/(<path\b[^>]*?)\sfill="[^"]*"/i', '$1 fill="currentColor"', $svg);
           echo $svg;
         ?>
       <?php else: ?>

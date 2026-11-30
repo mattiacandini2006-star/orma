@@ -61,6 +61,11 @@
     if (logo && (!event.relatedTarget || !logo.contains(event.relatedTarget))) {
       applyTextAccentColor(logo, '--logo-color');
     }
+
+    const uploadCard = event.target.closest('.orma-image--upload');
+    if (uploadCard && (!event.relatedTarget || !uploadCard.contains(event.relatedTarget))) {
+      applyTextAccentColor(uploadCard, '--upload-accent');
+    }
   });
 
   document.addEventListener('pointerout', (event) => {
@@ -78,6 +83,11 @@
     if (logo && (!event.relatedTarget || !logo.contains(event.relatedTarget))) {
       clearTextAccentColor(logo, '--logo-color');
     }
+
+    const uploadCard = event.target.closest('.orma-image--upload');
+    if (uploadCard && (!event.relatedTarget || !uploadCard.contains(event.relatedTarget))) {
+      clearTextAccentColor(uploadCard, '--upload-accent');
+    }
   });
 
   function clearAllStaleAccents() {
@@ -94,6 +104,11 @@
     document.querySelectorAll('.orma-button').forEach((el) => {
       if (!el.matches(':hover')) {
         clearCtaHoverColor(el);
+      }
+    });
+    document.querySelectorAll('.orma-image--upload').forEach((el) => {
+      if (!el.matches(':hover')) {
+        clearTextAccentColor(el, '--upload-accent');
       }
     });
   }
@@ -117,6 +132,11 @@
     if (logo && logo.matches(':focus-visible')) {
       applyTextAccentColor(logo, '--logo-color');
     }
+
+    const uploadCard = event.target.closest('.orma-image--upload');
+    if (uploadCard && uploadCard.matches(':focus-visible')) {
+      applyTextAccentColor(uploadCard, '--upload-accent');
+    }
   });
 
   document.addEventListener('focusout', (event) => {
@@ -133,6 +153,11 @@
     const logo = event.target.closest('.site-logo');
     if (logo && !logo.matches(':hover')) {
       clearTextAccentColor(logo, '--logo-color');
+    }
+
+    const uploadCard = event.target.closest('.orma-image--upload');
+    if (uploadCard && !uploadCard.matches(':hover')) {
+      clearTextAccentColor(uploadCard, '--upload-accent');
     }
   });
 
