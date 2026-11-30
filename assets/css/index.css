@@ -269,7 +269,7 @@ a {
 
 .orma-section:has(.orma-page-opening) + .orma-section .orma-large-text,
 .orma-section:has(.orma-page-opening) + .orma-section .orma-text {
-  max-width: 70%;
+  width: 100%;
   font-family: var(--font-body);
   font-weight: 400;
   font-variation-settings: 'wght' 400;
@@ -602,11 +602,6 @@ h3,
 
   .orma-page-opening__title {
     font-size: clamp(2.5rem, 12vw, 4rem);
-  }
-
-  .orma-section:has(.orma-page-opening) + .orma-section .orma-large-text,
-  .orma-section:has(.orma-page-opening) + .orma-section .orma-text {
-    max-width: 100%;
   }
 
   .orma-column {
