@@ -123,14 +123,10 @@ a {
   transition: transform 0.48s cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
-.site-logo:not(.is-home):hover img,
-.site-logo:not(.is-home):active img,
-.site-logo:not(.is-home):focus-visible img {
-  transform: scale(1.05);
-}
-
-.site-logo.is-home img {
-  transform: scale(1);
+.site-logo:hover img,
+.site-logo:active img,
+.site-logo:focus-visible img {
+  transform: scale(1.1);
 }
 
 .site-menu,
