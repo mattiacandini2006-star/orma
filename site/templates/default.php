@@ -23,5 +23,7 @@
       </section>
     <?php endif ?>
   </main>
+
+  <?php snippet('footer') ?>
 </body>
 </html>
