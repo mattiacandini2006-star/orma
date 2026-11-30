@@ -20,6 +20,12 @@
   initial-value: 400;
 }
 
+@property --cta-wght {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 400;
+}
+
 :root {
   --color-black: #333333;
   --color-white: #ffffff;
@@ -316,6 +322,7 @@ a {
 }
 
 .orma-button {
+  --cta-wght: 400;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -324,14 +331,22 @@ a {
   background-color: var(--color-white);
   color: var(--color-black);
   font-family: var(--font-body);
-  font-weight: 400;
-  font-variation-settings: 'wght' 400;
+  font-weight: var(--cta-wght);
+  font-variation-settings: 'wght' var(--cta-wght);
   font-size: 20px;
   line-height: 1;
   text-transform: uppercase;
   text-decoration: none;
   text-align: center;
   white-space: nowrap;
+  transition: --cta-wght 0.48s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+.orma-button:hover,
+.orma-button:focus-visible,
+.orma-button:active {
+  --cta-wght: 900;
+  text-decoration: none;
 }
 
 /* Page Opening Block */
