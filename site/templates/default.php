@@ -10,7 +10,7 @@
 <body>
   <?php snippet('header') ?>
 
-  <main class="site-main" data-page="<?= $page->uid()->esc() ?>">
+  <main class="site-main" data-page="<?= esc($page->uid(), 'attr') ?>">
     <?php if ($page->layout()->isNotEmpty()): ?>
       <?php snippet('layouts') ?>
     <?php else: ?>
