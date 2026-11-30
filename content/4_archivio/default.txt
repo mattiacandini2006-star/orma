@@ -2,7 +2,7 @@ Title: Archivio
 
 ----
 
-Layout: 
+Layout: [{"attrs":{"theme":"light"},"columns":[{"blocks":[{"content":{"image":["file://lyl1hcsuj5byo1zq"],"alt":"","caption":"CARICA","ratio":""},"id":"bb181b63-4f8a-43f8-a54e-32ed58911cd5","isHidden":false,"type":"orma-image"}],"id":"2d789ed4-5778-481e-b2b5-68142a4ee281","width":"1/4"},{"blocks":[{"content":{"image":[],"alt":"","caption":"","ratio":""},"id":"5599828d-c029-4712-9725-50da57f81b46","isHidden":false,"type":"orma-image"}],"id":"70e1009e-5446-436a-8ff9-97e9a19f07df","width":"1/4"},{"blocks":[{"content":{"image":[],"alt":"","caption":"","ratio":""},"id":"f87320be-d6f4-46f4-bc7b-8279a7c0bc0c","isHidden":false,"type":"orma-image"}],"id":"b7324cda-7bf5-4847-8a36-7c64588f0e7d","width":"1/4"},{"blocks":[{"content":{"image":[],"alt":"","caption":"","ratio":""},"id":"256c28d9-a947-4fe4-a7e9-7b20222a231f","isHidden":false,"type":"orma-image"}],"id":"4d7ceab6-f99a-4faa-b47a-28677865a1d2","width":"1/4"}],"id":"1e434813-1c26-4939-885e-73963700c2fc"}]
 
 ----
 
