@@ -23,4 +23,12 @@ Menu:
 
 ----
 
+Footerlogo: - 'file://vv5mc0nvxpkozdci'
+
+----
+
+Footerinfo: <p>ORMA CONTACT RISMA CONTACT SOCIAL</p>
+
+----
+
 Logo: - 'file://xoco1q828ltticuv'

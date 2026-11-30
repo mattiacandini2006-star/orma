@@ -483,13 +483,13 @@ h3,
 }
 
 .site-footer__logo {
-  grid-column: 1 / span 4;
+  grid-column: 1 / span 3;
 }
 
 .site-footer__logo img {
-  max-height: 80px;
-  width: auto;
-  object-fit: contain;
+  width: 100%;
+  height: auto;
+  display: block;
 }
 
 .site-footer__info {
