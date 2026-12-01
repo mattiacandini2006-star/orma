@@ -812,7 +812,7 @@ h3,
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--grid-gutter);
   align-items: center;
-  justify-items: start;
+  justify-items: center;
 }
 
 .orma-archive-menu__sublist[hidden] {
@@ -821,7 +821,7 @@ h3,
 
 .orma-archive-menu__sublist li {
   grid-column: span 1;
-  text-align: left;
+  text-align: center;
   transition: opacity 0.22s cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
@@ -851,9 +851,9 @@ h3,
 
 .orma-archive-menu__sublist .orma-archive-menu__clear-slot {
   grid-column: 12;
-  justify-self: end;
+  justify-self: center;
   align-self: center;
-  text-align: right;
+  text-align: center;
 }
 
 .orma-archive-menu__clear {
@@ -867,15 +867,15 @@ h3,
   row-gap: 0;
   align-content: space-evenly;
   align-items: center;
-  justify-items: start;
+  justify-items: center;
 }
 
 .orma-archive-menu__sublist--corso li {
   grid-column: span 3;
   width: 100%;
   display: flex;
-  justify-content: flex-start;
-  text-align: left;
+  justify-content: center;
+  text-align: center;
 }
 
 .orma-archive-menu__sublist--corso li:nth-child(1) {
@@ -914,18 +914,18 @@ h3,
 }
 
 .orma-archive-menu__sublist--corso .orma-archive-menu__clear-slot {
-  grid-column: 10 / span 3;
+  grid-column: 12;
   grid-row: 2;
   width: 100%;
-  justify-content: flex-end;
-  justify-self: end;
+  justify-content: center;
+  justify-self: center;
   align-self: center;
-  text-align: right;
+  text-align: center;
 }
 
 .orma-archive-menu__sublist--corso .orma-archive-menu__item {
   white-space: normal;
-  text-align: left;
+  text-align: center;
   line-height: 1.1;
   max-width: 100%;
 }
@@ -950,31 +950,31 @@ h3,
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--grid-gutter);
   align-items: center;
-  justify-items: start;
+  justify-items: center;
 }
 
 .orma-archive-menu__list li:nth-child(1) {
   grid-column: 1;
-  justify-self: start;
-  text-align: left;
+  justify-self: center;
+  text-align: center;
 }
 
 .orma-archive-menu__list li:nth-child(2) {
   grid-column: 3;
-  justify-self: start;
-  text-align: left;
+  justify-self: center;
+  text-align: center;
 }
 
 .orma-archive-menu__list li:nth-child(3) {
   grid-column: 5;
-  justify-self: start;
-  text-align: left;
+  justify-self: center;
+  text-align: center;
 }
 
 .orma-archive-menu__list li:nth-child(4) {
   grid-column: 12;
-  justify-self: end;
-  text-align: right;
+  justify-self: center;
+  text-align: center;
 }
 
 .orma-archive-menu__list li:nth-child(4):has(.is-selected) {
@@ -1039,7 +1039,7 @@ h3,
 }
 
 .orma-archive-menu__bar .orma-archive-menu__item[data-filter='corso'].is-selected {
-  text-transform: none;
+  text-transform: uppercase;
   white-space: nowrap;
   text-align: right;
 }
