@@ -1,0 +1,8 @@
+name: Menu Archivio
+icon: bars
+preview: orma-archive-menu
+fields:
+  info:
+    type: info
+    label: Menu Archivio
+    text: Barra fissa in basso (visibile solo nella pagina Archivio) con le voci A.A., ANNO, SEZIONE e CORSO. Si aggancia automaticamente al bordo superiore del footer.

@@ -57,3 +57,19 @@
   width: 65%;
   margin-bottom: 0;
 }
+
+.k-block-orma-archive-menu {
+  height: 48px;
+  padding: 0 20px;
+  border-radius: 3px;
+  background: #333333;
+  color: #ffffff;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: center;
+  justify-items: center;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+}

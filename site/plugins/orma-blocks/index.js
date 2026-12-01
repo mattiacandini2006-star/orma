@@ -33,6 +33,16 @@ panel.plugin("orma/blocks", {
           </div>
         </div>
       `
+    },
+    "orma-archive-menu": {
+      template: `
+        <div class="k-block-orma-archive-menu" @click="open">
+          <span>A.A.</span>
+          <span>ANNO</span>
+          <span>SEZIONE</span>
+          <span>CORSO</span>
+        </div>
+      `
     }
   }
 });

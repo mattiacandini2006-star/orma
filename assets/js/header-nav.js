@@ -66,6 +66,11 @@
     if (uploadCard && (!event.relatedTarget || !uploadCard.contains(event.relatedTarget))) {
       applyTextAccentColor(uploadCard, '--upload-accent');
     }
+
+    const archiveMenuItem = event.target.closest('.orma-archive-menu__item');
+    if (archiveMenuItem && (!event.relatedTarget || !archiveMenuItem.contains(event.relatedTarget))) {
+      applyTextAccentColor(archiveMenuItem, '--archive-menu-color');
+    }
   });
 
   document.addEventListener('pointerout', (event) => {
@@ -88,6 +93,11 @@
     if (uploadCard && (!event.relatedTarget || !uploadCard.contains(event.relatedTarget))) {
       clearTextAccentColor(uploadCard, '--upload-accent');
     }
+
+    const archiveMenuItem = event.target.closest('.orma-archive-menu__item');
+    if (archiveMenuItem && (!event.relatedTarget || !archiveMenuItem.contains(event.relatedTarget))) {
+      clearTextAccentColor(archiveMenuItem, '--archive-menu-color');
+    }
   });
 
   function clearAllStaleAccents() {
@@ -109,6 +119,11 @@
     document.querySelectorAll('.orma-image--upload').forEach((el) => {
       if (!el.matches(':hover')) {
         clearTextAccentColor(el, '--upload-accent');
+      }
+    });
+    document.querySelectorAll('.orma-archive-menu__item').forEach((el) => {
+      if (!el.matches(':hover')) {
+        clearTextAccentColor(el, '--archive-menu-color');
       }
     });
   }
@@ -137,6 +152,11 @@
     if (uploadCard && uploadCard.matches(':focus-visible')) {
       applyTextAccentColor(uploadCard, '--upload-accent');
     }
+
+    const archiveMenuItem = event.target.closest('.orma-archive-menu__item');
+    if (archiveMenuItem && archiveMenuItem.matches(':focus-visible')) {
+      applyTextAccentColor(archiveMenuItem, '--archive-menu-color');
+    }
   });
 
   document.addEventListener('focusout', (event) => {
@@ -158,6 +178,11 @@
     const uploadCard = event.target.closest('.orma-image--upload');
     if (uploadCard && !uploadCard.matches(':hover')) {
       clearTextAccentColor(uploadCard, '--upload-accent');
+    }
+
+    const archiveMenuItem = event.target.closest('.orma-archive-menu__item');
+    if (archiveMenuItem && !archiveMenuItem.matches(':hover')) {
+      clearTextAccentColor(archiveMenuItem, '--archive-menu-color');
     }
   });
 
