@@ -19,13 +19,22 @@
         <li class="orma-archive-menu__clear-slot"><button type="button" class="orma-archive-menu__item orma-archive-menu__clear" data-clear-filter="sezione" aria-label="Deseleziona Sezione" tabindex="-1">x</button></li>
       </ul>
       <ul class="orma-archive-menu__sublist orma-archive-menu__sublist--corso" data-submenu="corso" hidden>
-        <li><button type="button" class="orma-archive-menu__item" data-option="Geometria per il Design" tabindex="-1">Geometria per il Design</button></li>
-        <li><button type="button" class="orma-archive-menu__item" data-option="Laboratorio di design della comunicazione 1" tabindex="-1">Laboratorio di design della comunicazione 1</button></li>
-        <li><button type="button" class="orma-archive-menu__item" data-option="Laboratorio di design del prodotto 1" tabindex="-1">Laboratorio di design del prodotto 1</button></li>
-        <li><button type="button" class="orma-archive-menu__item" data-option="Laboratorio di disegno per il progetto" tabindex="-1">Laboratorio di disegno per il progetto</button></li>
-        <li><button type="button" class="orma-archive-menu__item" data-option="Modellistica per il design" tabindex="-1">Modellistica per il design</button></li>
-        <li><button type="button" class="orma-archive-menu__item" data-option="Rappresentazione digitale 2d" tabindex="-1">Rappresentazione digitale 2d</button></li>
-        <li><button type="button" class="orma-archive-menu__item" data-option="Rappresentazione digitale 3d" tabindex="-1">Rappresentazione digitale 3d</button></li>
+        <li data-year="PRIMO"><button type="button" class="orma-archive-menu__item" data-option="Geometria per il Design" tabindex="-1">Geometria per il Design</button></li>
+        <li data-year="PRIMO"><button type="button" class="orma-archive-menu__item" data-option="Laboratorio di design della comunicazione 1" tabindex="-1">Laboratorio di design della comunicazione 1</button></li>
+        <li data-year="PRIMO"><button type="button" class="orma-archive-menu__item" data-option="Laboratorio di design del prodotto 1" tabindex="-1">Laboratorio di design del prodotto 1</button></li>
+        <li data-year="PRIMO"><button type="button" class="orma-archive-menu__item" data-option="Laboratorio di disegno per il progetto" tabindex="-1">Laboratorio di disegno per il progetto</button></li>
+        <li data-year="PRIMO"><button type="button" class="orma-archive-menu__item" data-option="Modellistica per il design" tabindex="-1">Modellistica per il design</button></li>
+        <li data-year="PRIMO"><button type="button" class="orma-archive-menu__item" data-option="Rappresentazione digitale 2d" tabindex="-1">Rappresentazione digitale 2d</button></li>
+        <li data-year="PRIMO"><button type="button" class="orma-archive-menu__item" data-option="Rappresentazione digitale 3d" tabindex="-1">Rappresentazione digitale 3d</button></li>
+        <li data-year="SECONDO"><button type="button" class="orma-archive-menu__item" data-option="Laboratorio di design della comunicazione 2" tabindex="-1">Laboratorio di design della comunicazione 2</button></li>
+        <li data-year="SECONDO"><button type="button" class="orma-archive-menu__item" data-option="Laboratorio di design del prodotto 2" tabindex="-1">Laboratorio di design del prodotto 2</button></li>
+        <li data-year="SECONDO"><button type="button" class="orma-archive-menu__item" data-option="Laboratorio di video e multimedia" tabindex="-1">Laboratorio di video e multimedia</button></li>
+        <li data-year="SECONDO"><button type="button" class="orma-archive-menu__item" data-option="Laboratorio web design e multimedia" tabindex="-1">Laboratorio web design e multimedia</button></li>
+        <li data-year="SECONDO"><button type="button" class="orma-archive-menu__item" data-option="Tecnologia dei materiali per il design" tabindex="-1">Tecnologia dei materiali per il design</button></li>
+        <li data-year="TERZO"><button type="button" class="orma-archive-menu__item" data-option="Laboratorio di design della comunicazione 3" tabindex="-1">Laboratorio di design della comunicazione 3</button></li>
+        <li data-year="TERZO"><button type="button" class="orma-archive-menu__item" data-option="Laboratorio di design della comunicazione 4" tabindex="-1">Laboratorio di design della comunicazione 4</button></li>
+        <li data-year="TERZO"><button type="button" class="orma-archive-menu__item" data-option="Laboratorio di design del prodotto 3" tabindex="-1">Laboratorio di design del prodotto 3</button></li>
+        <li data-year="TERZO"><button type="button" class="orma-archive-menu__item" data-option="Laboratorio di design del prodotto 4" tabindex="-1">Laboratorio di design del prodotto 4</button></li>
         <li class="orma-archive-menu__clear-slot"><button type="button" class="orma-archive-menu__item orma-archive-menu__clear" data-clear-filter="corso" aria-label="Deseleziona Corso" tabindex="-1">x</button></li>
       </ul>
     </div>

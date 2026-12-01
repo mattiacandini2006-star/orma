@@ -530,12 +530,55 @@
 
   let cancelPendingSubmenuSwitch = null;
 
+  function syncCorsoByAnno(menu) {
+    const corsoList = menu.querySelector('.orma-archive-menu__sublist--corso');
+    if (!corsoList) {
+      return;
+    }
+
+    const annoTrigger = menu.querySelector('.orma-archive-menu__bar .orma-archive-menu__item[data-filter="anno"]');
+    const selectedAnno = (annoTrigger && annoTrigger.dataset.selectedValue) || '';
+
+    let visibleCount = 0;
+    const visibleOptions = new Set();
+
+    corsoList.querySelectorAll('li[data-year]').forEach((li) => {
+      const matches = !selectedAnno || li.dataset.year === selectedAnno;
+      const btn = li.querySelector('.orma-archive-menu__item[data-option]');
+      if (matches) {
+        li.removeAttribute('hidden');
+        visibleCount += 1;
+        if (btn && btn.dataset.option) {
+          visibleOptions.add(btn.dataset.option);
+        }
+      } else {
+        li.setAttribute('hidden', '');
+        if (btn) {
+          btn.classList.remove('is-selected');
+          btn.setAttribute('tabindex', '-1');
+        }
+      }
+    });
+
+    const rows = Math.floor(visibleCount / 4) + 1;
+    const heightPx = rows * 60;
+    menu.style.setProperty('--corso-rows', String(rows));
+    menu.style.setProperty('--corso-height', `${heightPx}px`);
+
+    const corsoTrigger = menu.querySelector('.orma-archive-menu__bar .orma-archive-menu__item[data-filter="corso"]');
+    if (corsoTrigger && corsoTrigger.dataset.selectedValue && !visibleOptions.has(corsoTrigger.dataset.selectedValue)) {
+      delete corsoTrigger.dataset.selectedValue;
+      const defaultLabel = corsoTrigger.dataset.defaultLabel || 'CORSO';
+      animateFilterLabelSwap(corsoTrigger, defaultLabel, false);
+    }
+  }
+
   function freezeCorsoLines(list) {
     if (!list || list.hasAttribute('hidden')) {
       return;
     }
     const isMobile = window.matchMedia('(max-width: 768px)').matches;
-    list.querySelectorAll('.orma-archive-menu__item[data-option]').forEach((btn) => {
+    list.querySelectorAll('li:not([hidden]) .orma-archive-menu__item[data-option]').forEach((btn) => {
       const fullText = btn.dataset.option || btn.textContent.trim();
       btn.classList.remove('has-frozen-lines');
       if (isMobile) {
@@ -639,6 +682,9 @@
       if (show) {
         list.classList.remove('is-selecting');
         list.querySelectorAll('li.is-picked').forEach((li) => li.classList.remove('is-picked'));
+        if (list.classList.contains('orma-archive-menu__sublist--corso')) {
+          syncCorsoByAnno(menu);
+        }
         list.removeAttribute('hidden');
         if (list.classList.contains('orma-archive-menu__sublist--corso')) {
           freezeCorsoLines(list);
@@ -647,7 +693,8 @@
         list.setAttribute('hidden', '');
       }
       list.querySelectorAll('button').forEach((btn) => {
-        if (show) {
+        const li = btn.closest('li');
+        if (show && (!li || !li.hasAttribute('hidden'))) {
           btn.removeAttribute('tabindex');
         } else {
           btn.setAttribute('tabindex', '-1');
@@ -742,6 +789,9 @@
           const defaultLabel = trigger.dataset.defaultLabel || key.toUpperCase();
           animateFilterLabelSwap(trigger, defaultLabel, false);
         }
+        if (key === 'anno') {
+          syncCorsoByAnno(menu);
+        }
         setArchiveSubmenu(menu, null);
       }
       return;
@@ -766,6 +816,9 @@
         if (trigger) {
           trigger.dataset.selectedValue = value;
           animateFilterLabelSwap(trigger, value, true);
+        }
+        if (key === 'anno') {
+          syncCorsoByAnno(menu);
         }
 
         optionBtn.blur();
