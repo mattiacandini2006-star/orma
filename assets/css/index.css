@@ -799,10 +799,16 @@ h3,
   margin: 0;
   padding: 0 var(--page-padding);
   height: 100%;
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--grid-gutter);
   align-items: center;
-  justify-content: center;
-  gap: 80px;
+  justify-items: start;
+}
+
+.orma-archive-menu__sublist li {
+  grid-column: span 1;
+  text-align: left;
 }
 
 .orma-archive-menu__list {
@@ -1039,7 +1045,10 @@ body:has(.orma-archive-menu) .site-footer::before {
   }
 
   .orma-archive-menu__sublist {
-    gap: 40px;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 32px;
   }
 
   .orma-archive-menu__item {
