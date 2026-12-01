@@ -769,6 +769,8 @@ h3,
 }
 
 .orma-archive-menu__list {
+  position: relative;
+  z-index: 1;
   list-style: none;
   margin: 0;
   padding: 0 var(--page-padding);
@@ -778,6 +780,31 @@ h3,
   column-gap: var(--grid-gutter);
   align-items: center;
   justify-items: center;
+}
+
+.orma-archive-menu__list::before,
+.orma-archive-menu__list::after {
+  content: '';
+  position: absolute;
+  left: var(--page-padding);
+  right: var(--page-padding);
+  height: 2px;
+  background-color: var(--color-white);
+  pointer-events: none;
+}
+
+.orma-archive-menu__list::before {
+  top: 0;
+}
+
+.orma-archive-menu__list::after {
+  bottom: 0;
+  opacity: 0;
+  transition: opacity 0.2s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+.orma-archive-menu.is-docked .orma-archive-menu__list::after {
+  opacity: 1;
 }
 
 .orma-archive-menu__item {

@@ -504,4 +504,27 @@
   window.addEventListener('popstate', () => {
     navigate(new URL(window.location.href), { push: false });
   });
+
+  function updateArchiveMenuDocked() {
+    const menu = document.querySelector('.orma-archive-menu');
+    const footer = document.querySelector('.site-footer');
+    if (!menu || !footer) {
+      return;
+    }
+
+    const menuRect = menu.getBoundingClientRect();
+    const footerRect = footer.getBoundingClientRect();
+    const isTouchingFooter =
+      footerRect.top <= menuRect.bottom + 1 &&
+      footerRect.top < window.innerHeight - 0.5;
+
+    menu.classList.toggle('is-docked', isTouchingFooter);
+  }
+
+  window.addEventListener('scroll', updateArchiveMenuDocked, { passive: true });
+  window.addEventListener('resize', updateArchiveMenuDocked, { passive: true });
+  window.addEventListener('orma:navigate', () => {
+    requestAnimationFrame(updateArchiveMenuDocked);
+  });
+  updateArchiveMenuDocked();
 })();
