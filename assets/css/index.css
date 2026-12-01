@@ -803,12 +803,12 @@ h3,
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--grid-gutter);
   align-items: center;
-  justify-items: start;
+  justify-items: center;
 }
 
 .orma-archive-menu__sublist li {
   grid-column: span 1;
-  text-align: left;
+  text-align: center;
 }
 
 .orma-archive-menu__list {
