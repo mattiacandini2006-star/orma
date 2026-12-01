@@ -528,40 +528,70 @@
   });
   updateArchiveMenuDocked();
 
-  function setArchiveSubmenuOpen(menu, open) {
-    const drawer = menu.querySelector('.orma-archive-menu__drawer[data-submenu="aa"]');
-    const trigger = menu.querySelector('.orma-archive-menu__item[data-filter="aa"]');
-    if (!drawer || !trigger) {
+  function setArchiveSubmenu(menu, filterKey) {
+    const drawer = menu.querySelector('.orma-archive-menu__drawer');
+    if (!drawer) {
       return;
     }
 
-    menu.classList.toggle('is-submenu-open', open);
-    trigger.classList.toggle('is-active', open);
-    trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
-    drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
-    drawer.querySelectorAll('button').forEach((btn) => {
-      if (open) {
-        btn.removeAttribute('tabindex');
-      } else {
-        btn.setAttribute('tabindex', '-1');
+    const targetList = filterKey
+      ? drawer.querySelector(`.orma-archive-menu__sublist[data-submenu="${filterKey}"]`)
+      : null;
+    const isOpen = Boolean(targetList);
+
+    menu.dataset.activeSubmenu = isOpen ? filterKey : '';
+    menu.classList.toggle('is-submenu-open', isOpen);
+    drawer.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+
+    menu.querySelectorAll('.orma-archive-menu__bar .orma-archive-menu__item[data-filter]').forEach((btn) => {
+      const isCurrent = isOpen && btn.dataset.filter === filterKey;
+      btn.classList.toggle('is-active', isCurrent);
+      if (btn.hasAttribute('aria-expanded')) {
+        btn.setAttribute('aria-expanded', isCurrent ? 'true' : 'false');
       }
+    });
+
+    drawer.querySelectorAll('.orma-archive-menu__sublist').forEach((list) => {
+      const show = list === targetList;
+      if (show) {
+        list.removeAttribute('hidden');
+      } else if (isOpen) {
+        list.setAttribute('hidden', '');
+      }
+      list.querySelectorAll('button').forEach((btn) => {
+        if (show) {
+          btn.removeAttribute('tabindex');
+        } else {
+          btn.setAttribute('tabindex', '-1');
+        }
+      });
     });
   }
 
   document.addEventListener('click', (event) => {
-    const trigger = event.target.closest('.orma-archive-menu__item[data-filter="aa"]');
+    const trigger = event.target.closest('.orma-archive-menu__bar .orma-archive-menu__item[data-filter]');
     if (trigger) {
       const menu = trigger.closest('.orma-archive-menu');
       if (menu) {
-        const isOpen = menu.classList.contains('is-submenu-open');
-        setArchiveSubmenuOpen(menu, !isOpen);
+        const key = trigger.dataset.filter;
+        const hasSubmenu = Boolean(
+          menu.querySelector(`.orma-archive-menu__sublist[data-submenu="${key}"]`)
+        );
+        if (!hasSubmenu) {
+          setArchiveSubmenu(menu, null);
+          return;
+        }
+        const isAlreadyOpen =
+          menu.classList.contains('is-submenu-open') &&
+          menu.dataset.activeSubmenu === key;
+        setArchiveSubmenu(menu, isAlreadyOpen ? null : key);
       }
       return;
     }
 
     const openMenu = document.querySelector('.orma-archive-menu.is-submenu-open');
     if (openMenu && !openMenu.contains(event.target)) {
-      setArchiveSubmenuOpen(openMenu, false);
+      setArchiveSubmenu(openMenu, null);
     }
   });
 
@@ -571,7 +601,7 @@
     }
     const openMenu = document.querySelector('.orma-archive-menu.is-submenu-open');
     if (openMenu) {
-      setArchiveSubmenuOpen(openMenu, false);
+      setArchiveSubmenu(openMenu, null);
     }
   });
 })();

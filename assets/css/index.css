@@ -806,6 +806,10 @@ h3,
   justify-items: center;
 }
 
+.orma-archive-menu__sublist[hidden] {
+  display: none;
+}
+
 .orma-archive-menu__sublist li {
   grid-column: span 1;
   text-align: center;
