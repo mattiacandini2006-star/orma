@@ -800,7 +800,7 @@ h3,
 }
 
 .orma-archive-menu.is-submenu-open[data-active-submenu='corso'] .orma-archive-menu__drawer {
-  height: 180px;
+  height: 120px;
 }
 
 .orma-archive-menu__sublist {
@@ -822,13 +822,29 @@ h3,
 .orma-archive-menu__sublist li {
   grid-column: span 1;
   text-align: center;
+  transition: opacity 0.22s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+.orma-archive-menu__sublist.is-selecting li:not(.is-picked) {
+  opacity: 0;
+}
+
+.orma-archive-menu__clear-slot {
+  grid-column: 12;
+  justify-self: center;
+  align-self: center;
+}
+
+.orma-archive-menu__clear {
+  text-transform: lowercase;
 }
 
 .orma-archive-menu__sublist--corso {
-  height: 180px;
-  padding: 16px var(--page-padding);
-  row-gap: 16px;
-  align-content: center;
+  height: 120px;
+  padding: 0 var(--page-padding);
+  grid-template-rows: auto auto;
+  row-gap: 0;
+  align-content: space-evenly;
   align-items: center;
   justify-items: center;
 }
@@ -839,10 +855,53 @@ h3,
   text-align: center;
 }
 
+.orma-archive-menu__sublist--corso li:nth-child(1) {
+  grid-column: 1 / span 3;
+  grid-row: 1;
+}
+
+.orma-archive-menu__sublist--corso li:nth-child(2) {
+  grid-column: 4 / span 3;
+  grid-row: 1;
+}
+
+.orma-archive-menu__sublist--corso li:nth-child(3) {
+  grid-column: 7 / span 3;
+  grid-row: 1;
+}
+
+.orma-archive-menu__sublist--corso li:nth-child(4) {
+  grid-column: 10 / span 3;
+  grid-row: 2;
+}
+
+.orma-archive-menu__sublist--corso li:nth-child(5) {
+  grid-column: 1 / span 3;
+  grid-row: 2;
+}
+
+.orma-archive-menu__sublist--corso li:nth-child(6) {
+  grid-column: 4 / span 3;
+  grid-row: 2;
+}
+
+.orma-archive-menu__sublist--corso li:nth-child(7) {
+  grid-column: 7 / span 3;
+  grid-row: 2;
+}
+
+.orma-archive-menu__sublist--corso .orma-archive-menu__clear-slot {
+  grid-column: 10 / span 3;
+  grid-row: 1;
+  width: 100%;
+  justify-self: center;
+  align-self: center;
+}
+
 .orma-archive-menu__sublist--corso .orma-archive-menu__item {
   white-space: normal;
   text-align: center;
-  line-height: 1.2;
+  line-height: 1.1;
   max-width: 100%;
 }
 
@@ -910,9 +969,32 @@ h3,
 .orma-archive-menu__item:hover,
 .orma-archive-menu__item:focus-visible,
 .orma-archive-menu__item:active,
-.orma-archive-menu__item.is-active {
+.orma-archive-menu__item.is-active,
+.orma-archive-menu__item.is-selected {
   --archive-menu-wght: 900;
   outline: none;
+}
+
+.orma-archive-menu__bar .orma-archive-menu__item[data-filter='corso'].is-selected {
+  white-space: normal;
+  line-height: 1.05;
+  text-align: center;
+  max-width: 100%;
+}
+
+.orma-archive-menu__item.is-swapping {
+  animation: ormaFilterLabelIn 0.42s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+@keyframes ormaFilterLabelIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 body:has(.orma-archive-menu) .site-footer {
@@ -1086,6 +1168,10 @@ body:has(.orma-archive-menu) .site-footer::before {
     gap: 32px;
   }
 
+  .orma-archive-menu__clear-slot {
+    margin-left: auto;
+  }
+
   .orma-archive-menu.is-submenu-open[data-active-submenu='corso'] .orma-archive-menu__drawer {
     height: 220px;
   }
@@ -1093,14 +1179,19 @@ body:has(.orma-archive-menu) .site-footer::before {
   .orma-archive-menu__sublist--corso {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto;
     height: 220px;
     gap: 12px;
     padding: 16px var(--page-padding);
+    align-content: space-evenly;
     justify-items: center;
   }
 
-  .orma-archive-menu__sublist--corso li {
-    grid-column: span 1;
+  .orma-archive-menu__sublist--corso li,
+  .orma-archive-menu__sublist--corso .orma-archive-menu__clear-slot {
+    grid-column: auto;
+    grid-row: auto;
+    margin-left: 0;
   }
 
   .orma-archive-menu__sublist--corso .orma-archive-menu__item {

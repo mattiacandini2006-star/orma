@@ -556,6 +556,8 @@
     drawer.querySelectorAll('.orma-archive-menu__sublist').forEach((list) => {
       const show = list === targetList;
       if (show) {
+        list.classList.remove('is-selecting');
+        list.querySelectorAll('li.is-picked').forEach((li) => li.classList.remove('is-picked'));
         list.removeAttribute('hidden');
       } else if (isOpen) {
         list.setAttribute('hidden', '');
@@ -568,6 +570,19 @@
         }
       });
     });
+  }
+
+  function animateFilterLabelSwap(trigger, label, isSelected) {
+    trigger.textContent = label;
+    trigger.classList.toggle('is-selected', isSelected);
+    trigger.classList.remove('is-swapping');
+    void trigger.offsetWidth;
+    trigger.classList.add('is-swapping');
+    trigger.addEventListener(
+      'animationend',
+      () => trigger.classList.remove('is-swapping'),
+      { once: true }
+    );
   }
 
   function setArchiveSubmenu(menu, filterKey) {
@@ -626,6 +641,54 @@
   }
 
   document.addEventListener('click', (event) => {
+    const clearBtn = event.target.closest('.orma-archive-menu__clear[data-clear-filter]');
+    if (clearBtn) {
+      const menu = clearBtn.closest('.orma-archive-menu');
+      const key = clearBtn.dataset.clearFilter;
+      if (menu && key) {
+        const trigger = menu.querySelector(`.orma-archive-menu__bar .orma-archive-menu__item[data-filter="${key}"]`);
+        const list = menu.querySelector(`.orma-archive-menu__sublist[data-submenu="${key}"]`);
+        if (list) {
+          list.querySelectorAll('.orma-archive-menu__item[data-option]').forEach((btn) => {
+            btn.classList.remove('is-selected');
+          });
+        }
+        if (trigger && trigger.dataset.selectedValue) {
+          delete trigger.dataset.selectedValue;
+          const defaultLabel = trigger.dataset.defaultLabel || key.toUpperCase();
+          animateFilterLabelSwap(trigger, defaultLabel, false);
+        }
+        setArchiveSubmenu(menu, null);
+      }
+      return;
+    }
+
+    const optionBtn = event.target.closest('.orma-archive-menu__sublist .orma-archive-menu__item[data-option]');
+    if (optionBtn) {
+      const menu = optionBtn.closest('.orma-archive-menu');
+      const list = optionBtn.closest('.orma-archive-menu__sublist');
+      const key = list ? list.dataset.submenu : '';
+      if (menu && list && key) {
+        const value = optionBtn.dataset.option;
+        const trigger = menu.querySelector(`.orma-archive-menu__bar .orma-archive-menu__item[data-filter="${key}"]`);
+        list.querySelectorAll('.orma-archive-menu__item[data-option]').forEach((btn) => {
+          btn.classList.toggle('is-selected', btn === optionBtn);
+        });
+        list.querySelectorAll('li').forEach((li) => {
+          li.classList.toggle('is-picked', li.contains(optionBtn));
+        });
+        list.classList.add('is-selecting');
+
+        if (trigger) {
+          trigger.dataset.selectedValue = value;
+          animateFilterLabelSwap(trigger, value, true);
+        }
+
+        setArchiveSubmenu(menu, null);
+      }
+      return;
+    }
+
     const trigger = event.target.closest('.orma-archive-menu__bar .orma-archive-menu__item[data-filter]');
     if (trigger) {
       const menu = trigger.closest('.orma-archive-menu');
