@@ -812,7 +812,7 @@ h3,
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--grid-gutter);
   align-items: center;
-  justify-items: center;
+  justify-items: start;
 }
 
 .orma-archive-menu__sublist[hidden] {
@@ -821,8 +821,28 @@ h3,
 
 .orma-archive-menu__sublist li {
   grid-column: span 1;
-  text-align: center;
+  text-align: left;
   transition: opacity 0.22s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+.orma-archive-menu__sublist:not(.orma-archive-menu__sublist--corso) li:not(.orma-archive-menu__clear-slot):nth-child(1) {
+  grid-column: 1;
+}
+
+.orma-archive-menu__sublist:not(.orma-archive-menu__sublist--corso) li:not(.orma-archive-menu__clear-slot):nth-child(2) {
+  grid-column: 3;
+}
+
+.orma-archive-menu__sublist:not(.orma-archive-menu__sublist--corso) li:not(.orma-archive-menu__clear-slot):nth-child(3) {
+  grid-column: 5;
+}
+
+.orma-archive-menu__sublist:not(.orma-archive-menu__sublist--corso) li:not(.orma-archive-menu__clear-slot):nth-child(4) {
+  grid-column: 7;
+}
+
+.orma-archive-menu__sublist:not(.orma-archive-menu__sublist--corso) li:not(.orma-archive-menu__clear-slot):nth-child(5) {
+  grid-column: 9;
 }
 
 .orma-archive-menu__sublist.is-selecting li:not(.is-picked) {
@@ -831,8 +851,9 @@ h3,
 
 .orma-archive-menu__sublist .orma-archive-menu__clear-slot {
   grid-column: 12;
-  justify-self: center;
+  justify-self: end;
   align-self: center;
+  text-align: right;
 }
 
 .orma-archive-menu__clear {
@@ -846,15 +867,15 @@ h3,
   row-gap: 0;
   align-content: space-evenly;
   align-items: center;
-  justify-items: center;
+  justify-items: start;
 }
 
 .orma-archive-menu__sublist--corso li {
   grid-column: span 3;
   width: 100%;
   display: flex;
-  justify-content: center;
-  text-align: center;
+  justify-content: flex-start;
+  text-align: left;
 }
 
 .orma-archive-menu__sublist--corso li:nth-child(1) {
@@ -896,13 +917,15 @@ h3,
   grid-column: 10 / span 3;
   grid-row: 2;
   width: 100%;
-  justify-self: center;
+  justify-content: flex-end;
+  justify-self: end;
   align-self: center;
+  text-align: right;
 }
 
 .orma-archive-menu__sublist--corso .orma-archive-menu__item {
   white-space: normal;
-  text-align: center;
+  text-align: left;
   line-height: 1.1;
   max-width: 100%;
 }
@@ -924,10 +947,40 @@ h3,
   padding: 0 var(--page-padding);
   height: 100%;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--grid-gutter);
   align-items: center;
-  justify-items: center;
+  justify-items: start;
+}
+
+.orma-archive-menu__list li:nth-child(1) {
+  grid-column: 1;
+  justify-self: start;
+  text-align: left;
+}
+
+.orma-archive-menu__list li:nth-child(2) {
+  grid-column: 3;
+  justify-self: start;
+  text-align: left;
+}
+
+.orma-archive-menu__list li:nth-child(3) {
+  grid-column: 5;
+  justify-self: start;
+  text-align: left;
+}
+
+.orma-archive-menu__list li:nth-child(4) {
+  grid-column: 12;
+  justify-self: end;
+  text-align: right;
+}
+
+.orma-archive-menu__list li:nth-child(4):has(.is-selected) {
+  grid-column: 6 / 13;
+  justify-self: end;
+  text-align: right;
 }
 
 .orma-archive-menu__list::before,
@@ -987,10 +1040,9 @@ h3,
 }
 
 .orma-archive-menu__bar .orma-archive-menu__item[data-filter='corso'].is-selected {
-  white-space: normal;
-  line-height: 1.05;
-  text-align: center;
-  max-width: 100%;
+  text-transform: none;
+  white-space: nowrap;
+  text-align: right;
 }
 
 .orma-archive-menu__item.is-swapping {
