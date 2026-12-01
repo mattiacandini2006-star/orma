@@ -768,6 +768,7 @@
           animateFilterLabelSwap(trigger, value, true);
         }
 
+        optionBtn.blur();
         setArchiveSubmenu(menu, null);
       }
       return;
