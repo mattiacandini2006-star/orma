@@ -829,7 +829,7 @@ h3,
   opacity: 0;
 }
 
-.orma-archive-menu__clear-slot {
+.orma-archive-menu__sublist .orma-archive-menu__clear-slot {
   grid-column: 12;
   justify-self: center;
   align-self: center;
@@ -901,9 +901,19 @@ h3,
 }
 
 .orma-archive-menu__sublist--corso .orma-archive-menu__item {
-  white-space: nowrap;
+  white-space: normal;
   text-align: center;
   line-height: 1.1;
+  max-width: 100%;
+}
+
+.orma-archive-menu__sublist--corso .orma-archive-menu__item.has-frozen-lines {
+  max-width: none;
+}
+
+.orma-archive-menu__sublist--corso .orma-corso-line {
+  display: block;
+  white-space: nowrap;
 }
 
 .orma-archive-menu__list {
