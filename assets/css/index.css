@@ -762,12 +762,17 @@ h3,
   right: 0;
   bottom: 100%;
   z-index: 1;
-  height: 60px;
+  height: 0;
   background-color: var(--color-black);
-  transform: translateY(100%);
   pointer-events: none;
-  will-change: transform;
-  transition: transform 0.52s cubic-bezier(0.25, 0.1, 0.25, 1);
+  will-change: height;
+  transition: height 0.52s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+.orma-archive-menu__drawer-inner {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
 }
 
 .orma-archive-menu__drawer::before {
@@ -790,15 +795,19 @@ h3,
 }
 
 .orma-archive-menu.is-submenu-open .orma-archive-menu__drawer {
-  transform: translateY(0);
+  height: 60px;
   pointer-events: auto;
+}
+
+.orma-archive-menu.is-submenu-open[data-active-submenu='corso'] .orma-archive-menu__drawer {
+  height: 180px;
 }
 
 .orma-archive-menu__sublist {
   list-style: none;
   margin: 0;
   padding: 0 var(--page-padding);
-  height: 100%;
+  height: 60px;
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--grid-gutter);
@@ -813,6 +822,28 @@ h3,
 .orma-archive-menu__sublist li {
   grid-column: span 1;
   text-align: center;
+}
+
+.orma-archive-menu__sublist--corso {
+  height: 180px;
+  padding: 16px var(--page-padding);
+  row-gap: 16px;
+  align-content: center;
+  align-items: center;
+  justify-items: center;
+}
+
+.orma-archive-menu__sublist--corso li {
+  grid-column: span 3;
+  width: 100%;
+  text-align: center;
+}
+
+.orma-archive-menu__sublist--corso .orma-archive-menu__item {
+  white-space: normal;
+  text-align: center;
+  line-height: 1.2;
+  max-width: 100%;
 }
 
 .orma-archive-menu__list {
@@ -1053,6 +1084,27 @@ body:has(.orma-archive-menu) .site-footer::before {
     justify-content: flex-start;
     align-items: center;
     gap: 32px;
+  }
+
+  .orma-archive-menu.is-submenu-open[data-active-submenu='corso'] .orma-archive-menu__drawer {
+    height: 220px;
+  }
+
+  .orma-archive-menu__sublist--corso {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    height: 220px;
+    gap: 12px;
+    padding: 16px var(--page-padding);
+    justify-items: center;
+  }
+
+  .orma-archive-menu__sublist--corso li {
+    grid-column: span 1;
+  }
+
+  .orma-archive-menu__sublist--corso .orma-archive-menu__item {
+    font-size: 13px;
   }
 
   .orma-archive-menu__item {

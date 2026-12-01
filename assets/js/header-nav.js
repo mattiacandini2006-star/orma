@@ -599,7 +599,7 @@
       };
 
       const onTransitionEnd = (event) => {
-        if (event.target === drawer && event.propertyName === 'transform') {
+        if (event.target === drawer && event.propertyName === 'height') {
           openNext();
         }
       };
