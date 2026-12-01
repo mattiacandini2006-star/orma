@@ -528,7 +528,9 @@
   });
   updateArchiveMenuDocked();
 
-  function setArchiveSubmenu(menu, filterKey) {
+  let cancelPendingSubmenuSwitch = null;
+
+  function applyArchiveSubmenuState(menu, filterKey) {
     const drawer = menu.querySelector('.orma-archive-menu__drawer');
     if (!drawer) {
       return;
@@ -566,6 +568,61 @@
         }
       });
     });
+  }
+
+  function setArchiveSubmenu(menu, filterKey) {
+    if (cancelPendingSubmenuSwitch) {
+      cancelPendingSubmenuSwitch();
+      cancelPendingSubmenuSwitch = null;
+    }
+
+    const drawer = menu.querySelector('.orma-archive-menu__drawer');
+    const wasOpen = menu.classList.contains('is-submenu-open');
+    const prevKey = menu.dataset.activeSubmenu || '';
+
+    if (wasOpen && filterKey && filterKey !== prevKey && drawer) {
+      applyArchiveSubmenuState(menu, null);
+
+      let done = false;
+      const openNext = () => {
+        if (done) {
+          return;
+        }
+        done = true;
+        cleanup();
+        if (!menu.isConnected) {
+          return;
+        }
+        requestAnimationFrame(() => {
+          applyArchiveSubmenuState(menu, filterKey);
+        });
+      };
+
+      const onTransitionEnd = (event) => {
+        if (event.target === drawer && event.propertyName === 'transform') {
+          openNext();
+        }
+      };
+
+      const fallbackTimer = window.setTimeout(openNext, 560);
+      const cleanup = () => {
+        drawer.removeEventListener('transitionend', onTransitionEnd);
+        window.clearTimeout(fallbackTimer);
+        if (cancelPendingSubmenuSwitch === cancel) {
+          cancelPendingSubmenuSwitch = null;
+        }
+      };
+      const cancel = () => {
+        done = true;
+        cleanup();
+      };
+
+      drawer.addEventListener('transitionend', onTransitionEnd);
+      cancelPendingSubmenuSwitch = cancel;
+      return;
+    }
+
+    applyArchiveSubmenuState(menu, filterKey);
   }
 
   document.addEventListener('click', (event) => {
