@@ -527,4 +527,51 @@
     requestAnimationFrame(updateArchiveMenuDocked);
   });
   updateArchiveMenuDocked();
+
+  function setArchiveSubmenuOpen(menu, open) {
+    const drawer = menu.querySelector('.orma-archive-menu__drawer[data-submenu="aa"]');
+    const trigger = menu.querySelector('.orma-archive-menu__item[data-filter="aa"]');
+    if (!drawer || !trigger) {
+      return;
+    }
+
+    menu.classList.toggle('is-submenu-open', open);
+    trigger.classList.toggle('is-active', open);
+    trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+    drawer.querySelectorAll('button').forEach((btn) => {
+      if (open) {
+        btn.removeAttribute('tabindex');
+      } else {
+        btn.setAttribute('tabindex', '-1');
+      }
+    });
+  }
+
+  document.addEventListener('click', (event) => {
+    const trigger = event.target.closest('.orma-archive-menu__item[data-filter="aa"]');
+    if (trigger) {
+      const menu = trigger.closest('.orma-archive-menu');
+      if (menu) {
+        const isOpen = menu.classList.contains('is-submenu-open');
+        setArchiveSubmenuOpen(menu, !isOpen);
+      }
+      return;
+    }
+
+    const openMenu = document.querySelector('.orma-archive-menu.is-submenu-open');
+    if (openMenu && !openMenu.contains(event.target)) {
+      setArchiveSubmenuOpen(openMenu, false);
+    }
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') {
+      return;
+    }
+    const openMenu = document.querySelector('.orma-archive-menu.is-submenu-open');
+    if (openMenu) {
+      setArchiveSubmenuOpen(openMenu, false);
+    }
+  });
 })();

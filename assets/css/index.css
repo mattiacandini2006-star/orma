@@ -744,12 +744,33 @@ h3,
   width: 100%;
   height: 60px;
   margin-top: auto;
-  background-color: var(--color-black);
   color: var(--color-white);
   box-shadow: 0 2px 0 var(--color-black);
 }
 
-.orma-archive-menu::before {
+.orma-archive-menu__bar {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  background-color: var(--color-black);
+}
+
+.orma-archive-menu__drawer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  z-index: 1;
+  height: 60px;
+  background-color: var(--color-black);
+  transform: translateY(100%);
+  pointer-events: none;
+  will-change: transform;
+  transition: transform 0.52s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+.orma-archive-menu__drawer::before {
   content: '';
   position: absolute;
   left: 0;
@@ -766,6 +787,22 @@ h3,
     rgba(51, 51, 51, 0) 100%
   );
   pointer-events: none;
+}
+
+.orma-archive-menu.is-submenu-open .orma-archive-menu__drawer {
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.orma-archive-menu__sublist {
+  list-style: none;
+  margin: 0;
+  padding: 0 var(--page-padding);
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 80px;
 }
 
 .orma-archive-menu__list {
@@ -831,7 +868,8 @@ h3,
 
 .orma-archive-menu__item:hover,
 .orma-archive-menu__item:focus-visible,
-.orma-archive-menu__item:active {
+.orma-archive-menu__item:active,
+.orma-archive-menu__item.is-active {
   --archive-menu-wght: 900;
   outline: none;
 }
@@ -998,6 +1036,10 @@ body:has(.orma-archive-menu) .site-footer::before {
     justify-content: space-between;
     align-items: center;
     gap: 12px;
+  }
+
+  .orma-archive-menu__sublist {
+    gap: 40px;
   }
 
   .orma-archive-menu__item {
