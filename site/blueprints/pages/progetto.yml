@@ -16,6 +16,30 @@ tabs:
         type: text
         placeholder: es. Mario Rossi, Lucia Bianchi
         width: 1/2
+      aa:
+        label: A.A.
+        type: text
+        placeholder: es. 2025/26
+        width: 1/4
+      anno:
+        label: Anno
+        type: select
+        placeholder: Seleziona anno
+        width: 1/4
+        options:
+          PRIMO: PRIMO
+          SECONDO: SECONDO
+          TERZO: TERZO
+      sezione:
+        label: Sezione
+        type: text
+        placeholder: es. AAAAA
+        width: 1/4
+      corso:
+        label: Corso
+        type: text
+        placeholder: es. Laboratorio di design della comunicazione 1
+        width: 1/4
       layout:
         label: Layout pagina
         type: layout

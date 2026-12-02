@@ -44,7 +44,8 @@ Icon
 /site/sessions/*
 !/site/sessions/index.html
 
-# License
-# ---------------
+# License & Secrets
+# -----------------
 
 /site/config/.license
+/site/config/secrets.php

@@ -885,9 +885,121 @@
   window.addEventListener('scroll', updateArchiveMenuDocked, { passive: true });
   window.addEventListener('resize', updateArchiveMenuDocked, { passive: true });
   window.addEventListener('orma:navigate', () => {
-    requestAnimationFrame(updateArchiveMenuDocked);
+    requestAnimationFrame(() => {
+      restoreArchiveFiltersFromUrl();
+      updateArchiveMenuDocked();
+    });
   });
   updateArchiveMenuDocked();
+
+  const ARCHIVE_FILTER_KEYS = ['aa', 'anno', 'sezione', 'corso'];
+
+  function normalizeArchiveFilterValue(value) {
+    return String(value || '')
+      .trim()
+      .replace(/\s+/g, ' ')
+      .toLowerCase();
+  }
+
+  function applyArchiveFilters(menu, { syncUrl = true } = {}) {
+    if (!menu) {
+      return;
+    }
+
+    const activeFilters = {};
+    ARCHIVE_FILTER_KEYS.forEach((key) => {
+      const trigger = menu.querySelector(
+        `.orma-archive-menu__bar .orma-archive-menu__item[data-filter="${key}"]`
+      );
+      const val = trigger && trigger.dataset.selectedValue ? trigger.dataset.selectedValue : '';
+      if (val) {
+        activeFilters[key] = val;
+      }
+    });
+
+    const grids = document.querySelectorAll('.orma-archive-grid');
+    grids.forEach((grid) => {
+      let visibleCount = 0;
+      const tiles = grid.querySelectorAll('.orma-archive-tile');
+      tiles.forEach((tile) => {
+        const matches = ARCHIVE_FILTER_KEYS.every((key) => {
+          if (!activeFilters[key]) {
+            return true;
+          }
+          return (
+            normalizeArchiveFilterValue(tile.dataset[key]) ===
+            normalizeArchiveFilterValue(activeFilters[key])
+          );
+        });
+        tile.hidden = !matches;
+        if (matches) {
+          visibleCount += 1;
+        }
+      });
+
+      const emptyMsg = grid.querySelector('.orma-archive-grid__empty');
+      if (emptyMsg) {
+        emptyMsg.hidden = visibleCount > 0 || tiles.length === 0;
+      }
+    });
+
+    if (syncUrl) {
+      try {
+        const url = new URL(window.location.href);
+        ARCHIVE_FILTER_KEYS.forEach((key) => {
+          if (activeFilters[key]) {
+            url.searchParams.set(key, activeFilters[key]);
+          } else {
+            url.searchParams.delete(key);
+          }
+        });
+        window.history.replaceState(window.history.state, '', url.toString());
+      } catch (err) {
+        // Ignore URL update errors
+      }
+    }
+
+    requestAnimationFrame(updateArchiveMenuDocked);
+  }
+
+  function restoreArchiveFiltersFromUrl() {
+    const menu = document.querySelector('.orma-archive-menu');
+    if (!menu) {
+      return;
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    ARCHIVE_FILTER_KEYS.forEach((key) => {
+      const rawParam = params.get(key);
+      if (!rawParam) {
+        return;
+      }
+      const list = menu.querySelector(`.orma-archive-menu__sublist[data-submenu="${key}"]`);
+      const trigger = menu.querySelector(
+        `.orma-archive-menu__bar .orma-archive-menu__item[data-filter="${key}"]`
+      );
+      if (!list || !trigger) {
+        return;
+      }
+      const targetNorm = normalizeArchiveFilterValue(rawParam);
+      let matchedBtn = null;
+      list.querySelectorAll('.orma-archive-menu__item[data-option]').forEach((btn) => {
+        const isMatch = normalizeArchiveFilterValue(btn.dataset.option) === targetNorm;
+        btn.classList.toggle('is-selected', isMatch);
+        if (isMatch) {
+          matchedBtn = btn;
+        }
+      });
+      if (matchedBtn) {
+        trigger.dataset.selectedValue = matchedBtn.dataset.option;
+        trigger.textContent = matchedBtn.dataset.option;
+        trigger.classList.add('is-selected');
+      }
+    });
+
+    syncCorsoByAnno(menu);
+    applyArchiveFilters(menu, { syncUrl: false });
+  }
 
   let cancelPendingSubmenuSwitch = null;
 
@@ -1173,6 +1285,7 @@
         if (key === 'anno') {
           syncCorsoByAnno(menu);
         }
+        applyArchiveFilters(menu);
         setArchiveSubmenu(menu, null);
       }
       return;
@@ -1202,6 +1315,7 @@
           syncCorsoByAnno(menu);
         }
 
+        applyArchiveFilters(menu);
         optionBtn.blur();
         setArchiveSubmenu(menu, null);
       }
@@ -1243,4 +1357,6 @@
       setArchiveSubmenu(openMenu, null);
     }
   });
+
+  restoreArchiveFiltersFromUrl();
 })();

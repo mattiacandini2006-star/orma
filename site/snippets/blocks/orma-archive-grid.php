@@ -5,10 +5,23 @@ $archivePage = $block->content()->get('source')->toPage()
 $items = $archivePage ? $archivePage->children()->listed() : null;
 if ($items && $items->isNotEmpty()):
 ?>
-<div class="orma-archive-grid">
+<div class="orma-archive-grid" data-archive-grid>
   <?php foreach ($items as $item): ?>
-    <?php $cover = $item->cover()->toFile() ?? $item->image(); ?>
-    <a class="orma-archive-tile" href="<?= $item->url() ?>">
+    <?php
+      $cover = $item->cover()->toFile() ?? $item->image();
+      $aa = trim($item->aa()->value());
+      $anno = mb_strtoupper(trim($item->anno()->value()), 'UTF-8');
+      $sezione = mb_strtoupper(trim($item->sezione()->value()), 'UTF-8');
+      $corso = trim($item->corso()->value());
+    ?>
+    <a
+      class="orma-archive-tile"
+      href="<?= $item->url() ?>"
+      data-aa="<?= esc($aa, 'attr') ?>"
+      data-anno="<?= esc($anno, 'attr') ?>"
+      data-sezione="<?= esc($sezione, 'attr') ?>"
+      data-corso="<?= esc($corso, 'attr') ?>"
+    >
       <div class="orma-archive-tile__media">
         <?php if ($cover): ?>
           <img
@@ -26,5 +39,6 @@ if ($items && $items->isNotEmpty()):
       </div>
     </a>
   <?php endforeach ?>
+  <p class="orma-archive-grid__empty" hidden>Nessun progetto trovato per i filtri selezionati.</p>
 </div>
 <?php endif ?>
