@@ -59,6 +59,29 @@ tabs:
           "Laboratorio di design della comunicazione 4": "Laboratorio di design della comunicazione 4"
           "Laboratorio di design del prodotto 3": "Laboratorio di design del prodotto 3"
           "Laboratorio di design del prodotto 4": "Laboratorio di design del prodotto 4"
+      description:
+        label: Descrizione del progetto
+        type: textarea
+        size: medium
+      extra:
+        label: Altre informazioni dal Form
+        type: structure
+        columns:
+          label:
+            label: Campo
+          value:
+            label: Risposta
+        fields:
+          label:
+            label: Campo
+            type: text
+          value:
+            label: Risposta
+            type: textarea
+      form_response_id:
+        label: ID risposta Google Form
+        type: text
+        disabled: true
       layout:
         label: Layout pagina
         type: layout

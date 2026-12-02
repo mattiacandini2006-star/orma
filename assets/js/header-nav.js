@@ -975,7 +975,7 @@
     const filterKeys = Object.keys(activeFilters);
 
     document.querySelectorAll('.orma-archive-grid').forEach((grid) => {
-      const tiles = grid.querySelectorAll('.orma-archive-tile');
+      const tiles = grid.querySelectorAll('.orma-archive-tile:not(.orma-archive-tile--upload)');
       let visibleCount = 0;
 
       tiles.forEach((tile) => {
