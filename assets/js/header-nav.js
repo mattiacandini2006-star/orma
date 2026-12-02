@@ -954,6 +954,50 @@
     }
   }
 
+  function normalizeFilterValue(value) {
+    return (value || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  }
+
+  function applyArchiveFilters(menu) {
+    if (!menu) {
+      return;
+    }
+
+    const activeFilters = {};
+    ['aa', 'anno', 'sezione', 'corso'].forEach((key) => {
+      const trigger = menu.querySelector(`.orma-archive-menu__bar .orma-archive-menu__item[data-filter="${key}"]`);
+      const val = trigger ? normalizeFilterValue(trigger.dataset.selectedValue) : '';
+      if (val) {
+        activeFilters[key] = val;
+      }
+    });
+
+    const filterKeys = Object.keys(activeFilters);
+
+    document.querySelectorAll('.orma-archive-grid').forEach((grid) => {
+      const tiles = grid.querySelectorAll('.orma-archive-tile');
+      let visibleCount = 0;
+
+      tiles.forEach((tile) => {
+        const matches = filterKeys.every((key) => {
+          const tileValue = normalizeFilterValue(tile.dataset[key]);
+          return tileValue !== '' && tileValue === activeFilters[key];
+        });
+        tile.hidden = !matches;
+        if (matches) {
+          visibleCount += 1;
+        }
+      });
+
+      const emptyEl = grid.querySelector('.orma-archive-empty');
+      if (emptyEl) {
+        emptyEl.hidden = visibleCount > 0 || tiles.length === 0;
+      }
+    });
+
+    requestAnimationFrame(updateArchiveMenuDocked);
+  }
+
   function freezeCorsoLines(list) {
     if (!list || list.hasAttribute('hidden')) {
       return;
@@ -1173,6 +1217,7 @@
         if (key === 'anno') {
           syncCorsoByAnno(menu);
         }
+        applyArchiveFilters(menu);
         setArchiveSubmenu(menu, null);
       }
       return;
@@ -1201,6 +1246,7 @@
         if (key === 'anno') {
           syncCorsoByAnno(menu);
         }
+        applyArchiveFilters(menu);
 
         optionBtn.blur();
         setArchiveSubmenu(menu, null);

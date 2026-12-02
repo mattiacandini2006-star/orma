@@ -8,7 +8,14 @@ if ($items && $items->isNotEmpty()):
 <div class="orma-archive-grid">
   <?php foreach ($items as $item): ?>
     <?php $cover = $item->cover()->toFile() ?? $item->image(); ?>
-    <a class="orma-archive-tile" href="<?= $item->url() ?>">
+    <a
+      class="orma-archive-tile"
+      href="<?= $item->url() ?>"
+      data-aa="<?= esc(trim($item->aa()->value()), 'attr') ?>"
+      data-anno="<?= esc(trim($item->anno()->value()), 'attr') ?>"
+      data-sezione="<?= esc(trim($item->sezione()->value()), 'attr') ?>"
+      data-corso="<?= esc(trim($item->corso()->value()), 'attr') ?>"
+    >
       <div class="orma-archive-tile__media">
         <?php if ($cover): ?>
           <img
@@ -26,5 +33,6 @@ if ($items && $items->isNotEmpty()):
       </div>
     </a>
   <?php endforeach ?>
+  <p class="orma-archive-empty" hidden>Nessun lavoro corrisponde ai filtri selezionati.</p>
 </div>
 <?php endif ?>
