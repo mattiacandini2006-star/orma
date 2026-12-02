@@ -539,7 +539,7 @@
     const annoTrigger = menu.querySelector('.orma-archive-menu__bar .orma-archive-menu__item[data-filter="anno"]');
     const selectedAnno = (annoTrigger && annoTrigger.dataset.selectedValue) || '';
 
-    let visibleCount = 0;
+    const visibleItems = [];
     const visibleOptions = new Set();
 
     corsoList.querySelectorAll('li[data-year]').forEach((li) => {
@@ -547,12 +547,14 @@
       const btn = li.querySelector('.orma-archive-menu__item[data-option]');
       if (matches) {
         li.removeAttribute('hidden');
-        visibleCount += 1;
+        visibleItems.push(li);
         if (btn && btn.dataset.option) {
           visibleOptions.add(btn.dataset.option);
         }
       } else {
         li.setAttribute('hidden', '');
+        li.style.removeProperty('grid-row');
+        li.style.removeProperty('grid-column');
         if (btn) {
           btn.classList.remove('is-selected');
           btn.setAttribute('tabindex', '-1');
@@ -560,7 +562,25 @@
       }
     });
 
-    const rows = Math.floor(visibleCount / 4) + 1;
+    const visibleCount = visibleItems.length;
+    const rows = visibleCount <= 3 ? 1 : 1 + Math.ceil((visibleCount - 3) / 4);
+    const topRowCount = visibleCount <= 3 ? visibleCount : ((visibleCount - 3) % 4) || 4;
+
+    visibleItems.forEach((li, index) => {
+      let row;
+      let colSlot;
+      if (index < topRowCount) {
+        row = 1;
+        colSlot = index;
+      } else {
+        const offset = index - topRowCount;
+        row = 2 + Math.floor(offset / 4);
+        colSlot = offset % 4;
+      }
+      li.style.gridRow = String(row);
+      li.style.gridColumn = `${colSlot * 3 + 1} / span 3`;
+    });
+
     const heightPx = rows * 60;
     menu.style.setProperty('--corso-rows', String(rows));
     menu.style.setProperty('--corso-height', `${heightPx}px`);

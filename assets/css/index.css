@@ -1221,8 +1221,8 @@ body:has(.orma-archive-menu) .site-footer::before {
 
   .orma-archive-menu__sublist--corso li,
   .orma-archive-menu__sublist--corso .orma-archive-menu__clear-slot {
-    grid-column: auto;
-    grid-row: auto;
+    grid-column: auto !important;
+    grid-row: auto !important;
     margin-left: 0;
   }
 
