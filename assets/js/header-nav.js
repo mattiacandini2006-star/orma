@@ -282,22 +282,47 @@
     return [...trail, entry];
   }
 
-  function renderBreadcrumb(trail) {
+  const BREADCRUMB_CHAR_DELAY_MS = 85;
+  const BREADCRUMB_SEP_PAUSE_MS = 120;
+  let breadcrumbTypeTimers = [];
+
+  function clearBreadcrumbTypeTimers() {
+    breadcrumbTypeTimers.forEach((id) => window.clearTimeout(id));
+    breadcrumbTypeTimers = [];
+  }
+
+  function renderBreadcrumb(trail, { animateFromIndex = -1 } = {}) {
     const nav = document.querySelector('.site-breadcrumb');
     const list = nav ? nav.querySelector('.site-breadcrumb__list') : null;
     if (!list) {
       return;
     }
 
+    clearBreadcrumbTypeTimers();
+
+    const prefersReducedMotion =
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const startAnimIndex = prefersReducedMotion ? -1 : animateFromIndex;
+
     const separator = (nav.dataset.separator || '>').trim() || '>';
     list.textContent = '';
 
+    const typeSteps = [];
+
     trail.forEach((item, index) => {
+      const shouldAnimate = startAnimIndex >= 0 && index >= startAnimIndex;
+
       if (index > 0) {
         const sepLi = document.createElement('li');
         sepLi.className = 'site-breadcrumb__sep';
         sepLi.setAttribute('aria-hidden', 'true');
-        sepLi.textContent = separator;
+        if (shouldAnimate) {
+          sepLi.textContent = '';
+          typeSteps.push({ el: sepLi, text: separator, isSep: true });
+        } else {
+          sepLi.textContent = separator;
+        }
         list.appendChild(sepLi);
       }
 
@@ -307,13 +332,42 @@
       const link = document.createElement('a');
       link.className = 'site-breadcrumb__link';
       link.href = item.href;
-      link.textContent = item.title;
+      link.setAttribute('aria-label', item.title);
       if (index === trail.length - 1) {
         link.setAttribute('aria-current', 'page');
       }
 
+      if (shouldAnimate) {
+        link.textContent = '';
+        typeSteps.push({ el: link, text: item.title, isSep: false });
+      } else {
+        link.textContent = item.title;
+      }
+
       li.appendChild(link);
       list.appendChild(li);
+    });
+
+    if (typeSteps.length === 0) {
+      return;
+    }
+
+    let elapsed = 40;
+    typeSteps.forEach((step) => {
+      const chars = Array.from(step.text);
+      chars.forEach((_, charIndex) => {
+        const slice = chars.slice(0, charIndex + 1).join('');
+        const timerId = window.setTimeout(() => {
+          if (step.el.isConnected) {
+            step.el.textContent = slice;
+          }
+        }, elapsed);
+        breadcrumbTypeTimers.push(timerId);
+        elapsed += BREADCRUMB_CHAR_DELAY_MS;
+      });
+      if (step.isSep) {
+        elapsed += BREADCRUMB_SEP_PAUSE_MS;
+      }
     });
   }
 
@@ -342,7 +396,7 @@
     }
 
     saveStoredTrail(navTrail);
-    renderBreadcrumb(navTrail);
+    renderBreadcrumb(navTrail, { animateFromIndex: navTrail.length - 1 });
 
     try {
       window.history.replaceState(
@@ -487,6 +541,7 @@
       return false;
     }
 
+    const prevTrail = navTrail;
     const nextEntry = {
       path: normalizePath(url),
       href: url.href,
@@ -504,11 +559,22 @@
       navTrail = advanceTrail(navTrail, nextEntry);
     }
 
+    let commonPrefixLen = 0;
+    while (
+      commonPrefixLen < prevTrail.length &&
+      commonPrefixLen < navTrail.length &&
+      prevTrail[commonPrefixLen].path === navTrail[commonPrefixLen].path
+    ) {
+      commonPrefixLen += 1;
+    }
+    const animateFromIndex =
+      navTrail.length > commonPrefixLen ? commonPrefixLen : -1;
+
     currentMain.replaceWith(nextMain);
     document.title = doc.title;
     syncHeaderFromDoc(doc);
     saveStoredTrail(navTrail);
-    renderBreadcrumb(navTrail);
+    renderBreadcrumb(navTrail, { animateFromIndex });
     window.dispatchEvent(new CustomEvent('orma:navigate'));
 
     if (push) {
