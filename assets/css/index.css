@@ -241,7 +241,7 @@ body::before {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  column-gap: 6px;
+  column-gap: 20px;
   row-gap: 4px;
 }
 
