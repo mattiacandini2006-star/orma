@@ -35,12 +35,27 @@ panel.plugin("orma/blocks", {
       `
     },
     "orma-archive-menu": {
+      computed: {
+        corsiCount() {
+          const p = Array.isArray(this.content.corsi_primo) ? this.content.corsi_primo.length : 0;
+          const s = Array.isArray(this.content.corsi_secondo) ? this.content.corsi_secondo.length : 0;
+          const t = Array.isArray(this.content.corsi_terzo) ? this.content.corsi_terzo.length : 0;
+          return p + s + t;
+        }
+      },
       template: `
         <div class="k-block-orma-archive-menu" @click="open">
-          <span>A.A.</span>
-          <span>ANNO</span>
-          <span>SEZIONE</span>
-          <span>CORSO</span>
+          <div class="k-block-orma-archive-menu-bar">
+            <span>A.A.</span>
+            <span>ANNO</span>
+            <span>SEZIONE</span>
+            <span class="is-right">CORSO ({{ corsiCount }})</span>
+          </div>
+          <div class="k-block-orma-archive-menu-meta">
+            <span>{{ content.aa || "2025/26, 2026/27" }}</span>
+            <span>{{ content.anno || "PRIMO, SECONDO, TERZO" }}</span>
+            <span>{{ content.sezione || "AAAAA, BBBBB" }}</span>
+          </div>
         </div>
       `
     }

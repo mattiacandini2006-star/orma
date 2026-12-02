@@ -1,40 +1,96 @@
-<?php if ($page->uid() !== 'archivio') return; ?>
+<?php
+if ($page->uid() !== 'archivio') {
+  return;
+}
+
+$aaItems = $block->aa()->isNotEmpty()
+  ? $block->aa()->split(',')
+  : ['2025/26', '2026/27'];
+
+$annoItems = $block->anno()->isNotEmpty()
+  ? $block->anno()->split(',')
+  : ['PRIMO', 'SECONDO', 'TERZO'];
+
+$sezioneItems = $block->sezione()->isNotEmpty()
+  ? $block->sezione()->split(',')
+  : ['AAAAA', 'BBBBB'];
+
+$extractCourses = function ($field, array $fallback) {
+  if ($field->isNotEmpty()) {
+    $list = [];
+    foreach ($field->toStructure() as $item) {
+      $title = trim($item->title()->value());
+      if ($title !== '') {
+        $list[] = $title;
+      }
+    }
+    if (!empty($list)) {
+      return $list;
+    }
+  }
+  return $fallback;
+};
+
+$corsiPrimo = $extractCourses($block->corsi_primo(), [
+  'Geometria per il Design',
+  'Laboratorio di design della comunicazione 1',
+  'Laboratorio di design del prodotto 1',
+  'Laboratorio di disegno per il progetto',
+  'Modellistica per il design',
+  'Rappresentazione digitale 2d',
+  'Rappresentazione digitale 3d',
+]);
+
+$corsiSecondo = $extractCourses($block->corsi_secondo(), [
+  'Laboratorio di design della comunicazione 2',
+  'Laboratorio di design del prodotto 2',
+  'Laboratorio di video e multimedia',
+  'Laboratorio web design e multimedia',
+  'Tecnologia dei materiali per il design',
+]);
+
+$corsiTerzo = $extractCourses($block->corsi_terzo(), [
+  'Laboratorio di design della comunicazione 3',
+  'Laboratorio di design della comunicazione 4',
+  'Laboratorio di design del prodotto 3',
+  'Laboratorio di design del prodotto 4',
+]);
+
+$annoKey1 = strtoupper(trim($annoItems[0] ?? 'PRIMO'));
+$annoKey2 = strtoupper(trim($annoItems[1] ?? 'SECONDO'));
+$annoKey3 = strtoupper(trim($annoItems[2] ?? 'TERZO'));
+?>
 <nav class="orma-archive-menu" aria-label="Filtri archivio">
   <div class="orma-archive-menu__drawer" aria-hidden="true">
     <div class="orma-archive-menu__drawer-inner">
       <ul class="orma-archive-menu__sublist" data-submenu="aa" hidden>
-        <li><button type="button" class="orma-archive-menu__item" data-option="2025/26" tabindex="-1">2025/26</button></li>
-        <li><button type="button" class="orma-archive-menu__item" data-option="2026/27" tabindex="-1">2026/27</button></li>
+        <?php foreach ($aaItems as $val): $val = trim($val); if ($val === '') continue; ?>
+          <li><button type="button" class="orma-archive-menu__item" data-option="<?= esc($val, 'attr') ?>" tabindex="-1"><?= esc($val) ?></button></li>
+        <?php endforeach ?>
         <li class="orma-archive-menu__clear-slot"><button type="button" class="orma-archive-menu__item orma-archive-menu__clear" data-clear-filter="aa" aria-label="Deseleziona A.A." tabindex="-1">x</button></li>
       </ul>
       <ul class="orma-archive-menu__sublist" data-submenu="anno" hidden>
-        <li><button type="button" class="orma-archive-menu__item" data-option="PRIMO" tabindex="-1">PRIMO</button></li>
-        <li><button type="button" class="orma-archive-menu__item" data-option="SECONDO" tabindex="-1">SECONDO</button></li>
-        <li><button type="button" class="orma-archive-menu__item" data-option="TERZO" tabindex="-1">TERZO</button></li>
+        <?php foreach ($annoItems as $val): $val = strtoupper(trim($val)); if ($val === '') continue; ?>
+          <li><button type="button" class="orma-archive-menu__item" data-option="<?= esc($val, 'attr') ?>" tabindex="-1"><?= esc($val) ?></button></li>
+        <?php endforeach ?>
         <li class="orma-archive-menu__clear-slot"><button type="button" class="orma-archive-menu__item orma-archive-menu__clear" data-clear-filter="anno" aria-label="Deseleziona Anno" tabindex="-1">x</button></li>
       </ul>
       <ul class="orma-archive-menu__sublist" data-submenu="sezione" hidden>
-        <li><button type="button" class="orma-archive-menu__item" data-option="AAAAA" tabindex="-1">AAAAA</button></li>
-        <li><button type="button" class="orma-archive-menu__item" data-option="BBBBB" tabindex="-1">BBBBB</button></li>
+        <?php foreach ($sezioneItems as $val): $val = strtoupper(trim($val)); if ($val === '') continue; ?>
+          <li><button type="button" class="orma-archive-menu__item" data-option="<?= esc($val, 'attr') ?>" tabindex="-1"><?= esc($val) ?></button></li>
+        <?php endforeach ?>
         <li class="orma-archive-menu__clear-slot"><button type="button" class="orma-archive-menu__item orma-archive-menu__clear" data-clear-filter="sezione" aria-label="Deseleziona Sezione" tabindex="-1">x</button></li>
       </ul>
       <ul class="orma-archive-menu__sublist orma-archive-menu__sublist--corso" data-submenu="corso" hidden>
-        <li data-year="PRIMO"><button type="button" class="orma-archive-menu__item" data-option="Geometria per il Design" tabindex="-1">Geometria per il Design</button></li>
-        <li data-year="PRIMO"><button type="button" class="orma-archive-menu__item" data-option="Laboratorio di design della comunicazione 1" tabindex="-1">Laboratorio di design della comunicazione 1</button></li>
-        <li data-year="PRIMO"><button type="button" class="orma-archive-menu__item" data-option="Laboratorio di design del prodotto 1" tabindex="-1">Laboratorio di design del prodotto 1</button></li>
-        <li data-year="PRIMO"><button type="button" class="orma-archive-menu__item" data-option="Laboratorio di disegno per il progetto" tabindex="-1">Laboratorio di disegno per il progetto</button></li>
-        <li data-year="PRIMO"><button type="button" class="orma-archive-menu__item" data-option="Modellistica per il design" tabindex="-1">Modellistica per il design</button></li>
-        <li data-year="PRIMO"><button type="button" class="orma-archive-menu__item" data-option="Rappresentazione digitale 2d" tabindex="-1">Rappresentazione digitale 2d</button></li>
-        <li data-year="PRIMO"><button type="button" class="orma-archive-menu__item" data-option="Rappresentazione digitale 3d" tabindex="-1">Rappresentazione digitale 3d</button></li>
-        <li data-year="SECONDO"><button type="button" class="orma-archive-menu__item" data-option="Laboratorio di design della comunicazione 2" tabindex="-1">Laboratorio di design della comunicazione 2</button></li>
-        <li data-year="SECONDO"><button type="button" class="orma-archive-menu__item" data-option="Laboratorio di design del prodotto 2" tabindex="-1">Laboratorio di design del prodotto 2</button></li>
-        <li data-year="SECONDO"><button type="button" class="orma-archive-menu__item" data-option="Laboratorio di video e multimedia" tabindex="-1">Laboratorio di video e multimedia</button></li>
-        <li data-year="SECONDO"><button type="button" class="orma-archive-menu__item" data-option="Laboratorio web design e multimedia" tabindex="-1">Laboratorio web design e multimedia</button></li>
-        <li data-year="SECONDO"><button type="button" class="orma-archive-menu__item" data-option="Tecnologia dei materiali per il design" tabindex="-1">Tecnologia dei materiali per il design</button></li>
-        <li data-year="TERZO"><button type="button" class="orma-archive-menu__item" data-option="Laboratorio di design della comunicazione 3" tabindex="-1">Laboratorio di design della comunicazione 3</button></li>
-        <li data-year="TERZO"><button type="button" class="orma-archive-menu__item" data-option="Laboratorio di design della comunicazione 4" tabindex="-1">Laboratorio di design della comunicazione 4</button></li>
-        <li data-year="TERZO"><button type="button" class="orma-archive-menu__item" data-option="Laboratorio di design del prodotto 3" tabindex="-1">Laboratorio di design del prodotto 3</button></li>
-        <li data-year="TERZO"><button type="button" class="orma-archive-menu__item" data-option="Laboratorio di design del prodotto 4" tabindex="-1">Laboratorio di design del prodotto 4</button></li>
+        <?php foreach ($corsiPrimo as $val): ?>
+          <li data-year="<?= esc($annoKey1, 'attr') ?>"><button type="button" class="orma-archive-menu__item" data-option="<?= esc($val, 'attr') ?>" tabindex="-1"><?= esc($val) ?></button></li>
+        <?php endforeach ?>
+        <?php foreach ($corsiSecondo as $val): ?>
+          <li data-year="<?= esc($annoKey2, 'attr') ?>"><button type="button" class="orma-archive-menu__item" data-option="<?= esc($val, 'attr') ?>" tabindex="-1"><?= esc($val) ?></button></li>
+        <?php endforeach ?>
+        <?php foreach ($corsiTerzo as $val): ?>
+          <li data-year="<?= esc($annoKey3, 'attr') ?>"><button type="button" class="orma-archive-menu__item" data-option="<?= esc($val, 'attr') ?>" tabindex="-1"><?= esc($val) ?></button></li>
+        <?php endforeach ?>
         <li class="orma-archive-menu__clear-slot"><button type="button" class="orma-archive-menu__item orma-archive-menu__clear" data-clear-filter="corso" aria-label="Deseleziona Corso" tabindex="-1">x</button></li>
       </ul>
     </div>

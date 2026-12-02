@@ -2,7 +2,55 @@ name: Menu Archivio
 icon: bars
 preview: orma-archive-menu
 fields:
-  info:
-    type: info
-    label: Menu Archivio
-    text: Barra fissa in basso (visibile solo nella pagina Archivio) con le voci A.A., ANNO, SEZIONE e CORSO. Si aggancia automaticamente al bordo superiore del footer.
+  aa:
+    label: A.A. (Anni Accademici)
+    type: tags
+    default:
+      - 2025/26
+      - 2026/27
+  anno:
+    label: ANNO
+    type: tags
+    default:
+      - PRIMO
+      - SECONDO
+      - TERZO
+  sezione:
+    label: SEZIONE
+    type: tags
+    default:
+      - AAAAA
+      - BBBBB
+  corsi_primo:
+    label: CORSO — Primo anno
+    type: structure
+    columns:
+      title:
+        label: Corso
+    fields:
+      title:
+        label: Nome corso
+        type: text
+        required: true
+  corsi_secondo:
+    label: CORSO — Secondo anno
+    type: structure
+    columns:
+      title:
+        label: Corso
+    fields:
+      title:
+        label: Nome corso
+        type: text
+        required: true
+  corsi_terzo:
+    label: CORSO — Terzo anno
+    type: structure
+    columns:
+      title:
+        label: Corso
+    fields:
+      title:
+        label: Nome corso
+        type: text
+        required: true
