@@ -71,6 +71,11 @@
     if (archiveMenuItem && (!event.relatedTarget || !archiveMenuItem.contains(event.relatedTarget))) {
       applyTextAccentColor(archiveMenuItem, '--archive-menu-color');
     }
+
+    const breadcrumbLink = event.target.closest('.site-breadcrumb__link');
+    if (breadcrumbLink && (!event.relatedTarget || !breadcrumbLink.contains(event.relatedTarget))) {
+      applyTextAccentColor(breadcrumbLink, '--breadcrumb-color');
+    }
   });
 
   document.addEventListener('pointerout', (event) => {
@@ -98,6 +103,11 @@
     if (archiveMenuItem && (!event.relatedTarget || !archiveMenuItem.contains(event.relatedTarget))) {
       clearTextAccentColor(archiveMenuItem, '--archive-menu-color');
     }
+
+    const breadcrumbLink = event.target.closest('.site-breadcrumb__link');
+    if (breadcrumbLink && (!event.relatedTarget || !breadcrumbLink.contains(event.relatedTarget))) {
+      clearTextAccentColor(breadcrumbLink, '--breadcrumb-color');
+    }
   });
 
   function clearAllStaleAccents() {
@@ -124,6 +134,11 @@
     document.querySelectorAll('.orma-archive-menu__item').forEach((el) => {
       if (!el.matches(':hover')) {
         clearTextAccentColor(el, '--archive-menu-color');
+      }
+    });
+    document.querySelectorAll('.site-breadcrumb__link').forEach((el) => {
+      if (!el.matches(':hover')) {
+        clearTextAccentColor(el, '--breadcrumb-color');
       }
     });
   }
@@ -157,6 +172,11 @@
     if (archiveMenuItem && archiveMenuItem.matches(':focus-visible')) {
       applyTextAccentColor(archiveMenuItem, '--archive-menu-color');
     }
+
+    const breadcrumbLink = event.target.closest('.site-breadcrumb__link');
+    if (breadcrumbLink && breadcrumbLink.matches(':focus-visible')) {
+      applyTextAccentColor(breadcrumbLink, '--breadcrumb-color');
+    }
   });
 
   document.addEventListener('focusout', (event) => {
@@ -184,12 +204,156 @@
     if (archiveMenuItem && !archiveMenuItem.matches(':hover')) {
       clearTextAccentColor(archiveMenuItem, '--archive-menu-color');
     }
+
+    const breadcrumbLink = event.target.closest('.site-breadcrumb__link');
+    if (breadcrumbLink && !breadcrumbLink.matches(':hover')) {
+      clearTextAccentColor(breadcrumbLink, '--breadcrumb-color');
+    }
   });
 
   function normalizePath(url) {
     const path = url.pathname.replace(/\/+$/, '');
     return path || '/';
   }
+
+  const BREADCRUMB_STORAGE_KEY = 'orma:nav-trail';
+  let navTrail = [];
+
+  function getPageTitleFromDoc(doc, url) {
+    const main = doc.querySelector('main.site-main');
+    if (main && main.dataset.pageTitle) {
+      return main.dataset.pageTitle.trim();
+    }
+    const rawTitle = (doc.title || '').split('—')[0].trim();
+    if (rawTitle) {
+      return rawTitle;
+    }
+    const path = normalizePath(url);
+    return path === '/' ? 'Home' : path.slice(1).split('/').pop();
+  }
+
+  function sanitizeTrail(raw) {
+    if (!Array.isArray(raw)) {
+      return [];
+    }
+    return raw
+      .filter(
+        (item) =>
+          item &&
+          typeof item.path === 'string' &&
+          typeof item.href === 'string' &&
+          typeof item.title === 'string' &&
+          item.title.trim() !== ''
+      )
+      .map((item) => ({
+        path: item.path,
+        href: item.href,
+        title: item.title.trim(),
+      }));
+  }
+
+  function loadStoredTrail() {
+    try {
+      const raw = window.sessionStorage.getItem(BREADCRUMB_STORAGE_KEY);
+      if (!raw) {
+        return [];
+      }
+      return sanitizeTrail(JSON.parse(raw));
+    } catch {
+      return [];
+    }
+  }
+
+  function saveStoredTrail(trail) {
+    try {
+      window.sessionStorage.setItem(BREADCRUMB_STORAGE_KEY, JSON.stringify(trail));
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  function advanceTrail(trail, entry) {
+    const existingIndex = trail.findIndex((item) => item.path === entry.path);
+    if (existingIndex !== -1) {
+      const next = trail.slice(0, existingIndex + 1);
+      next[existingIndex] = entry;
+      return next;
+    }
+    return [...trail, entry];
+  }
+
+  function renderBreadcrumb(trail) {
+    const list = document.querySelector('.site-breadcrumb__list');
+    if (!list) {
+      return;
+    }
+
+    list.textContent = '';
+
+    trail.forEach((item, index) => {
+      if (index > 0) {
+        const sepLi = document.createElement('li');
+        sepLi.className = 'site-breadcrumb__sep';
+        sepLi.setAttribute('aria-hidden', 'true');
+        sepLi.textContent = '>';
+        list.appendChild(sepLi);
+      }
+
+      const li = document.createElement('li');
+      li.className = 'site-breadcrumb__item';
+
+      const link = document.createElement('a');
+      link.className = 'site-breadcrumb__link';
+      link.href = item.href;
+      link.textContent = item.title;
+      if (index === trail.length - 1) {
+        link.setAttribute('aria-current', 'page');
+      }
+
+      li.appendChild(link);
+      list.appendChild(li);
+    });
+  }
+
+  function initBreadcrumb() {
+    const currentUrl = new URL(window.location.href);
+    const currentEntry = {
+      path: normalizePath(currentUrl),
+      href: currentUrl.href,
+      title: getPageTitleFromDoc(document, currentUrl),
+    };
+
+    const stateTrail =
+      window.history.state && Array.isArray(window.history.state.trail)
+        ? sanitizeTrail(window.history.state.trail)
+        : [];
+
+    if (
+      stateTrail.length > 0 &&
+      stateTrail[stateTrail.length - 1].path === currentEntry.path
+    ) {
+      navTrail = stateTrail;
+      navTrail[navTrail.length - 1] = currentEntry;
+    } else {
+      const stored = loadStoredTrail();
+      navTrail = advanceTrail(stored, currentEntry);
+    }
+
+    saveStoredTrail(navTrail);
+    renderBreadcrumb(navTrail);
+
+    try {
+      window.history.replaceState(
+        { ...(window.history.state || {}), url: currentUrl.href, trail: navTrail },
+        '',
+        currentUrl.href
+      );
+    } catch {
+      // ignore history errors
+    }
+  }
+
+  initBreadcrumb();
 
   function syncHeaderFromDoc(doc) {
     const currentLogo = document.querySelector('.site-logo');
@@ -314,20 +478,39 @@
     return { doc, nextMain };
   }
 
-  function applyDocument(url, { doc, nextMain }, push) {
+  function applyDocument(url, { doc, nextMain }, push, trailOverride = null) {
     const currentMain = document.querySelector('main.site-main');
     if (!currentMain) {
       window.location.href = url.href;
       return false;
     }
 
+    const nextEntry = {
+      path: normalizePath(url),
+      href: url.href,
+      title: getPageTitleFromDoc(doc, url),
+    };
+
+    if (Array.isArray(trailOverride) && trailOverride.length > 0) {
+      const cleanOverride = sanitizeTrail(trailOverride);
+      navTrail =
+        cleanOverride.length > 0 &&
+        cleanOverride[cleanOverride.length - 1].path === nextEntry.path
+          ? cleanOverride
+          : advanceTrail(cleanOverride, nextEntry);
+    } else {
+      navTrail = advanceTrail(navTrail, nextEntry);
+    }
+
     currentMain.replaceWith(nextMain);
     document.title = doc.title;
     syncHeaderFromDoc(doc);
+    saveStoredTrail(navTrail);
+    renderBreadcrumb(navTrail);
     window.dispatchEvent(new CustomEvent('orma:navigate'));
 
     if (push) {
-      window.history.pushState({ url: url.href }, '', url.href);
+      window.history.pushState({ url: url.href, trail: navTrail }, '', url.href);
     }
 
     if (url.hash) {
@@ -341,7 +524,7 @@
     return true;
   }
 
-  async function navigate(url, { push = true } = {}) {
+  async function navigate(url, { push = true, trailOverride = null } = {}) {
     if (activeController) {
       activeController.abort();
     }
@@ -355,7 +538,7 @@
         window.location.href = url.href;
         return;
       }
-      applyDocument(url, result, push);
+      applyDocument(url, result, push, trailOverride);
     } catch (error) {
       if (error.name === 'AbortError') {
         return;
@@ -501,8 +684,10 @@
     navigate(url, { push: true });
   });
 
-  window.addEventListener('popstate', () => {
-    navigate(new URL(window.location.href), { push: false });
+  window.addEventListener('popstate', (event) => {
+    const trailOverride =
+      event.state && Array.isArray(event.state.trail) ? event.state.trail : null;
+    navigate(new URL(window.location.href), { push: false, trailOverride });
   });
 
   function updateArchiveMenuDocked() {

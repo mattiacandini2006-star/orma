@@ -9,8 +9,9 @@
 </head>
 <body>
   <?php snippet('header') ?>
+  <?php snippet('breadcrumb') ?>
 
-  <main class="site-main" data-page="<?= esc($page->uid(), 'attr') ?>">
+  <main class="site-main" data-page="<?= esc($page->uid(), 'attr') ?>" data-page-title="<?= esc($page->title()->value(), 'attr') ?>">
     <?php if ($page->layout()->isNotEmpty()): ?>
       <?php snippet('layouts') ?>
     <?php else: ?>

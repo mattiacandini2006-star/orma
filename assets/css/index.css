@@ -38,6 +38,12 @@
   initial-value: 400;
 }
 
+@property --breadcrumb-wght {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 400;
+}
+
 :root {
   --color-black: #333333;
   --color-white: #ffffff;
@@ -217,6 +223,70 @@ a {
 .site-menu a.is-active {
   --menu-wght: 900;
   text-decoration: none;
+}
+
+/* Breadcrumb Navigator (outside header, at left margin x header bottom) */
+.site-breadcrumb {
+  position: fixed;
+  top: var(--header-height);
+  left: var(--page-padding);
+  z-index: 1001;
+  max-width: calc(100vw - var(--page-padding) * 2);
+  pointer-events: none;
+}
+
+.site-breadcrumb__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 6px;
+  row-gap: 4px;
+}
+
+.site-breadcrumb__item,
+.site-breadcrumb__sep {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+}
+
+.site-breadcrumb__sep {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-variation-settings: 'wght' 400;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--color-white);
+  user-select: none;
+}
+
+.site-breadcrumb__link {
+  --breadcrumb-wght: 400;
+  pointer-events: auto;
+  display: inline-block;
+  font-family: var(--font-body);
+  font-weight: var(--breadcrumb-wght);
+  font-variation-settings: 'wght' var(--breadcrumb-wght);
+  font-size: 12px;
+  line-height: 1;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--breadcrumb-color, var(--color-white));
+  white-space: nowrap;
+  transition:
+    --breadcrumb-wght 0.48s cubic-bezier(0.25, 0.1, 0.25, 1),
+    color 0.35s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+.site-breadcrumb__link:hover,
+.site-breadcrumb__link:focus-visible,
+.site-breadcrumb__link:active {
+  --breadcrumb-wght: 900;
+  text-decoration: none;
+  outline: none;
 }
 
 /* Main & Layout Grid */
