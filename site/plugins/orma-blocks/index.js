@@ -59,5 +59,111 @@ panel.plugin("orma/blocks", {
         </div>
       `
     }
+  },
+  fields: {
+    "orma-navigator-preview": {
+      props: {
+        label: String,
+        help: String,
+        enabled: {
+          type: Boolean,
+          default: true
+        },
+        separator: {
+          type: String,
+          default: ">"
+        }
+      },
+      data() {
+        return {
+          accentColors: ["#3D4DF3", "#F84A25", "#FFE733"],
+          hoveredIndex: null,
+          hoverColor: null,
+          lastColor: null,
+          sampleItems: ["HOME", "ARCHIVIO", "PROGETTO"]
+        };
+      },
+      computed: {
+        liveValues() {
+          if (
+            this.$panel &&
+            this.$panel.content &&
+            typeof this.$panel.content.version === "function"
+          ) {
+            return this.$panel.content.version("changes") || {};
+          }
+          return {};
+        },
+        isEnabled() {
+          const val = this.liveValues.navigatorenabled;
+          if (typeof val === "boolean") {
+            return val;
+          }
+          if (val === "true" || val === "false") {
+            return val === "true";
+          }
+          return this.enabled !== false;
+        },
+        activeSeparator() {
+          const val = this.liveValues.navigatorseparator;
+          if (typeof val === "string" && val.trim() !== "") {
+            return val.trim();
+          }
+          return (this.separator || ">").trim() || ">";
+        }
+      },
+      methods: {
+        onEnter(index) {
+          const pool = this.lastColor
+            ? this.accentColors.filter((c) => c !== this.lastColor)
+            : this.accentColors;
+          const nextColor = pool[Math.floor(Math.random() * pool.length)];
+          this.lastColor = nextColor;
+          this.hoverColor = nextColor;
+          this.hoveredIndex = index;
+        },
+        onLeave() {
+          this.hoveredIndex = null;
+          this.hoverColor = null;
+        }
+      },
+      template: `
+        <k-field :label="label" :help="help" class="k-orma-navigator-preview-field">
+          <div class="k-orma-navigator-stage" :class="{ 'is-disabled': !isEnabled }">
+            <div class="k-orma-navigator-header">
+              <span class="k-orma-navigator-logo">ORMA</span>
+              <span class="k-orma-navigator-menu">
+                <span>LIBRERIA</span>
+                <span>ABOUT</span>
+                <span>RISMA</span>
+                <span>ARCHIVIO</span>
+              </span>
+            </div>
+            <div class="k-orma-navigator-fade">
+              <div class="k-orma-navigator-bar" v-if="isEnabled">
+                <template v-for="(item, index) in sampleItems">
+                  <span
+                    v-if="index > 0"
+                    :key="'sep-' + index"
+                    class="k-orma-navigator-sep"
+                  >{{ activeSeparator }}</span>
+                  <span
+                    :key="'item-' + index"
+                    class="k-orma-navigator-item"
+                    :class="{ 'is-hovered': hoveredIndex === index }"
+                    :style="hoveredIndex === index ? { color: hoverColor } : null"
+                    @mouseenter="onEnter(index)"
+                    @mouseleave="onLeave"
+                  >{{ item }}</span>
+                </template>
+              </div>
+              <div class="k-orma-navigator-off" v-else>
+                Navigatore disattivato
+              </div>
+            </div>
+          </div>
+        </k-field>
+      `
+    }
   }
 });

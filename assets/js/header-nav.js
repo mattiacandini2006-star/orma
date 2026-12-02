@@ -283,11 +283,13 @@
   }
 
   function renderBreadcrumb(trail) {
-    const list = document.querySelector('.site-breadcrumb__list');
+    const nav = document.querySelector('.site-breadcrumb');
+    const list = nav ? nav.querySelector('.site-breadcrumb__list') : null;
     if (!list) {
       return;
     }
 
+    const separator = (nav.dataset.separator || '>').trim() || '>';
     list.textContent = '';
 
     trail.forEach((item, index) => {
@@ -295,7 +297,7 @@
         const sepLi = document.createElement('li');
         sepLi.className = 'site-breadcrumb__sep';
         sepLi.setAttribute('aria-hidden', 'true');
-        sepLi.textContent = '>';
+        sepLi.textContent = separator;
         list.appendChild(sepLi);
       }
 

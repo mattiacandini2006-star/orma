@@ -89,3 +89,85 @@
   font-size: 11px;
   opacity: 0.75;
 }
+
+/* Navigator Preview Field in Panel */
+.k-orma-navigator-stage {
+  border-radius: 3px;
+  overflow: hidden;
+  border: 1px solid #e5e5e5;
+  background: #ffffff;
+}
+
+.k-orma-navigator-header {
+  background: #333333;
+  color: #ffffff;
+  height: 64px;
+  padding: 20px 24px 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.k-orma-navigator-logo {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  opacity: 0.85;
+}
+
+.k-orma-navigator-menu {
+  display: flex;
+  gap: 20px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  opacity: 0.7;
+}
+
+.k-orma-navigator-fade {
+  position: relative;
+  min-height: 76px;
+  padding: 0 24px 20px;
+  background: linear-gradient(
+    to bottom,
+    rgba(51, 51, 51, 1) 0%,
+    rgba(51, 51, 51, 0.96) 22%,
+    rgba(51, 51, 51, 0.72) 43%,
+    rgba(51, 51, 51, 0.35) 65%,
+    rgba(51, 51, 51, 0.1) 83%,
+    rgba(51, 51, 51, 0) 100%
+  );
+}
+
+.k-orma-navigator-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 20px;
+  row-gap: 4px;
+  color: #ffffff;
+  font-size: 12px;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.k-orma-navigator-item {
+  cursor: pointer;
+  font-weight: 400;
+  transition: color 0.35s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+.k-orma-navigator-item.is-hovered {
+  font-weight: 900;
+}
+
+.k-orma-navigator-sep {
+  user-select: none;
+  opacity: 0.9;
+}
+
+.k-orma-navigator-off {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 12px;
+  line-height: 1;
+  font-style: italic;
+}

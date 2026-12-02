@@ -28,6 +28,29 @@ tabs:
             type: text
             help: Opzionale. Se lasciata vuota, verrà usato il titolo della pagina.
 
+  navigator:
+    label: Navigatore
+    icon: angle-right
+    fields:
+      navigatorPreview:
+        label: Anteprima navigatore
+        type: orma-navigator-preview
+      navigatorEnabled:
+        label: Mostra navigatore
+        type: toggle
+        default: true
+        text:
+          - Disattivato
+          - Attivo
+        help: Mostra il percorso di navigazione in alto a sinistra sotto il bordo inferiore dell'header.
+      navigatorSeparator:
+        label: Separatore
+        type: text
+        default: ">"
+        width: 1/3
+        placeholder: ">"
+        help: Simbolo mostrato tra una pagina e la successiva (predefinito ">").
+
   footer:
     label: Footer
     icon: box

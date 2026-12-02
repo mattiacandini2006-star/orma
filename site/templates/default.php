@@ -9,7 +9,9 @@
 </head>
 <body>
   <?php snippet('header') ?>
-  <?php snippet('breadcrumb') ?>
+  <?php if ($site->navigatorEnabled()->isEmpty() || $site->navigatorEnabled()->toBool()): ?>
+    <?php snippet('breadcrumb') ?>
+  <?php endif ?>
 
   <main class="site-main" data-page="<?= esc($page->uid(), 'attr') ?>" data-page-title="<?= esc($page->title()->value(), 'attr') ?>">
     <?php if ($page->layout()->isNotEmpty()): ?>
