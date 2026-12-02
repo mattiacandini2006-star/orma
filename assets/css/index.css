@@ -101,7 +101,7 @@ a {
   right: 0;
   z-index: 1000;
   height: var(--header-height);
-  background: transparent;
+  background-color: var(--color-black);
   color: var(--color-white);
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -111,25 +111,24 @@ a {
   padding: var(--page-padding) var(--page-padding) 0;
 }
 
-.site-header::before {
+body::before {
   content: '';
-  position: absolute;
-  top: 0;
+  position: fixed;
+  top: calc(var(--header-height) - 1px);
   left: 0;
   right: 0;
-  height: calc(var(--header-height) + 100px);
+  height: 101px;
   background: linear-gradient(
     to bottom,
     rgba(51, 51, 51, 1) 0%,
-    rgba(51, 51, 51, 1) 54%,
-    rgba(51, 51, 51, 0.96) 64%,
-    rgba(51, 51, 51, 0.72) 74%,
-    rgba(51, 51, 51, 0.35) 84%,
-    rgba(51, 51, 51, 0.1) 92%,
+    rgba(51, 51, 51, 0.96) 22%,
+    rgba(51, 51, 51, 0.72) 43%,
+    rgba(51, 51, 51, 0.35) 65%,
+    rgba(51, 51, 51, 0.1) 83%,
     rgba(51, 51, 51, 0) 100%
   );
   pointer-events: none;
-  z-index: -1;
+  z-index: 998;
 }
 
 .site-logo {
@@ -227,10 +226,10 @@ a {
 
 /* Breadcrumb Navigator (outside header, at left margin x header bottom) */
 .site-breadcrumb {
-  position: fixed;
+  position: absolute;
   top: var(--header-height);
   left: var(--page-padding);
-  z-index: 1001;
+  z-index: 999;
   max-width: calc(100vw - var(--page-padding) * 2);
   pointer-events: none;
 }
