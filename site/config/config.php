@@ -57,7 +57,25 @@ return [
         $title       = trim((string)($payload['title'] ?? ''));
         $students    = trim((string)($payload['students'] ?? ''));
         $aa          = trim((string)($payload['aa'] ?? ''));
-        $anno        = mb_strtoupper(trim((string)($payload['anno'] ?? '')), 'UTF-8');
+        $rawAnno     = mb_strtoupper(trim((string)($payload['anno'] ?? '')), 'UTF-8');
+        $annoMap     = [
+          '1'       => 'PRIMO',
+          '1°'      => 'PRIMO',
+          '1° ANNO' => 'PRIMO',
+          '1 ANNO'  => 'PRIMO',
+          'PRIMO'   => 'PRIMO',
+          '2'       => 'SECONDO',
+          '2°'      => 'SECONDO',
+          '2° ANNO' => 'SECONDO',
+          '2 ANNO'  => 'SECONDO',
+          'SECONDO' => 'SECONDO',
+          '3'       => 'TERZO',
+          '3°'      => 'TERZO',
+          '3° ANNO' => 'TERZO',
+          '3 ANNO'  => 'TERZO',
+          'TERZO'   => 'TERZO',
+        ];
+        $anno        = $annoMap[$rawAnno] ?? $rawAnno;
         $sezione     = mb_strtoupper(trim((string)($payload['sezione'] ?? '')), 'UTF-8');
         $corso       = trim((string)($payload['corso'] ?? ''));
         $description = trim((string)($payload['description'] ?? ''));
@@ -166,8 +184,12 @@ return [
             ]);
 
             $coverFile = null;
+            $coverHash = null;
             if (!empty($payload['cover']) && is_array($payload['cover'])) {
               $coverFile = $saveImageToPage($page, $payload['cover'], 'cover');
+              if (!empty($payload['cover']['base64'])) {
+                $coverHash = md5((string)$payload['cover']['base64']);
+              }
             }
 
             $galleryFiles = [];
@@ -176,7 +198,10 @@ return [
                 if (!is_array($imgData)) {
                   continue;
                 }
-                $saved = $saveImageToPage($page, $imgData, 'galleria-' . ($idx + 1));
+                if ($coverHash !== null && !empty($imgData['base64']) && md5((string)$imgData['base64']) === $coverHash) {
+                  continue;
+                }
+                $saved = $saveImageToPage($page, $imgData, 'galleria-' . (count($galleryFiles) + 1));
                 if ($saved) {
                   $galleryFiles[] = $saved;
                 }

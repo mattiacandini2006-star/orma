@@ -22,9 +22,9 @@ const ORMA_SECRET_TOKEN = 'SOSTITUISCI_CON_UNA_CHIAVE_SEGRETA_LUNGA_E_CASUALE';
  * lo script prenderà automaticamente quella compilata dallo studente.
  */
 const FIELD_TITLES = {
-  title: ['Titolo del progetto', 'Titolo'],
-  students: ['Nomi degli studenti', 'Studenti'],
-  aa: ['A.A.', 'Anno Accademico'],
+  title: ['Titolo del Progetto', 'Titolo del progetto', 'Titolo'],
+  students: ['Nome e Cognome dello/degli studente/i', 'Nomi degli studenti', 'Studenti'],
+  aa: ['A.A. (Anno Accademico)', 'A.A.', 'Anno Accademico'],
   anno: ['ANNO', 'Anno di frequentazione'],
   sezione: ['SEZIONE', 'Sezione'],
   corso: [
@@ -33,9 +33,21 @@ const FIELD_TITLES = {
     'CORSO — Secondo anno',
     'CORSO — Terzo anno',
   ],
-  description: ['Descrizione', 'Descrizione del progetto'],
-  cover: ['Immagine di copertina', 'Immagine principale'],
-  gallery: ['Galleria immagini', 'Altre immagini'],
+  description: [
+    'Scrivi una breve descrizione del tuo progetto (max 500 caratteri)',
+    'Descrizione',
+    'Descrizione del progetto',
+  ],
+  cover: [
+    'Carica QUI le foto del tuo progetto (max. 10)',
+    'Immagine di copertina',
+    'Immagine principale',
+  ],
+  gallery: [
+    'Carica QUI le foto del tuo progetto (max. 10)',
+    'Galleria immagini',
+    'Altre immagini',
+  ],
 };
 
 /**
