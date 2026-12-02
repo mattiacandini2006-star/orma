@@ -1,0 +1,19 @@
+name: Quadrato di caricamento
+icon: add
+preview: orma-upload-card
+fields:
+  label:
+    label: Testo sotto il quadrato
+    type: text
+    default: CARICA
+    placeholder: CARICA
+  url:
+    label: Link (opzionale)
+    type: url
+    help: Opzionale. Se inserito, cliccando sul quadrato si apre questo indirizzo.
+  icon:
+    label: Icona SVG (opzionale)
+    type: filepicker
+    query: model.images
+    multiple: false
+    help: Se lasciato vuoto usa automaticamente piu.svg della pagina Archivio.

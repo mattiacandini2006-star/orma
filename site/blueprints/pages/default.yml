@@ -37,6 +37,7 @@ tabs:
           - orma-gallery
           - orma-archive-grid
           - orma-archive-menu
+          - orma-upload-card
           - orma-spacer
 
   subpages:

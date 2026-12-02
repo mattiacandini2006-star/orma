@@ -58,6 +58,18 @@ panel.plugin("orma/blocks", {
           </div>
         </div>
       `
+    },
+    "orma-upload-card": {
+      template: `
+        <div class="k-block-orma-upload-card" @click="open">
+          <div class="k-block-orma-upload-card-box">
+            <span class="k-block-orma-upload-card-plus">+</span>
+          </div>
+          <div class="k-block-orma-upload-card-label">
+            {{ content.label || "CARICA" }}
+          </div>
+        </div>
+      `
     }
   },
   fields: {

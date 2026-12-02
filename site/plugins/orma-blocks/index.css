@@ -90,6 +90,34 @@
   opacity: 0.75;
 }
 
+.k-block-orma-upload-card {
+  cursor: pointer;
+}
+
+.k-block-orma-upload-card-box {
+  aspect-ratio: 1 / 1;
+  border: 2px solid #333333;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.k-block-orma-upload-card-plus {
+  font-size: 48px;
+  font-weight: 300;
+  line-height: 1;
+  color: #333333;
+}
+
+.k-block-orma-upload-card-label {
+  margin-top: 8px;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #333333;
+}
+
 /* Navigator Preview Field in Panel */
 .k-orma-navigator-stage {
   border-radius: 3px;

@@ -703,6 +703,12 @@ h3,
   transition: color 0.35s cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
+.orma-image--upload .orma-image__upload-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
 .orma-image--upload .orma-image__frame {
   border: 2px solid currentColor;
   display: flex;
