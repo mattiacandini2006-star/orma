@@ -291,7 +291,7 @@
     breadcrumbTypeTimers = [];
   }
 
-  function renderBreadcrumb(trail, { animateFromIndex = -1 } = {}) {
+  function renderBreadcrumb(trail, { animateFromIndex = -1, animateErase = false } = {}) {
     const nav = document.querySelector('.site-breadcrumb');
     const list = nav ? nav.querySelector('.site-breadcrumb__list') : null;
     if (!list) {
@@ -303,72 +303,179 @@
     const prefersReducedMotion =
       window.matchMedia &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const startAnimIndex = prefersReducedMotion ? -1 : animateFromIndex;
-
     const separator = (nav.dataset.separator || '>').trim() || '>';
-    list.textContent = '';
 
-    const typeSteps = [];
-
-    trail.forEach((item, index) => {
-      const shouldAnimate = startAnimIndex >= 0 && index >= startAnimIndex;
-
-      if (index > 0) {
-        const sepLi = document.createElement('li');
-        sepLi.className = 'site-breadcrumb__sep';
-        sepLi.setAttribute('aria-hidden', 'true');
-        if (shouldAnimate) {
-          sepLi.textContent = '';
-          typeSteps.push({ el: sepLi, text: separator, isSep: true });
-        } else {
+    if (prefersReducedMotion || (animateFromIndex < 0 && !animateErase)) {
+      list.textContent = '';
+      trail.forEach((item, index) => {
+        if (index > 0) {
+          const sepLi = document.createElement('li');
+          sepLi.className = 'site-breadcrumb__sep';
+          sepLi.setAttribute('aria-hidden', 'true');
           sepLi.textContent = separator;
+          list.appendChild(sepLi);
         }
-        list.appendChild(sepLi);
-      }
 
-      const li = document.createElement('li');
-      li.className = 'site-breadcrumb__item';
+        const li = document.createElement('li');
+        li.className = 'site-breadcrumb__item';
 
-      const link = document.createElement('a');
-      link.className = 'site-breadcrumb__link';
-      link.href = item.href;
-      link.setAttribute('aria-label', item.title);
-      if (index === trail.length - 1) {
-        link.setAttribute('aria-current', 'page');
-      }
-
-      if (shouldAnimate) {
-        link.textContent = '';
-        typeSteps.push({ el: link, text: item.title, isSep: false });
-      } else {
+        const link = document.createElement('a');
+        link.className = 'site-breadcrumb__link';
+        link.href = item.href;
+        link.setAttribute('aria-label', item.title);
         link.textContent = item.title;
-      }
+        if (index === trail.length - 1) {
+          link.setAttribute('aria-current', 'page');
+        }
 
-      li.appendChild(link);
-      list.appendChild(li);
-    });
-
-    if (typeSteps.length === 0) {
+        li.appendChild(link);
+        list.appendChild(li);
+      });
       return;
     }
 
+    const prefixLen = animateFromIndex >= 0 ? animateFromIndex : trail.length;
+    const keepDomCount = prefixLen === 0 ? 0 : prefixLen * 2 - 1;
+    const existingChildren = Array.from(list.children);
+    const canKeepExistingPrefix =
+      animateErase && existingChildren.length >= keepDomCount;
+
     let elapsed = 40;
-    typeSteps.forEach((step) => {
-      const chars = Array.from(step.text);
-      chars.forEach((_, charIndex) => {
-        const slice = chars.slice(0, charIndex + 1).join('');
-        const timerId = window.setTimeout(() => {
-          if (step.el.isConnected) {
-            step.el.textContent = slice;
+
+    if (canKeepExistingPrefix) {
+      // Update aria-current on kept prefix links
+      for (let i = 0; i < prefixLen; i += 1) {
+        const domIndex = i === 0 ? 0 : i * 2;
+        const link = existingChildren[domIndex]?.querySelector('.site-breadcrumb__link');
+        if (link) {
+          if (i === trail.length - 1) {
+            link.setAttribute('aria-current', 'page');
+          } else {
+            link.removeAttribute('aria-current');
           }
-        }, elapsed);
-        breadcrumbTypeTimers.push(timerId);
-        elapsed += BREADCRUMB_CHAR_DELAY_MS;
-      });
-      if (step.isSep) {
-        elapsed += BREADCRUMB_SEP_PAUSE_MS;
+        }
       }
-    });
+
+      // Erase any extra tail nodes from right to left like a typewriter backspace
+      const tailNodes = existingChildren.slice(keepDomCount).reverse();
+      tailNodes.forEach((node) => {
+        node.style.pointerEvents = 'none';
+        const isSep = node.classList.contains('site-breadcrumb__sep');
+        const textEl = node.querySelector('.site-breadcrumb__link') || node;
+        const chars = Array.from(textEl.textContent || '');
+
+        if (chars.length === 0) {
+          node.remove();
+          return;
+        }
+
+        if (isSep) {
+          elapsed += BREADCRUMB_SEP_PAUSE_MS;
+        }
+
+        for (let len = chars.length - 1; len >= 0; len -= 1) {
+          const slice = chars.slice(0, len).join('');
+          const timerId = window.setTimeout(() => {
+            if (!node.isConnected) {
+              return;
+            }
+            if (len === 0) {
+              node.remove();
+            } else {
+              textEl.textContent = slice;
+            }
+          }, elapsed);
+          breadcrumbTypeTimers.push(timerId);
+          elapsed += BREADCRUMB_CHAR_DELAY_MS;
+        }
+      });
+    } else {
+      // Rebuild prefix immediately
+      list.textContent = '';
+      for (let i = 0; i < prefixLen; i += 1) {
+        const item = trail[i];
+        if (i > 0) {
+          const sepLi = document.createElement('li');
+          sepLi.className = 'site-breadcrumb__sep';
+          sepLi.setAttribute('aria-hidden', 'true');
+          sepLi.textContent = separator;
+          list.appendChild(sepLi);
+        }
+
+        const li = document.createElement('li');
+        li.className = 'site-breadcrumb__item';
+
+        const link = document.createElement('a');
+        link.className = 'site-breadcrumb__link';
+        link.href = item.href;
+        link.setAttribute('aria-label', item.title);
+        link.textContent = item.title;
+        if (i === trail.length - 1) {
+          link.setAttribute('aria-current', 'page');
+        }
+
+        li.appendChild(link);
+        list.appendChild(li);
+      }
+    }
+
+    // Type out any newly added items from left to right
+    if (trail.length > prefixLen) {
+      const appendNewItems = () => {
+        if (!list.isConnected) {
+          return;
+        }
+        const typeSteps = [];
+        for (let index = prefixLen; index < trail.length; index += 1) {
+          const item = trail[index];
+          if (index > 0) {
+            const sepLi = document.createElement('li');
+            sepLi.className = 'site-breadcrumb__sep';
+            sepLi.setAttribute('aria-hidden', 'true');
+            sepLi.textContent = '';
+            list.appendChild(sepLi);
+            typeSteps.push({ el: sepLi, text: separator, isSep: true });
+          }
+
+          const li = document.createElement('li');
+          li.className = 'site-breadcrumb__item';
+
+          const link = document.createElement('a');
+          link.className = 'site-breadcrumb__link';
+          link.href = item.href;
+          link.setAttribute('aria-label', item.title);
+          link.textContent = '';
+          if (index === trail.length - 1) {
+            link.setAttribute('aria-current', 'page');
+          }
+
+          li.appendChild(link);
+          list.appendChild(li);
+          typeSteps.push({ el: link, text: item.title, isSep: false });
+        }
+
+        let typeOffset = 0;
+        typeSteps.forEach((step) => {
+          const chars = Array.from(step.text);
+          chars.forEach((_, charIndex) => {
+            const slice = chars.slice(0, charIndex + 1).join('');
+            const timerId = window.setTimeout(() => {
+              if (step.el.isConnected) {
+                step.el.textContent = slice;
+              }
+            }, typeOffset);
+            breadcrumbTypeTimers.push(timerId);
+            typeOffset += BREADCRUMB_CHAR_DELAY_MS;
+          });
+          if (step.isSep) {
+            typeOffset += BREADCRUMB_SEP_PAUSE_MS;
+          }
+        });
+      };
+
+      const startTimer = window.setTimeout(appendNewItems, elapsed);
+      breadcrumbTypeTimers.push(startTimer);
+    }
   }
 
   function initBreadcrumb() {
@@ -567,14 +674,15 @@
     ) {
       commonPrefixLen += 1;
     }
-    const animateFromIndex =
-      navTrail.length > commonPrefixLen ? commonPrefixLen : -1;
+    const shouldErase = prevTrail.length > commonPrefixLen;
+    const shouldType = navTrail.length > commonPrefixLen;
+    const animateFromIndex = shouldErase || shouldType ? commonPrefixLen : -1;
 
     currentMain.replaceWith(nextMain);
     document.title = doc.title;
     syncHeaderFromDoc(doc);
     saveStoredTrail(navTrail);
-    renderBreadcrumb(navTrail, { animateFromIndex });
+    renderBreadcrumb(navTrail, { animateFromIndex, animateErase: shouldErase });
     window.dispatchEvent(new CustomEvent('orma:navigate'));
 
     if (push) {
