@@ -1,0 +1,52 @@
+Title: Segno Mobile
+
+----
+
+Aa: 2025/2026
+
+----
+
+Anno: Secondo
+
+----
+
+Sezione: A
+
+----
+
+Corso: Laboratorio di design della comunicazione 2
+
+----
+
+Students: Elena Ferri, Luca Rinaldi
+
+----
+
+Contact: elena.ferri@example.it
+
+----
+
+Description: Identità visiva dinamica e sistema editoriale modulare per una rassegna indipendente di tipografia contemporanea.
+
+----
+
+Cover: - file://98lml6lghdvsfqzd
+
+----
+
+Media-items:
+
+- 
+  file:
+    - file://98lml6lghdvsfqzd
+  caption: Vista principale — Segno Mobile
+  alt: Segno Mobile — vista principale
+- 
+  file:
+    - file://d18ky6ki0fzlvysh
+  caption: Dettaglio di progetto — Segno Mobile
+  alt: Segno Mobile — dettaglio di progetto
+
+----
+
+Uuid: m0plezszh98zxn99

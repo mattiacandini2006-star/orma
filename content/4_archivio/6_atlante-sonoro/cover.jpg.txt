@@ -1,0 +1,5 @@
+Template: project-media
+
+----
+
+Uuid: zfzcrj9gf3rest5r

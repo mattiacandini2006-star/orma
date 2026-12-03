@@ -8,7 +8,19 @@ if ($items && $items->isNotEmpty()):
 <div class="orma-archive-grid" data-archive-grid>
   <?php foreach ($items as $item): ?>
     <?php
-      $cover = $item->cover()->toFile() ?? $item->image();
+      $cover = $item->cover()->toFile();
+      if (!$cover && $item->media_items()->isNotEmpty()) {
+        foreach ($item->media_items()->toStructure() as $mediaEntry) {
+          $mediaFile = $mediaEntry->file()->toFile();
+          if ($mediaFile && $mediaFile->type() === 'image') {
+            $cover = $mediaFile;
+            break;
+          }
+        }
+      }
+      if (!$cover) {
+        $cover = $item->image();
+      }
       $aa = trim($item->aa()->value());
       $anno = mb_strtoupper(trim($item->anno()->value()), 'UTF-8');
       $sezione = mb_strtoupper(trim($item->sezione()->value()), 'UTF-8');

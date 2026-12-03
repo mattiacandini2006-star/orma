@@ -1,0 +1,52 @@
+Title: Modulo Zero
+
+----
+
+Aa: 2025/2026
+
+----
+
+Anno: Primo
+
+----
+
+Sezione: B
+
+----
+
+Corso: Laboratorio di design del prodotto 1
+
+----
+
+Students: Marco Bellini, Sara Conti
+
+----
+
+Contact: @modulozero.lab
+
+----
+
+Description: Sistema di seduta leggera impilabile in multistrato curvato e profili in alluminio anodizzato per spazi didattici condivisi.
+
+----
+
+Cover: - file://woidvaualfiztf3w
+
+----
+
+Media-items:
+
+- 
+  file:
+    - file://woidvaualfiztf3w
+  caption: Vista principale — Modulo Zero
+  alt: Modulo Zero — vista principale
+- 
+  file:
+    - file://hripplkgqup1smua
+  caption: Dettaglio di progetto — Modulo Zero
+  alt: Modulo Zero — dettaglio di progetto
+
+----
+
+Uuid: 7v3y8xqvifl6503x

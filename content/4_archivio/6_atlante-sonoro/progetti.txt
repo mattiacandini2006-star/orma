@@ -1,0 +1,52 @@
+Title: Atlante Sonoro
+
+----
+
+Aa: 2026/2027
+
+----
+
+Anno: Terzo
+
+----
+
+Sezione: B
+
+----
+
+Corso: Laboratorio di design della comunicazione 4
+
+----
+
+Students: Matteo Greco, Sofia Vitale
+
+----
+
+Contact: @atlantesonoro
+
+----
+
+Description: Pubblicazione ibrida e piattaforma di mappatura acustica del quartiere universitario, tra grafica editoriale e documentazione audiovisiva.
+
+----
+
+Cover: - file://zfzcrj9gf3rest5r
+
+----
+
+Media-items:
+
+- 
+  file:
+    - file://zfzcrj9gf3rest5r
+  caption: Vista principale — Atlante Sonoro
+  alt: Atlante Sonoro — vista principale
+- 
+  file:
+    - file://yhpvbgaqvg27vljt
+  caption: Dettaglio di progetto — Atlante Sonoro
+  alt: Atlante Sonoro — dettaglio di progetto
+
+----
+
+Uuid: nq8zrzo7l6klyrrd

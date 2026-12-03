@@ -1,0 +1,52 @@
+Title: Trama Fluida
+
+----
+
+Aa: 2025/2026
+
+----
+
+Anno: Secondo
+
+----
+
+Sezione: B
+
+----
+
+Corso: Laboratorio web design e multimedia
+
+----
+
+Students: Chiara Moretti
+
+----
+
+Contact: @chiaramoretti.design
+
+----
+
+Description: Archivio interattivo web dedicato alle micro-architetture tessili, con navigazione generativa e tavole fotografiche ad alta risoluzione.
+
+----
+
+Cover: - file://5fyw9h70rxutk1fp
+
+----
+
+Media-items:
+
+- 
+  file:
+    - file://5fyw9h70rxutk1fp
+  caption: Vista principale — Trama Fluida
+  alt: Trama Fluida — vista principale
+- 
+  file:
+    - file://j0cfou33s6vyx5oo
+  caption: Dettaglio di progetto — Trama Fluida
+  alt: Trama Fluida — dettaglio di progetto
+
+----
+
+Uuid: tci8sohu9vsluikr

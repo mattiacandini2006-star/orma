@@ -894,11 +894,31 @@
 
   const ARCHIVE_FILTER_KEYS = ['aa', 'anno', 'sezione', 'corso'];
 
-  function normalizeArchiveFilterValue(value) {
-    return String(value || '')
+  function normalizeArchiveFilterValue(value, key = '') {
+    let norm = String(value || '')
       .trim()
       .replace(/\s+/g, ' ')
       .toLowerCase();
+
+    if (key === 'aa') {
+      norm = norm.replace(/^(\d{4})\/20(\d{2})$/, '$1/$2');
+    } else if (key === 'sezione') {
+      norm = norm.replace(/^([a-z])\1+$/, '$1');
+    }
+
+    return norm;
+  }
+
+  function tileMatchesArchiveFilter(tileValue, filterValue, key) {
+    const target = normalizeArchiveFilterValue(filterValue, key);
+    if (!target) {
+      return true;
+    }
+    const candidates = String(tileValue || '')
+      .split(',')
+      .map((part) => normalizeArchiveFilterValue(part, key))
+      .filter(Boolean);
+    return candidates.includes(target);
   }
 
   function applyArchiveFilters(menu, { syncUrl = true } = {}) {
@@ -926,10 +946,7 @@
           if (!activeFilters[key]) {
             return true;
           }
-          return (
-            normalizeArchiveFilterValue(tile.dataset[key]) ===
-            normalizeArchiveFilterValue(activeFilters[key])
-          );
+          return tileMatchesArchiveFilter(tile.dataset[key], activeFilters[key], key);
         });
         tile.hidden = !matches;
         if (matches) {
@@ -981,10 +998,10 @@
       if (!list || !trigger) {
         return;
       }
-      const targetNorm = normalizeArchiveFilterValue(rawParam);
+      const targetNorm = normalizeArchiveFilterValue(rawParam, key);
       let matchedBtn = null;
       list.querySelectorAll('.orma-archive-menu__item[data-option]').forEach((btn) => {
-        const isMatch = normalizeArchiveFilterValue(btn.dataset.option) === targetNorm;
+        const isMatch = normalizeArchiveFilterValue(btn.dataset.option, key) === targetNorm;
         btn.classList.toggle('is-selected', isMatch);
         if (isMatch) {
           matchedBtn = btn;

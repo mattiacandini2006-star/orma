@@ -1,0 +1,52 @@
+Title: Luce Piegata
+
+----
+
+Aa: 2026/2027
+
+----
+
+Anno: Terzo
+
+----
+
+Sezione: A
+
+----
+
+Corso: Laboratorio di design del prodotto 3
+
+----
+
+Students: Davide Galli, Giulia Neri
+
+----
+
+Contact: @lucepiegata
+
+----
+
+Description: Lampada da tavolo ottenuta da un unico foglio di lamiera microforata tagliato a laser e piegato a mano senza saldature.
+
+----
+
+Cover: - file://zqtb4tnzo8hnoq1r
+
+----
+
+Media-items:
+
+- 
+  file:
+    - file://zqtb4tnzo8hnoq1r
+  caption: Vista principale — Luce Piegata
+  alt: Luce Piegata — vista principale
+- 
+  file:
+    - file://u4qumkp7pyjjq1vx
+  caption: Dettaglio di progetto — Luce Piegata
+  alt: Luce Piegata — dettaglio di progetto
+
+----
+
+Uuid: emnybvrcx86hnz9v

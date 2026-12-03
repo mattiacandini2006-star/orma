@@ -1,0 +1,120 @@
+title: Progetti
+
+tabs:
+  content:
+    label: Contenuto
+    icon: text
+    fields:
+      aa:
+        label: Anno accademico
+        type: multiselect
+        max: 1
+        sort: false
+        width: 1/4
+        placeholder: Seleziona A.A.
+        options:
+          2025/2026: 2025/2026
+          2026/2027: 2026/2027
+      anno:
+        label: Anno
+        type: multiselect
+        max: 1
+        sort: false
+        width: 1/4
+        placeholder: Seleziona anno
+        options:
+          Primo: Primo
+          Secondo: Secondo
+          Terzo: Terzo
+      sezione:
+        label: Sezione
+        type: multiselect
+        max: 1
+        sort: false
+        width: 1/4
+        placeholder: Seleziona sezione
+        options:
+          A: A
+          B: B
+      corso:
+        label: Corso
+        type: multiselect
+        sort: false
+        width: 1/4
+        placeholder: Seleziona corso
+        options:
+          Geometria per il Design: Geometria per il Design
+          Laboratorio di design della comunicazione 1: Laboratorio di design della comunicazione 1
+          Laboratorio di design del prodotto 1: Laboratorio di design del prodotto 1
+          Laboratorio di disegno per il progetto: Laboratorio di disegno per il progetto
+          Modellistica per il design: Modellistica per il design
+          Rappresentazione digitale 2d: Rappresentazione digitale 2d
+          Rappresentazione digitale 3d: Rappresentazione digitale 3d
+          Laboratorio di design della comunicazione 2: Laboratorio di design della comunicazione 2
+          Laboratorio di design del prodotto 2: Laboratorio di design del prodotto 2
+          Laboratorio di video e multimedia: Laboratorio di video e multimedia
+          Laboratorio web design e multimedia: Laboratorio web design e multimedia
+          Tecnologia dei materiali per il design: Tecnologia dei materiali per il design
+          Laboratorio di design della comunicazione 3: Laboratorio di design della comunicazione 3
+          Laboratorio di design della comunicazione 4: Laboratorio di design della comunicazione 4
+          Laboratorio di design del prodotto 3: Laboratorio di design del prodotto 3
+          Laboratorio di design del prodotto 4: Laboratorio di design del prodotto 4
+
+      students:
+        label: Nome studenti
+        type: text
+        placeholder: es. Mario Rossi, Lucia Bianchi
+        width: 1/2
+      contact:
+        label: Contatto
+        type: text
+        placeholder: es. @instagram o email
+        width: 1/2
+
+      description:
+        label: Descrizione
+        type: textarea
+        size: medium
+
+      cover:
+        label: Immagine di copertina
+        type: filepicker
+        query: model.images
+        multiple: false
+        uploads:
+          template: project-media
+        help: Opzionale. Se lasciata vuota, la griglia archivio mostra automaticamente la prima immagine caricata nello structure field qui sotto.
+
+      media_items:
+        label: Immagini e video
+        type: structure
+        help: Carica le immagini o i video del progetto nell'ordine in cui vuoi mostrarli nella pagina.
+        columns:
+          file:
+            label: File
+          caption:
+            label: Didascalia
+        fields:
+          file:
+            label: Immagine o video
+            type: filepicker
+            query: page.files.filterBy('type', 'in', ['image', 'video'])
+            multiple: false
+            required: true
+            uploads:
+              template: project-media
+          caption:
+            label: Didascalia
+            type: text
+          alt:
+            label: Testo alternativo (immagini)
+            type: text
+
+  files:
+    label: File
+    icon: images
+    fields:
+      files:
+        label: File del progetto
+        type: filelist
+        template: project-media

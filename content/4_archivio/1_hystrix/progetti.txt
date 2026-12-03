@@ -1,0 +1,52 @@
+Title: Hystrix
+
+----
+
+Aa: 2025/2026
+
+----
+
+Anno: Primo
+
+----
+
+Sezione: A
+
+----
+
+Corso: Geometria per il Design
+
+----
+
+Students: Anita Schiaratura
+
+----
+
+Contact: @a_nitaa_
+
+----
+
+Description: Struttura modulare in legno basata su incastri geometrici senza collanti, studiata a partire dalla tassellazione di superfici rigate.
+
+----
+
+Cover: - file://0owvx2lhgd9mkrtq
+
+----
+
+Media-items:
+
+- 
+  file:
+    - file://0owvx2lhgd9mkrtq
+  caption: Vista principale — Hystrix
+  alt: Hystrix — vista principale
+- 
+  file:
+    - file://gvxbzseucongraun
+  caption: Dettaglio di progetto — Hystrix
+  alt: Hystrix — dettaglio di progetto
+
+----
+
+Uuid: ghipi6qg7rcx7adz
