@@ -7,3 +7,56 @@ fields:
     type: pagepicker
     multiple: false
     help: Opzionale. Se lasciato vuoto, mostra automaticamente tutte le sottopagine pubblicate della pagina Archivio.
+  aa:
+    label: A.A. (Anni Accademici)
+    type: tags
+    default:
+      - 2025/2026
+      - 2026/2027
+    help: Le voci inserite qui popolano sia il menu filtri dell'Archivio sia la tendina Anno accademico nelle pagine Progetti.
+  anno:
+    label: ANNO
+    type: tags
+    default:
+      - Primo
+      - Secondo
+      - Terzo
+  sezione:
+    label: SEZIONE
+    type: tags
+    default:
+      - A
+      - B
+  corsi_primo:
+    label: CORSO — Primo anno
+    type: structure
+    columns:
+      title:
+        label: Corso
+    fields:
+      title:
+        label: Nome corso
+        type: text
+        required: true
+  corsi_secondo:
+    label: CORSO — Secondo anno
+    type: structure
+    columns:
+      title:
+        label: Corso
+    fields:
+      title:
+        label: Nome corso
+        type: text
+        required: true
+  corsi_terzo:
+    label: CORSO — Terzo anno
+    type: structure
+    columns:
+      title:
+        label: Corso
+    fields:
+      title:
+        label: Nome corso
+        type: text
+        required: true

@@ -14,9 +14,7 @@ tabs:
         placeholder: Seleziona A.A.
         options:
           type: query
-          query: site.archiveYears.toStructure
-          text: "{{ item.title }}"
-          value: "{{ item.title }}"
+          query: site.archiveAaOptions
       anno:
         label: Anno
         type: multiselect
@@ -25,9 +23,8 @@ tabs:
         width: 1/4
         placeholder: Seleziona anno
         options:
-          Primo: Primo
-          Secondo: Secondo
-          Terzo: Terzo
+          type: query
+          query: site.archiveAnnoOptions
       sezione:
         label: Sezione
         type: multiselect
@@ -36,8 +33,8 @@ tabs:
         width: 1/4
         placeholder: Seleziona sezione
         options:
-          A: A
-          B: B
+          type: query
+          query: site.archiveSezioneOptions
       corso:
         label: Corso
         type: multiselect
@@ -46,9 +43,7 @@ tabs:
         placeholder: Seleziona corso
         options:
           type: query
-          query: site.archiveCourses.toStructure
-          text: "{{ item.title }}"
-          value: "{{ item.title }}"
+          query: site.archiveCorsoOptions
 
       students:
         label: Nome studenti

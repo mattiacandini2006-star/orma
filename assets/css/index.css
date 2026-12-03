@@ -820,7 +820,8 @@ h3,
   flex-direction: column;
 }
 
-.site-main:has(.orma-archive-menu) .orma-section:has(+ .orma-section .orma-archive-menu) {
+.site-main:has(.orma-archive-menu) .orma-section:has(+ .orma-section .orma-archive-menu),
+.site-main:has(> .orma-archive-menu) .orma-section:has(+ .orma-archive-menu) {
   padding-bottom: 140px;
 }
 
