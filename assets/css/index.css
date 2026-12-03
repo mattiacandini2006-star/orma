@@ -303,21 +303,37 @@ body::before {
   padding: 40px var(--page-padding);
 }
 
-.orma-section:has(.orma-page-opening) {
+.orma-section:has(.orma-page-opening),
+.orma-section:has(.orma-cta-block) {
   padding: 0;
+}
+
+.orma-section--dark:has(.orma-cta-block) {
+  min-height: 0;
+  margin-top: 0;
+  margin-bottom: 0;
+  display: block;
+  background-color: transparent;
+}
+
+.orma-section--dark:has(.orma-cta-block)::before,
+.orma-section--dark:has(.orma-cta-block)::after {
+  display: none;
 }
 
 .orma-section:first-child:has(.orma-page-opening) {
   margin-top: calc(var(--header-height) * -1);
 }
 
-.orma-section:not(:has(.orma-page-opening, .orma-heading, .orma-large-text, .orma-text, .orma-button, .orma-image, .orma-gallery, .orma-spacer, .orma-archive-grid)) {
+.orma-section:not(:has(.orma-page-opening, .orma-cta-block, .orma-heading, .orma-large-text, .orma-text, .orma-button, .orma-image, .orma-gallery, .orma-spacer, .orma-archive-grid)) {
   padding-top: 0;
   padding-bottom: 0;
 }
 
-.orma-section--dark {
+.orma-section--dark,
+.orma-cta-block {
   position: relative;
+  width: 100%;
   min-height: 100vh;
   margin-top: 300px;
   margin-bottom: 500px;
@@ -328,7 +344,8 @@ body::before {
   padding: 80px var(--page-padding);
 }
 
-.orma-section--dark::before {
+.orma-section--dark::before,
+.orma-cta-block::before {
   content: '';
   position: absolute;
   left: 0;
@@ -347,7 +364,8 @@ body::before {
   pointer-events: none;
 }
 
-.orma-section--dark::after {
+.orma-section--dark::after,
+.orma-cta-block::after {
   content: '';
   position: absolute;
   left: 0;
@@ -366,30 +384,36 @@ body::before {
   pointer-events: none;
 }
 
-.orma-section--dark .orma-grid {
+.orma-section--dark .orma-grid,
+.orma-cta-block .orma-grid {
   width: 100%;
   align-items: stretch;
 }
 
-.orma-section--dark .orma-column {
+.orma-section--dark .orma-column,
+.orma-cta-block .orma-column {
   gap: 0;
   height: 100%;
   text-align: left;
 }
 
-.orma-section--dark .orma-grid:has(> .orma-column:nth-child(2):last-child) > .orma-column:nth-child(1) {
+.orma-section--dark .orma-grid:has(> .orma-column:nth-child(2):last-child) > .orma-column:nth-child(1),
+.orma-cta-block .orma-grid > .orma-column:nth-child(1) {
   grid-column: 1 / span 5;
 }
 
-.orma-section--dark .orma-grid:has(> .orma-column:nth-child(2):last-child) > .orma-column:nth-child(2) {
+.orma-section--dark .orma-grid:has(> .orma-column:nth-child(2):last-child) > .orma-column:nth-child(2),
+.orma-cta-block .orma-grid > .orma-column:nth-child(2) {
   grid-column: 7 / span 5;
 }
 
-.orma-section--dark .orma-grid:has(> .orma-column:nth-child(2):last-child) .orma-button {
+.orma-section--dark .orma-grid:has(> .orma-column:nth-child(2):last-child) .orma-button,
+.orma-cta-block .orma-button {
   width: calc(60% - var(--grid-gutter) * 0.4);
 }
 
-.orma-section--dark .orma-heading {
+.orma-section--dark .orma-heading,
+.orma-cta-block .orma-heading {
   font-family: var(--font-display);
   font-weight: 400;
   font-size: 64px;
@@ -398,11 +422,13 @@ body::before {
   text-align: left;
 }
 
-.orma-section--dark .orma-heading + .orma-text {
+.orma-section--dark .orma-heading + .orma-text,
+.orma-cta-block .orma-heading + .orma-text {
   margin-top: 100px;
 }
 
-.orma-section--dark .orma-text {
+.orma-section--dark .orma-text,
+.orma-cta-block .orma-text {
   font-family: var(--font-body);
   font-weight: 400;
   font-variation-settings: 'wght' 400;
@@ -1349,20 +1375,25 @@ body:has(.orma-archive-menu) .site-footer::before {
 
   .orma-column,
   .orma-section--dark .orma-grid:has(> .orma-column:nth-child(2):last-child) > .orma-column:nth-child(1),
-  .orma-section--dark .orma-grid:has(> .orma-column:nth-child(2):last-child) > .orma-column:nth-child(2) {
+  .orma-section--dark .orma-grid:has(> .orma-column:nth-child(2):last-child) > .orma-column:nth-child(2),
+  .orma-cta-block .orma-grid > .orma-column:nth-child(1),
+  .orma-cta-block .orma-grid > .orma-column:nth-child(2) {
     grid-column: span 12;
   }
 
-  .orma-section--dark .orma-heading {
+  .orma-section--dark .orma-heading,
+  .orma-cta-block .orma-heading {
     font-size: clamp(2rem, 9vw, 3rem);
   }
 
-  .orma-section--dark .orma-heading + .orma-text {
+  .orma-section--dark .orma-heading + .orma-text,
+  .orma-cta-block .orma-heading + .orma-text {
     margin-top: 40px;
   }
 
   .orma-button,
-  .orma-section--dark .orma-grid:has(> .orma-column:nth-child(2):last-child) .orma-button {
+  .orma-section--dark .orma-grid:has(> .orma-column:nth-child(2):last-child) .orma-button,
+  .orma-cta-block .orma-button {
     width: 100%;
   }
 

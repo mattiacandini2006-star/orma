@@ -32,6 +32,7 @@ tabs:
           - orma-heading
           - orma-large-text
           - orma-text
+          - orma-cta
           - orma-button
           - orma-image
           - orma-gallery

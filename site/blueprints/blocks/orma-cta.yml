@@ -1,0 +1,64 @@
+name: Blocco CTA
+icon: url
+fields:
+  left_heading:
+    label: CTA Sinistra
+    type: headline
+    numbered: false
+  left_title:
+    label: Titolo
+    type: writer
+    inline: true
+    placeholder: Es. ARCHIVIO ORMA
+    width: 1/2
+  left_label:
+    label: Testo bottone
+    type: text
+    placeholder: Es. VAI ALL'ARCHIVIO
+    width: 1/2
+  left_text:
+    label: Testo
+    type: writer
+    placeholder: Scrivi il contenuto…
+  left_page:
+    label: Pagina interna
+    type: pagepicker
+    multiple: false
+    width: 1/2
+    help: Seleziona una pagina del sito.
+  left_url:
+    label: Link esterno (opzionale)
+    type: url
+    width: 1/2
+    help: Usato solo se non è selezionata una pagina interna.
+
+  right_heading:
+    label: CTA Destra
+    type: headline
+    numbered: false
+  right_title:
+    label: Titolo
+    type: writer
+    inline: true
+    placeholder: Es. SEI TU IL REDATTORE
+    width: 1/2
+  right_label:
+    label: Testo bottone
+    type: text
+    placeholder: Es. CARICA IL TUO PROGETTO
+    width: 1/2
+  right_text:
+    label: Testo
+    type: writer
+    placeholder: Scrivi il contenuto…
+  right_page:
+    label: Pagina interna
+    type: pagepicker
+    multiple: false
+    width: 1/2
+    help: Seleziona una pagina del sito.
+  right_url:
+    label: Link esterno (opzionale)
+    type: url
+    width: 1/2
+    help: Usato solo se non è selezionata una pagina interna.
