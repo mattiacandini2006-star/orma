@@ -216,7 +216,6 @@
     return path || '/';
   }
 
-  const BREADCRUMB_STORAGE_KEY = 'orma:nav-trail';
   let navTrail = [];
 
   function getPageTitleFromDoc(doc, url) {
@@ -232,54 +231,38 @@
     return path === '/' ? 'Home' : path.slice(1).split('/').pop();
   }
 
-  function sanitizeTrail(raw) {
-    if (!Array.isArray(raw)) {
-      return [];
-    }
-    return raw
-      .filter(
-        (item) =>
-          item &&
-          typeof item.path === 'string' &&
-          typeof item.href === 'string' &&
-          typeof item.title === 'string' &&
-          item.title.trim() !== ''
-      )
-      .map((item) => ({
-        path: item.path,
-        href: item.href,
-        title: item.title.trim(),
-      }));
-  }
-
-  function loadStoredTrail() {
-    try {
-      const raw = window.sessionStorage.getItem(BREADCRUMB_STORAGE_KEY);
-      if (!raw) {
-        return [];
+  function getTrailFromDoc(doc, url) {
+    const links = doc.querySelectorAll('.site-breadcrumb__link');
+    const items = [];
+    links.forEach((link) => {
+      const title = (link.getAttribute('aria-label') || link.textContent || '').trim();
+      const rawHref = link.getAttribute('href') || url.href;
+      if (!title) {
+        return;
       }
-      return sanitizeTrail(JSON.parse(raw));
-    } catch {
-      return [];
-    }
-  }
+      try {
+        const resolved = new URL(rawHref, window.location.origin);
+        items.push({
+          path: normalizePath(resolved),
+          href: resolved.href,
+          title,
+        });
+      } catch {
+        // ignore invalid href
+      }
+    });
 
-  function saveStoredTrail(trail) {
-    try {
-      window.sessionStorage.setItem(BREADCRUMB_STORAGE_KEY, JSON.stringify(trail));
-    } catch {
-      // ignore storage errors
+    if (items.length > 0) {
+      return items;
     }
-  }
 
-  function advanceTrail(trail, entry) {
-    const existingIndex = trail.findIndex((item) => item.path === entry.path);
-    if (existingIndex !== -1) {
-      const next = trail.slice(0, existingIndex + 1);
-      next[existingIndex] = entry;
-      return next;
-    }
-    return [...trail, entry];
+    return [
+      {
+        path: normalizePath(url),
+        href: url.href,
+        title: getPageTitleFromDoc(doc, url),
+      },
+    ];
   }
 
   const BREADCRUMB_CHAR_DELAY_MS = 85;
@@ -480,34 +463,12 @@
 
   function initBreadcrumb() {
     const currentUrl = new URL(window.location.href);
-    const currentEntry = {
-      path: normalizePath(currentUrl),
-      href: currentUrl.href,
-      title: getPageTitleFromDoc(document, currentUrl),
-    };
-
-    const stateTrail =
-      window.history.state && Array.isArray(window.history.state.trail)
-        ? sanitizeTrail(window.history.state.trail)
-        : [];
-
-    if (
-      stateTrail.length > 0 &&
-      stateTrail[stateTrail.length - 1].path === currentEntry.path
-    ) {
-      navTrail = stateTrail;
-      navTrail[navTrail.length - 1] = currentEntry;
-    } else {
-      const stored = loadStoredTrail();
-      navTrail = advanceTrail(stored, currentEntry);
-    }
-
-    saveStoredTrail(navTrail);
+    navTrail = getTrailFromDoc(document, currentUrl);
     renderBreadcrumb(navTrail, { animateFromIndex: navTrail.length - 1 });
 
     try {
       window.history.replaceState(
-        { ...(window.history.state || {}), url: currentUrl.href, trail: navTrail },
+        { ...(window.history.state || {}), url: currentUrl.href },
         '',
         currentUrl.href
       );
@@ -641,7 +602,7 @@
     return { doc, nextMain };
   }
 
-  function applyDocument(url, { doc, nextMain }, push, trailOverride = null) {
+  function applyDocument(url, { doc, nextMain }, push) {
     const currentMain = document.querySelector('main.site-main');
     if (!currentMain) {
       window.location.href = url.href;
@@ -649,21 +610,12 @@
     }
 
     const prevTrail = navTrail;
-    const nextEntry = {
-      path: normalizePath(url),
-      href: url.href,
-      title: getPageTitleFromDoc(doc, url),
-    };
+    navTrail = getTrailFromDoc(doc, url);
 
-    if (Array.isArray(trailOverride) && trailOverride.length > 0) {
-      const cleanOverride = sanitizeTrail(trailOverride);
-      navTrail =
-        cleanOverride.length > 0 &&
-        cleanOverride[cleanOverride.length - 1].path === nextEntry.path
-          ? cleanOverride
-          : advanceTrail(cleanOverride, nextEntry);
-    } else {
-      navTrail = advanceTrail(navTrail, nextEntry);
+    const currentBreadcrumb = document.querySelector('.site-breadcrumb');
+    const nextBreadcrumb = doc.querySelector('.site-breadcrumb');
+    if (currentBreadcrumb && nextBreadcrumb && nextBreadcrumb.dataset.separator) {
+      currentBreadcrumb.dataset.separator = nextBreadcrumb.dataset.separator;
     }
 
     let commonPrefixLen = 0;
@@ -681,12 +633,11 @@
     currentMain.replaceWith(nextMain);
     document.title = doc.title;
     syncHeaderFromDoc(doc);
-    saveStoredTrail(navTrail);
     renderBreadcrumb(navTrail, { animateFromIndex, animateErase: shouldErase });
     window.dispatchEvent(new CustomEvent('orma:navigate'));
 
     if (push) {
-      window.history.pushState({ url: url.href, trail: navTrail }, '', url.href);
+      window.history.pushState({ url: url.href }, '', url.href);
     }
 
     if (url.hash) {
@@ -700,7 +651,7 @@
     return true;
   }
 
-  async function navigate(url, { push = true, trailOverride = null } = {}) {
+  async function navigate(url, { push = true } = {}) {
     if (activeController) {
       activeController.abort();
     }
@@ -714,7 +665,7 @@
         window.location.href = url.href;
         return;
       }
-      applyDocument(url, result, push, trailOverride);
+      applyDocument(url, result, push);
     } catch (error) {
       if (error.name === 'AbortError') {
         return;
@@ -860,10 +811,8 @@
     navigate(url, { push: true });
   });
 
-  window.addEventListener('popstate', (event) => {
-    const trailOverride =
-      event.state && Array.isArray(event.state.trail) ? event.state.trail : null;
-    navigate(new URL(window.location.href), { push: false, trailOverride });
+  window.addEventListener('popstate', () => {
+    navigate(new URL(window.location.href), { push: false });
   });
 
   function updateArchiveMenuDocked() {
