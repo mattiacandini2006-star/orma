@@ -14,7 +14,7 @@ tabs:
         placeholder: Seleziona A.A.
         options:
           type: query
-          query: site.archiveAaOptions
+          query: page.archiveAaOptions
       anno:
         label: Anno
         type: multiselect
@@ -24,7 +24,7 @@ tabs:
         placeholder: Seleziona anno
         options:
           type: query
-          query: site.archiveAnnoOptions
+          query: page.archiveAnnoOptions
       sezione:
         label: Sezione
         type: multiselect
@@ -34,7 +34,7 @@ tabs:
         placeholder: Seleziona sezione
         options:
           type: query
-          query: site.archiveSezioneOptions
+          query: page.archiveSezioneOptions
       corso:
         label: Corso
         type: multiselect
@@ -43,7 +43,7 @@ tabs:
         placeholder: Seleziona corso
         options:
           type: query
-          query: site.archiveCorsoOptions
+          query: page.archiveCorsoOptions
 
       students:
         label: Nome studenti

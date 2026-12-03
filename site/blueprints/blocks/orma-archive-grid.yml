@@ -6,7 +6,13 @@ fields:
     label: Pagina sorgente
     type: pagepicker
     multiple: false
-    help: Opzionale. Se lasciato vuoto, mostra automaticamente tutte le sottopagine pubblicate della pagina Archivio.
+    required: true
+    help: Seleziona la pagina di cui mostrare le sottopagine come progetti in questa griglia.
+  form_url:
+    label: Link Google Form
+    type: url
+    placeholder: https://forms.gle/...
+    help: Indirizzo del Google Form collegato al primo quadrato con il "+" (CARICA). Se lasciato vuoto, il quadrato con il "+" non viene mostrato.
   aa:
     label: A.A. (Anni Accademici)
     type: tags

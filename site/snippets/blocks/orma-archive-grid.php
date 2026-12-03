@@ -1,56 +1,92 @@
 <?php
-$archivePage = $block->content()->get('source')->toPage()
-  ?? $block->content()->get('parent')->toPage()
-  ?? $site->find('archivio');
-$items = $archivePage ? $archivePage->children()->listed() : null;
-if ($items && $items->isNotEmpty()):
+$sourcePage = $block->content()->get('source')->toPage();
+$items = $sourcePage ? $sourcePage->children()->listed() : null;
+$formUrl = trim($block->content()->get('form_url')->value());
+
+$uploadIcon = $page->file('piu.svg')
+  ?? ($sourcePage ? $sourcePage->file('piu.svg') : null)
+  ?? ($site->find('archivio') ? $site->find('archivio')->file('piu.svg') : null);
+
+if ($formUrl !== '' || ($items && $items->isNotEmpty())):
 ?>
 <div class="orma-archive-grid" data-archive-grid>
-  <?php foreach ($items as $item): ?>
-    <?php
-      $cover = $item->cover()->toFile();
-      if (!$cover && $item->media_items()->isNotEmpty()) {
-        foreach ($item->media_items()->toStructure() as $mediaEntry) {
-          $mediaFile = $mediaEntry->file()->toFile();
-          if ($mediaFile && $mediaFile->type() === 'image') {
-            $cover = $mediaFile;
-            break;
+  <?php if ($formUrl !== ''): ?>
+    <figure class="orma-image orma-image--upload orma-archive-upload-tile">
+      <a
+        class="orma-image__upload-link"
+        href="<?= esc($formUrl) ?>"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="CARICA"
+      >
+        <div class="orma-image__frame">
+          <?php if ($uploadIcon && strtolower($uploadIcon->extension()) === 'svg'): ?>
+            <?php
+              $svg = $uploadIcon->read();
+              $svg = preg_replace('/<rect\b[^>]*\/?>/i', '', $svg);
+              $svg = preg_replace('/(<path\b[^>]*?)\sfill="[^"]*"/i', '$1 fill="currentColor"', $svg);
+              echo $svg;
+            ?>
+          <?php elseif ($uploadIcon): ?>
+            <img src="<?= $uploadIcon->url() ?>" alt="CARICA" loading="lazy">
+          <?php else: ?>
+            <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M50 26V74M26 50H74" stroke="currentColor" stroke-width="2"/>
+            </svg>
+          <?php endif ?>
+        </div>
+        <figcaption>CARICA</figcaption>
+      </a>
+    </figure>
+  <?php endif ?>
+
+  <?php if ($items && $items->isNotEmpty()): ?>
+    <?php foreach ($items as $item): ?>
+      <?php
+        $cover = $item->cover()->toFile();
+        if (!$cover && $item->media_items()->isNotEmpty()) {
+          foreach ($item->media_items()->toStructure() as $mediaEntry) {
+            $mediaFile = $mediaEntry->file()->toFile();
+            if ($mediaFile && $mediaFile->type() === 'image') {
+              $cover = $mediaFile;
+              break;
+            }
           }
         }
-      }
-      if (!$cover) {
-        $cover = $item->image();
-      }
-      $aa = trim($item->aa()->value());
-      $anno = mb_strtoupper(trim($item->anno()->value()), 'UTF-8');
-      $sezione = mb_strtoupper(trim($item->sezione()->value()), 'UTF-8');
-      $corso = trim($item->corso()->value());
-    ?>
-    <a
-      class="orma-archive-tile"
-      href="<?= $item->url() ?>"
-      data-aa="<?= esc($aa, 'attr') ?>"
-      data-anno="<?= esc($anno, 'attr') ?>"
-      data-sezione="<?= esc($sezione, 'attr') ?>"
-      data-corso="<?= esc($corso, 'attr') ?>"
-    >
-      <div class="orma-archive-tile__media">
-        <?php if ($cover): ?>
-          <img
-            src="<?= $cover->crop(800, 800)->url() ?>"
-            alt="<?= $cover->alt()->or($item->title())->esc() ?>"
-            loading="lazy"
-          >
-        <?php endif ?>
-      </div>
-      <div class="orma-archive-tile__meta">
-        <div class="orma-archive-tile__title"><?= $item->title()->esc() ?></div>
-        <?php if ($item->students()->isNotEmpty()): ?>
-          <div class="orma-archive-tile__students"><?= $item->students()->esc() ?></div>
-        <?php endif ?>
-      </div>
-    </a>
-  <?php endforeach ?>
+        if (!$cover) {
+          $cover = $item->image();
+        }
+        $aa = trim($item->aa()->value());
+        $anno = mb_strtoupper(trim($item->anno()->value()), 'UTF-8');
+        $sezione = mb_strtoupper(trim($item->sezione()->value()), 'UTF-8');
+        $corso = trim($item->corso()->value());
+      ?>
+      <a
+        class="orma-archive-tile"
+        href="<?= $item->url() ?>"
+        data-aa="<?= esc($aa, 'attr') ?>"
+        data-anno="<?= esc($anno, 'attr') ?>"
+        data-sezione="<?= esc($sezione, 'attr') ?>"
+        data-corso="<?= esc($corso, 'attr') ?>"
+      >
+        <div class="orma-archive-tile__media">
+          <?php if ($cover): ?>
+            <img
+              src="<?= $cover->crop(800, 800)->url() ?>"
+              alt="<?= $cover->alt()->or($item->title())->esc() ?>"
+              loading="lazy"
+            >
+          <?php endif ?>
+        </div>
+        <div class="orma-archive-tile__meta">
+          <div class="orma-archive-tile__title"><?= $item->title()->esc() ?></div>
+          <?php if ($item->students()->isNotEmpty()): ?>
+            <div class="orma-archive-tile__students"><?= $item->students()->esc() ?></div>
+          <?php endif ?>
+        </div>
+      </a>
+    <?php endforeach ?>
+  <?php endif ?>
   <p class="orma-archive-grid__empty" hidden>Nessun progetto trovato per i filtri selezionati.</p>
 </div>
 <?php endif ?>

@@ -759,12 +759,17 @@ h3,
   row-gap: 40px;
 }
 
-.orma-archive-tile {
+.orma-archive-tile,
+.orma-archive-upload-tile {
   grid-column: span 3;
   display: flex;
   flex-direction: column;
   text-decoration: none;
   color: inherit;
+}
+
+.orma-archive-upload-tile .orma-image__frame {
+  aspect-ratio: 1 / 1;
 }
 
 .orma-archive-tile[hidden] {
@@ -1305,7 +1310,8 @@ body:has(.orma-archive-menu) .site-footer::before {
 
 /* Responsive */
 @media (max-width: 1100px) {
-  .orma-archive-tile {
+  .orma-archive-tile,
+  .orma-archive-upload-tile {
     grid-column: span 6;
   }
 }

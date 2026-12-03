@@ -1,8 +1,4 @@
 <?php
-if ($page->uid() !== 'archivio') {
-  return;
-}
-
 $aaItems = $block->aa()->isNotEmpty()
   ? $block->aa()->split(',')
   : ['2025/2026', '2026/2027'];
