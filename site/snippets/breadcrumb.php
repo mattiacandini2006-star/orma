@@ -1,6 +1,19 @@
 <?php
 $separator = $site->navigatorSeparator()->or('>')->value();
-$crumbPages = $page->parents()->flip()->add($page);
+$homePage = $site->homePage();
+$crumbPages = new \Kirby\Cms\Pages();
+
+if ($homePage) {
+  $crumbPages->add($homePage);
+}
+
+if (!$page->isHomePage()) {
+  foreach ($page->parents()->flip() as $parent) {
+    $crumbPages->add($parent);
+  }
+  $crumbPages->add($page);
+}
+
 $lastIndex = $crumbPages->count() - 1;
 ?>
 <nav
