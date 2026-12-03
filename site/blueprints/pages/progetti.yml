@@ -13,8 +13,10 @@ tabs:
         width: 1/4
         placeholder: Seleziona A.A.
         options:
-          2025/2026: 2025/2026
-          2026/2027: 2026/2027
+          type: query
+          query: site.archiveYears.toStructure
+          text: "{{ item.title }}"
+          value: "{{ item.title }}"
       anno:
         label: Anno
         type: multiselect
@@ -43,22 +45,10 @@ tabs:
         width: 1/4
         placeholder: Seleziona corso
         options:
-          Geometria per il Design: Geometria per il Design
-          Laboratorio di design della comunicazione 1: Laboratorio di design della comunicazione 1
-          Laboratorio di design del prodotto 1: Laboratorio di design del prodotto 1
-          Laboratorio di disegno per il progetto: Laboratorio di disegno per il progetto
-          Modellistica per il design: Modellistica per il design
-          Rappresentazione digitale 2d: Rappresentazione digitale 2d
-          Rappresentazione digitale 3d: Rappresentazione digitale 3d
-          Laboratorio di design della comunicazione 2: Laboratorio di design della comunicazione 2
-          Laboratorio di design del prodotto 2: Laboratorio di design del prodotto 2
-          Laboratorio di video e multimedia: Laboratorio di video e multimedia
-          Laboratorio web design e multimedia: Laboratorio web design e multimedia
-          Tecnologia dei materiali per il design: Tecnologia dei materiali per il design
-          Laboratorio di design della comunicazione 3: Laboratorio di design della comunicazione 3
-          Laboratorio di design della comunicazione 4: Laboratorio di design della comunicazione 4
-          Laboratorio di design del prodotto 3: Laboratorio di design del prodotto 3
-          Laboratorio di design del prodotto 4: Laboratorio di design del prodotto 4
+          type: query
+          query: site.archiveCourses.toStructure
+          text: "{{ item.title }}"
+          value: "{{ item.title }}"
 
       students:
         label: Nome studenti

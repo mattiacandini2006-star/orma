@@ -3,9 +3,21 @@ if ($page->uid() !== 'archivio') {
   return;
 }
 
-$aaItems = $block->aa()->isNotEmpty()
-  ? $block->aa()->split(',')
-  : ['2025/26', '2026/27'];
+$siteYears = [];
+if ($site->archiveYears()->isNotEmpty()) {
+  foreach ($site->archiveYears()->toStructure() as $item) {
+    $title = trim($item->title()->value());
+    if ($title !== '') {
+      $siteYears[] = $title;
+    }
+  }
+}
+
+$aaItems = !empty($siteYears)
+  ? $siteYears
+  : ($block->aa()->isNotEmpty()
+    ? $block->aa()->split(',')
+    : ['2025/2026', '2026/2027']);
 
 $annoItems = $block->anno()->isNotEmpty()
   ? $block->anno()->split(',')
@@ -31,30 +43,49 @@ $extractCourses = function ($field, array $fallback) {
   return $fallback;
 };
 
-$corsiPrimo = $extractCourses($block->corsi_primo(), [
-  'Geometria per il Design',
-  'Laboratorio di design della comunicazione 1',
-  'Laboratorio di design del prodotto 1',
-  'Laboratorio di disegno per il progetto',
-  'Modellistica per il design',
-  'Rappresentazione digitale 2d',
-  'Rappresentazione digitale 3d',
-]);
+$siteCoursesByAnno = ['PRIMO' => [], 'SECONDO' => [], 'TERZO' => []];
+$hasSiteCourses = false;
+if ($site->archiveCourses()->isNotEmpty()) {
+  foreach ($site->archiveCourses()->toStructure() as $item) {
+    $title = trim($item->title()->value());
+    $annoKey = mb_strtoupper(trim($item->anno()->value()), 'UTF-8');
+    if ($title !== '' && isset($siteCoursesByAnno[$annoKey])) {
+      $siteCoursesByAnno[$annoKey][] = $title;
+      $hasSiteCourses = true;
+    }
+  }
+}
 
-$corsiSecondo = $extractCourses($block->corsi_secondo(), [
-  'Laboratorio di design della comunicazione 2',
-  'Laboratorio di design del prodotto 2',
-  'Laboratorio di video e multimedia',
-  'Laboratorio web design e multimedia',
-  'Tecnologia dei materiali per il design',
-]);
+$corsiPrimo = $hasSiteCourses
+  ? $siteCoursesByAnno['PRIMO']
+  : $extractCourses($block->corsi_primo(), [
+    'Geometria per il Design',
+    'Laboratorio di design della comunicazione 1',
+    'Laboratorio di design del prodotto 1',
+    'Laboratorio di disegno per il progetto',
+    'Modellistica per il design',
+    'Rappresentazione digitale 2d',
+    'Rappresentazione digitale 3d',
+  ]);
 
-$corsiTerzo = $extractCourses($block->corsi_terzo(), [
-  'Laboratorio di design della comunicazione 3',
-  'Laboratorio di design della comunicazione 4',
-  'Laboratorio di design del prodotto 3',
-  'Laboratorio di design del prodotto 4',
-]);
+$corsiSecondo = $hasSiteCourses
+  ? $siteCoursesByAnno['SECONDO']
+  : $extractCourses($block->corsi_secondo(), [
+    'Laboratorio di design della comunicazione 2',
+    'Laboratorio di design del prodotto 2',
+    'Laboratorio di video e multimedia',
+    'Laboratorio web design e multimedia',
+    'Tecnologia dei materiali per il design',
+  ]);
+
+$corsiTerzo = $hasSiteCourses
+  ? $siteCoursesByAnno['TERZO']
+  : $extractCourses($block->corsi_terzo(), [
+    'Laboratorio di design della comunicazione 3',
+    'Laboratorio di design della comunicazione 4',
+    'Laboratorio di design del prodotto 3',
+    'Laboratorio di design del prodotto 4',
+  ]);
 
 $annoKey1 = strtoupper(trim($annoItems[0] ?? 'PRIMO'));
 $annoKey2 = strtoupper(trim($annoItems[1] ?? 'SECONDO'));

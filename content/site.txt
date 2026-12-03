@@ -40,3 +40,65 @@ Footersocial: <p>SOCIAL</p>
 ----
 
 Logo: - 'file://xoco1q828ltticuv'
+
+----
+
+Archiveyears:
+
+- 
+  title: 2025/2026
+- 
+  title: 2026/2027
+
+----
+
+Archivecourses:
+
+- 
+  title: Geometria per il Design
+  anno: Primo
+- 
+  title: Laboratorio di design della comunicazione 1
+  anno: Primo
+- 
+  title: Laboratorio di design del prodotto 1
+  anno: Primo
+- 
+  title: Laboratorio di disegno per il progetto
+  anno: Primo
+- 
+  title: Modellistica per il design
+  anno: Primo
+- 
+  title: Rappresentazione digitale 2d
+  anno: Primo
+- 
+  title: Rappresentazione digitale 3d
+  anno: Primo
+- 
+  title: Laboratorio di design della comunicazione 2
+  anno: Secondo
+- 
+  title: Laboratorio di design del prodotto 2
+  anno: Secondo
+- 
+  title: Laboratorio di video e multimedia
+  anno: Secondo
+- 
+  title: Laboratorio web design e multimedia
+  anno: Secondo
+- 
+  title: Tecnologia dei materiali per il design
+  anno: Secondo
+- 
+  title: Laboratorio di design della comunicazione 3
+  anno: Terzo
+- 
+  title: Laboratorio di design della comunicazione 4
+  anno: Terzo
+- 
+  title: Laboratorio di design del prodotto 3
+  anno: Terzo
+- 
+  title: Laboratorio di design del prodotto 4
+  anno: Terzo

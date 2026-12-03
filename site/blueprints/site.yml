@@ -74,6 +74,46 @@ tabs:
         type: writer
         placeholder: Inserisci i link o riferimenti social…
 
+  archivio:
+    label: Archivio
+    icon: grid
+    fields:
+      archiveYears:
+        label: Anni accademici
+        type: structure
+        help: Aggiungi o aggiorna gli anni accademici. Le modifiche si riflettono automaticamente nelle tendine dei Progetti e nel menu filtri dell'Archivio.
+        columns:
+          title:
+            label: Anno accademico
+        fields:
+          title:
+            label: Anno accademico
+            type: text
+            placeholder: es. 2027/2028
+            required: true
+      archiveCourses:
+        label: Corsi
+        type: structure
+        help: Aggiungi, modifica o rimuovi i corsi. Ogni corso appare automaticamente nella tendina dei Progetti e nel filtro Corso dell'Archivio sotto l'anno selezionato.
+        columns:
+          title:
+            label: Corso
+          anno:
+            label: Anno
+        fields:
+          title:
+            label: Nome corso
+            type: text
+            required: true
+          anno:
+            label: Anno di riferimento
+            type: select
+            required: true
+            options:
+              Primo: Primo
+              Secondo: Secondo
+              Terzo: Terzo
+
   settings:
     label: Impostazioni
     icon: cog
