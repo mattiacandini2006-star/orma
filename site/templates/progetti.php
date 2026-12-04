@@ -51,11 +51,16 @@
     <article class="orma-project">
       <section class="orma-section orma-project__opening">
         <div class="orma-page-opening">
-          <h1 class="orma-page-opening__title"><?= $page->title()->esc() ?></h1>
+          <div class="orma-project__opening-group">
+            <h1 class="orma-page-opening__title"><?= $page->title()->esc() ?></h1>
+            <?php if ($page->students()->isNotEmpty()): ?>
+              <p class="orma-project__students"><?= $page->students()->esc() ?></p>
+            <?php endif ?>
+          </div>
         </div>
       </section>
 
-      <?php if (!empty($tags) || $page->students()->isNotEmpty() || $page->contact()->isNotEmpty() || $page->description()->isNotEmpty()): ?>
+      <?php if (!empty($tags) || $page->contact()->isNotEmpty() || $page->description()->isNotEmpty()): ?>
         <section class="orma-section orma-project__header">
           <div class="orma-grid">
             <?php if (!empty($tags)): ?>
@@ -73,27 +78,19 @@
               </div>
             <?php endif ?>
 
-            <?php if ($page->students()->isNotEmpty() || $page->contact()->isNotEmpty()): ?>
+            <?php if ($page->contact()->isNotEmpty()): ?>
               <div class="orma-column" style="--span: 4">
                 <dl class="orma-project__meta">
-                  <?php if ($page->students()->isNotEmpty()): ?>
-                    <div>
-                      <dt>Studenti</dt>
-                      <dd><?= $page->students()->esc() ?></dd>
-                    </div>
-                  <?php endif ?>
-                  <?php if ($page->contact()->isNotEmpty()): ?>
-                    <div>
-                      <dt>Contatto</dt>
-                      <dd><?= $page->contact()->esc() ?></dd>
-                    </div>
-                  <?php endif ?>
+                  <div>
+                    <dt>Contatto</dt>
+                    <dd><?= $page->contact()->esc() ?></dd>
+                  </div>
                 </dl>
               </div>
             <?php endif ?>
 
             <?php if ($page->description()->isNotEmpty()): ?>
-              <div class="orma-column" style="--span: <?= ($page->students()->isNotEmpty() || $page->contact()->isNotEmpty()) ? 8 : 12 ?>">
+              <div class="orma-column" style="--span: <?= $page->contact()->isNotEmpty() ? 8 : 12 ?>">
                 <div class="orma-text orma-project__description">
                   <?= $page->description()->kt() ?>
                 </div>
