@@ -1239,8 +1239,9 @@ body:has(.orma-archive-menu) .site-footer::before {
   left: 0;
   right: 0;
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-weight: 400;
+  font-variation-settings: 'wght' 400;
   font-size: 48px;
   line-height: 1.05;
   color: var(--color-white);
