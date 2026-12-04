@@ -1,0 +1,35 @@
+name: Lista Libri
+icon: book
+preview: orma-books
+fields:
+  books:
+    label: Libri
+    type: structure
+    columns:
+      title:
+        label: Titolo
+      author:
+        label: Autore
+      publisher:
+        label: Editore
+    fields:
+      title:
+        label: Titolo
+        type: text
+        required: true
+      author:
+        label: Autore
+        type: text
+      publisher:
+        label: Editore
+        type: text
+      description:
+        label: Descrizione
+        type: textarea
+        buttons: false
+      covers:
+        label: Copertine
+        type: filepicker
+        query: model.images
+        multiple: true
+        help: Seleziona una o più immagini di copertina (visibili all'apertura del libro).
