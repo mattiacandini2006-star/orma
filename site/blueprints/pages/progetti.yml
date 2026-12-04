@@ -75,7 +75,8 @@ tabs:
       media_items:
         label: Immagini e video
         type: structure
-        help: Carica le immagini o i video del progetto nell'ordine in cui vuoi mostrarli nella pagina.
+        max: 10
+        help: Carica fino a un massimo di 10 immagini o video del progetto nell'ordine in cui vuoi mostrarli nella pagina.
         columns:
           file:
             label: File

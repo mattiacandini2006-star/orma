@@ -1248,7 +1248,7 @@ body:has(.orma-archive-menu) .site-footer::before {
 
 .orma-project .orma-section.orma-project__opening + .orma-section.orma-project__intro {
   padding-top: 38vh;
-  padding-bottom: 40px;
+  padding-bottom: 0;
 }
 
 .orma-project__description-col {
@@ -1300,7 +1300,7 @@ body:has(.orma-archive-menu) .site-footer::before {
 }
 
 .orma-project__media {
-  padding-top: 20px;
+  padding-top: 250px;
   padding-bottom: 80px;
 }
 

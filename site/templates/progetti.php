@@ -127,10 +127,13 @@
       <?php if ($mediaEntries->isNotEmpty()): ?>
         <section class="orma-section orma-project__media">
           <div class="orma-grid">
+            <?php $renderedMedia = 0; ?>
             <?php foreach ($mediaEntries as $entry): ?>
+              <?php if ($renderedMedia >= 10) break; ?>
               <?php $file = $entry->file()->toFile(); ?>
               <?php if (!$file) continue; ?>
-              <div class="orma-column" style="--span: 12">
+              <?php $renderedMedia++; ?>
+              <div class="orma-column" style="--span: 6">
                 <figure class="orma-project__figure">
                   <?php if ($file->type() === 'video'): ?>
                     <video class="orma-project__video" controls playsinline preload="metadata">
@@ -155,7 +158,7 @@
       <?php elseif ($coverFile): ?>
         <section class="orma-section orma-project__media">
           <div class="orma-grid">
-            <div class="orma-column" style="--span: 12">
+            <div class="orma-column" style="--span: 6">
               <figure class="orma-project__figure">
                 <img
                   class="orma-project__image"
