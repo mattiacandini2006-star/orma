@@ -1244,6 +1244,7 @@ body:has(.orma-archive-menu) .site-footer::before {
 
 .site-footer__info > :first-child {
   margin-top: 0;
+  margin-bottom: 24px;
   text-transform: uppercase;
 }
 
