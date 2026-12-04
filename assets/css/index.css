@@ -311,7 +311,7 @@ body::before {
   margin-top: calc(var(--header-height) * -1);
 }
 
-.orma-section:not(:has(.orma-page-opening, .orma-heading, .orma-large-text, .orma-text, .orma-button, .orma-image, .orma-gallery, .orma-spacer, .orma-archive-grid)) {
+.orma-section:not(:has(.orma-page-opening, .orma-heading, .orma-large-text, .orma-text, .orma-button, .orma-image, .orma-gallery, .orma-spacer, .orma-archive-grid, .orma-project__figure)) {
   padding-top: 0;
   padding-bottom: 0;
 }
@@ -1299,7 +1299,7 @@ body:has(.orma-archive-menu) .site-footer::before {
   text-underline-offset: 3px;
 }
 
-.orma-project__media {
+.orma-project .orma-section.orma-project__media {
   padding-top: 250px;
   padding-bottom: 80px;
 }
