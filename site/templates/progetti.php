@@ -149,9 +149,6 @@
                       >
                     <?php endif ?>
                   </div>
-                  <?php if ($entry->caption()->isNotEmpty()): ?>
-                    <figcaption class="orma-project__caption"><?= $entry->caption()->esc() ?></figcaption>
-                  <?php endif ?>
                 </figure>
               </div>
             <?php endforeach ?>

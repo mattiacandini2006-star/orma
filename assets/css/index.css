@@ -1301,7 +1301,7 @@ body:has(.orma-archive-menu) .site-footer::before {
 
 .orma-project .orma-section.orma-project__media {
   padding-top: 250px;
-  padding-bottom: 80px;
+  padding-bottom: 0;
 }
 
 .orma-project__figure {
@@ -1323,14 +1323,6 @@ body:has(.orma-archive-menu) .site-footer::before {
   object-fit: contain;
   object-position: center;
   display: block;
-}
-
-.orma-project__caption {
-  margin-top: 10px;
-  font-family: var(--font-body);
-  font-size: 14px;
-  line-height: 1.4;
-  opacity: 0.75;
 }
 
 /* Responsive */
