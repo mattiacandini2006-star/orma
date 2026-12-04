@@ -1239,11 +1239,10 @@ body:has(.orma-archive-menu) .site-footer::before {
   left: 0;
   right: 0;
   margin: 0;
-  font-family: var(--font-body);
+  font-family: var(--font-display);
   font-weight: 400;
-  font-variation-settings: 'wght' 400;
-  font-size: 20px;
-  line-height: 1.25;
+  font-size: 48px;
+  line-height: 1.05;
   color: var(--color-white);
 }
 
@@ -1366,6 +1365,10 @@ body:has(.orma-archive-menu) .site-footer::before {
   .orma-page-opening__title,
   .orma-heading--h1 {
     font-size: clamp(2.5rem, 12vw, 4rem);
+  }
+
+  .orma-project__students {
+    font-size: clamp(1.25rem, 6vw, 2rem);
   }
 
   .orma-column,
