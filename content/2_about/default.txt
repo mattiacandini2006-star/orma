@@ -2,6 +2,10 @@ Title: About
 
 ----
 
+Layout: [{"attrs":{"theme":"light"},"columns":[{"blocks":[{"content":{"level":"h2","text":"","align":"left"},"id":"238f1809-78fc-4c37-a489-753ea38ba959","isHidden":false,"type":"orma-heading"},{"content":{"text":""},"id":"5d32c3cd-5755-429b-b98b-7313317996ef","isHidden":false,"type":"orma-text"},{"content":{"label":"tabato","page":[],"url":""},"id":"ee81b9b2-2196-4f66-b998-9e3308a7654c","isHidden":false,"type":"orma-button"}],"id":"7494ba5f-b57f-4671-a60b-2c7e137a5c2a","width":"1/2"},{"blocks":[{"content":{"level":"h2","text":"","align":"left"},"id":"25f7d1a8-3f09-4cc2-b767-0f1abbe67339","isHidden":false,"type":"orma-heading"},{"content":{"text":""},"id":"969dea44-9d82-4617-8c1a-232173a561d0","isHidden":false,"type":"orma-text"},{"content":{"label":"agazzzii","page":[],"url":""},"id":"67e6fdce-c3f8-4eb5-b61d-29ee5b7d9abc","isHidden":false,"type":"orma-button"}],"id":"ec0dc1a7-dd6c-4667-b462-90aa080e500b","width":"1/2"}],"id":"b2de4f8a-d930-462b-af5c-a0f66786e228"}]
+
+----
+
 Text: 
 
 ----
