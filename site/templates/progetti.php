@@ -28,6 +28,8 @@
 
     $mediaEntries = $page->media_items()->toStructure();
     $coverFile = $page->cover()->toFile();
+    $sheetMediaRaw = trim((string)$page->content()->get('sheet_media')->value());
+    $sheetMedia = $sheetMediaRaw !== '' ? (json_decode($sheetMediaRaw, true) ?: []) : [];
   ?>
 
   <main class="site-main" data-page="<?= esc($page->uid(), 'attr') ?>" data-page-title="<?= esc($page->title()->value(), 'attr') ?>">
@@ -124,7 +126,32 @@
         </div>
       </section>
 
-      <?php if ($mediaEntries->isNotEmpty()): ?>
+      <?php if (!empty($sheetMedia)): ?>
+        <section class="orma-section orma-project__media">
+          <div class="orma-grid">
+            <?php $renderedMedia = 0; ?>
+            <?php foreach ($sheetMedia as $entry): ?>
+              <?php if ($renderedMedia >= 10) break; ?>
+              <?php $imgUrl = trim((string)($entry['url'] ?? '')); ?>
+              <?php if ($imgUrl === '') continue; ?>
+              <?php $renderedMedia++; ?>
+              <div class="orma-column" style="--span: 6">
+                <figure class="orma-project__figure">
+                  <div class="orma-project__frame">
+                    <img
+                      class="orma-project__image"
+                      src="<?= esc($imgUrl, 'attr') ?>"
+                      alt="<?= esc((string)($entry['alt'] ?? $page->title()->value()), 'attr') ?>"
+                      loading="lazy"
+                      referrerpolicy="no-referrer"
+                    >
+                  </div>
+                </figure>
+              </div>
+            <?php endforeach ?>
+          </div>
+        </section>
+      <?php elseif ($mediaEntries->isNotEmpty()): ?>
         <section class="orma-section orma-project__media">
           <div class="orma-grid">
             <?php $renderedMedia = 0; ?>

@@ -1,5 +1,9 @@
 <?php
 
+require_once __DIR__ . '/OrmaArchiveSheet.php';
+
+use Kirby\Cms\Page;
+use Kirby\Cms\Pages;
 use Kirby\Form\Field\DisplayField;
 
 class OrmaNavigatorPreviewField extends DisplayField
@@ -27,10 +31,42 @@ class OrmaNavigatorPreviewField extends DisplayField
 	}
 }
 
+class OrmaSheetStatusField extends DisplayField
+{
+	public function props(): array
+	{
+		return [
+			...parent::props(),
+		];
+	}
+}
+
+/**
+ * Page model per le pagine con template `default`.
+ * Se la pagina contiene un blocco `orma-archive-grid` collegato a un Google Sheet,
+ * genera automaticamente le sottopagine virtuali dei progetti dallo sheet.
+ */
+class OrmaDefaultPage extends Page
+{
+	public function children(): Pages
+	{
+		if ($this->children instanceof Pages) {
+			return $this->children;
+		}
+
+		$sheetUrl = OrmaArchiveSheet::extractSheetUrlFromPage($this);
+		if ($sheetUrl !== '') {
+			return $this->children = OrmaArchiveSheet::buildVirtualPages($this, $sheetUrl);
+		}
+
+		return parent::children();
+	}
+}
+
 $findArchiveGridBlock = static function ($site, $targetParent = null) {
 	$fallbackBlock = null;
 
-	foreach ($site->index() as $p) {
+	foreach ($site->children() as $p) {
 		if ($p->layout()->isEmpty()) {
 			continue;
 		}
@@ -40,12 +76,10 @@ $findArchiveGridBlock = static function ($site, $targetParent = null) {
 					if ($fallbackBlock === null) {
 						$fallbackBlock = $block;
 					}
-					if ($targetParent !== null) {
-						$src = $block->content()->get('source')->toPage();
-						if ($src && $src->id() === $targetParent->id()) {
-							return $block;
-						}
-					} else {
+					if ($targetParent !== null && $p->id() === $targetParent->id()) {
+						return $block;
+					}
+					if ($targetParent === null) {
 						return $block;
 					}
 				}
@@ -68,6 +102,16 @@ $toOptionMap = static function (array $items): array {
 };
 
 $extractOptions = static function ($block, string $type) use ($toOptionMap): array {
+	if ($block) {
+		$sheetUrl = trim((string)$block->content()->get('sheet_url')->value());
+		if ($sheetUrl !== '') {
+			$filters = OrmaArchiveSheet::buildFilterOptions(OrmaArchiveSheet::getItems($sheetUrl));
+			if (isset($filters[$type]) && is_array($filters[$type])) {
+				return $toOptionMap($filters[$type]);
+			}
+		}
+	}
+
 	if ($type === 'aa') {
 		$items = ($block && $block->aa()->isNotEmpty())
 			? $block->aa()->split(',')
@@ -101,32 +145,58 @@ $extractOptions = static function ($block, string $type) use ($toOptionMap): arr
 			}
 		}
 	}
-	if (empty($items)) {
-		$items = [
-			'Geometria per il Design',
-			'Laboratorio di design della comunicazione 1',
-			'Laboratorio di design del prodotto 1',
-			'Laboratorio di disegno per il progetto',
-			'Modellistica per il design',
-			'Rappresentazione digitale 2d',
-			'Rappresentazione digitale 3d',
-			'Laboratorio di design della comunicazione 2',
-			'Laboratorio di design del prodotto 2',
-			'Laboratorio di video e multimedia',
-			'Laboratorio web design e multimedia',
-			'Tecnologia dei materiali per il design',
-			'Laboratorio di design della comunicazione 3',
-			'Laboratorio di design della comunicazione 4',
-			'Laboratorio di design del prodotto 3',
-			'Laboratorio di design del prodotto 4',
-		];
-	}
 	return $toOptionMap($items);
 };
 
 Kirby::plugin('orma/blocks', [
+	'pageModels' => [
+		'default' => OrmaDefaultPage::class,
+	],
 	'fields' => [
 		'orma-navigator-preview' => OrmaNavigatorPreviewField::class,
+		'orma-sheet-status'      => OrmaSheetStatusField::class,
+	],
+	'api' => [
+		'routes' => [
+			[
+				'pattern' => 'orma/sheet-check',
+				'method'  => 'POST',
+				'action'  => function () {
+					$sheetUrl = trim((string)kirby()->request()->body()->get('sheet_url', ''));
+					if ($sheetUrl === '') {
+						return [
+							'ok'    => false,
+							'error' => 'Inserisci il link o l\'ID del Google Sheet.',
+						];
+					}
+					$info = OrmaArchiveSheet::inspect($sheetUrl);
+					// Limita il payload anteprima per il Panel
+					$previewItems = array_map(static fn(array $item) => [
+						'title'      => $item['title'],
+						'students'   => $item['students'],
+						'aa'         => $item['aa'],
+						'anno'       => $item['anno'],
+						'sezione'    => $item['sezione'],
+						'corso'      => $item['corso'],
+						'mediaCount' => $item['mediaCount'],
+						'slug'       => $item['slug'],
+					], array_slice($info['items'] ?? [], 0, 12));
+
+					return [
+						'ok'                => (bool)$info['ok'],
+						'error'             => $info['error'] ?? null,
+						'sheetId'           => $info['sheetId'] ?? null,
+						'rowCount'          => count($info['items'] ?? []),
+						'headers'           => $info['headers'] ?? [],
+						'mappedColumns'     => $info['mappedColumns'] ?? [],
+						'filters'           => $info['filters'] ?? [],
+						'items'             => $previewItems,
+						'driveMediaWarning' => $info['driveMediaWarning'] ?? null,
+						'checkedAt'         => $info['checkedAt'] ?? date('H:i:s'),
+					];
+				},
+			],
+		],
 	],
 	'pageMethods' => [
 		'archiveAaOptions' => function () use ($findArchiveGridBlock, $extractOptions): array {

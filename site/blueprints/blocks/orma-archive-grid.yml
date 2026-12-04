@@ -2,67 +2,17 @@ name: Griglia Archivio
 icon: grid
 preview: orma-archive-grid
 fields:
-  source:
-    label: Pagina sorgente
-    type: pagepicker
-    multiple: false
+  sheet_url:
+    label: Link o ID Google Sheet
+    type: text
     required: true
-    help: Seleziona la pagina di cui mostrare le sottopagine come progetti in questa griglia.
+    placeholder: https://docs.google.com/spreadsheets/d/.../edit
+    help: Incolla il link pubblico del Google Sheet (o solo l'ID). I progetti in griglia, i filtri e le singole pagine progetto si sincronizzano automaticamente dallo sheet.
   form_url:
-    label: Link Google Form
+    label: Link Google Form (pulsante +)
     type: url
     placeholder: https://forms.gle/...
-    help: Indirizzo del Google Form collegato al primo quadrato con il "+" (CARICA). Se lasciato vuoto, il quadrato con il "+" non viene mostrato.
-  aa:
-    label: A.A. (Anni Accademici)
-    type: tags
-    default:
-      - 2025/2026
-      - 2026/2027
-    help: Le voci inserite qui popolano sia il menu filtri dell'Archivio sia la tendina Anno accademico nelle pagine Progetti.
-  anno:
-    label: ANNO
-    type: tags
-    default:
-      - Primo
-      - Secondo
-      - Terzo
-  sezione:
-    label: SEZIONE
-    type: tags
-    default:
-      - A
-      - B
-  corsi_primo:
-    label: CORSO — Primo anno
-    type: structure
-    columns:
-      title:
-        label: Corso
-    fields:
-      title:
-        label: Nome corso
-        type: text
-        required: true
-  corsi_secondo:
-    label: CORSO — Secondo anno
-    type: structure
-    columns:
-      title:
-        label: Corso
-    fields:
-      title:
-        label: Nome corso
-        type: text
-        required: true
-  corsi_terzo:
-    label: CORSO — Terzo anno
-    type: structure
-    columns:
-      title:
-        label: Corso
-    fields:
-      title:
-        label: Nome corso
-        type: text
-        required: true
+    help: Opzionale. Indirizzo del Google Form collegato al primo quadrato con il "+" (CARICA). Se lasciato vuoto, il quadrato con il "+" non viene mostrato.
+  sheet_status:
+    label: Stato sincronizzazione
+    type: orma-sheet-status

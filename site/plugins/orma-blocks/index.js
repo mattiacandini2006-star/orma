@@ -11,18 +11,20 @@ panel.plugin("orma/blocks", {
     },
     "orma-archive-grid": {
       computed: {
-        sourceLabel() {
-          const picked = this.content.source || this.content.parent;
-          if (picked && picked.length) {
-            return picked[0].text || "Archivio";
+        sheetLabel() {
+          const raw = (this.content.sheet_url || "").trim();
+          if (!raw) {
+            return "Nessun Google Sheet collegato";
           }
-          return "Archivio";
+          const match = raw.match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]{10,})/);
+          const id = match ? match[1] : raw;
+          return "Google Sheet: " + (id.length > 24 ? id.slice(0, 24) + "…" : id);
         }
       },
       template: `
         <div class="k-block-orma-archive-grid" @click="open">
           <div class="k-block-orma-archive-grid-header">
-            Griglia Archivio (4 colonne) — {{ sourceLabel }}
+            Griglia Archivio (4 colonne) — {{ sheetLabel }}
           </div>
           <div class="k-block-orma-archive-grid-tiles">
             <div class="k-block-orma-archive-grid-tile" v-for="n in 4" :key="n">
@@ -73,6 +75,189 @@ panel.plugin("orma/blocks", {
     }
   },
   fields: {
+    "orma-sheet-status": {
+      props: {
+        label: String,
+        help: String
+      },
+      data() {
+        return {
+          loading: false,
+          result: null,
+          lastCheckedUrl: "",
+          debounceTimer: null
+        };
+      },
+      computed: {
+        currentSheetUrl() {
+          // 1. Kirby drawer reactive state
+          const drawerVal =
+            this.$panel &&
+            this.$panel.drawer &&
+            this.$panel.drawer.props &&
+            this.$panel.drawer.props.value;
+          if (drawerVal && typeof drawerVal.sheet_url === "string") {
+            return drawerVal.sheet_url.trim();
+          }
+
+          // 2. Fallback: risale i componenti padre (k-fieldset / k-form)
+          let parent = this.$parent;
+          while (parent) {
+            if (parent.value && typeof parent.value.sheet_url === "string") {
+              return parent.value.sheet_url.trim();
+            }
+            if (parent.values && typeof parent.values.sheet_url === "string") {
+              return parent.values.sheet_url.trim();
+            }
+            parent = parent.$parent;
+          }
+
+          return "";
+        },
+        mappedList() {
+          if (!this.result || !this.result.mappedColumns) {
+            return [];
+          }
+          const labels = {
+            title: "Titolo",
+            students: "Studenti",
+            aa: "A.A.",
+            anno: "Anno",
+            sezione: "Sezione",
+            corso: "Corso",
+            photos: "Foto",
+            description: "Descrizione",
+            instagram: "Instagram",
+            email: "Email"
+          };
+          return Object.entries(this.result.mappedColumns)
+            .filter(([k]) => labels[k])
+            .map(([k, v]) => ({ key: labels[k], header: v }));
+        }
+      },
+      watch: {
+        currentSheetUrl(newVal) {
+          if (this.debounceTimer) {
+            clearTimeout(this.debounceTimer);
+          }
+          if (!newVal) {
+            this.result = null;
+            this.lastCheckedUrl = "";
+            return;
+          }
+          if (newVal === this.lastCheckedUrl) {
+            return;
+          }
+          this.debounceTimer = setTimeout(() => {
+            this.checkSheet();
+          }, 600);
+        }
+      },
+      mounted() {
+        if (this.currentSheetUrl) {
+          this.checkSheet();
+        }
+      },
+      beforeDestroy() {
+        if (this.debounceTimer) {
+          clearTimeout(this.debounceTimer);
+        }
+      },
+      methods: {
+        async checkSheet() {
+          const url = this.currentSheetUrl;
+          if (!url) {
+            this.result = {
+              ok: false,
+              error: "Inserisci prima il link o l'ID del Google Sheet qui sopra."
+            };
+            return;
+          }
+          this.loading = true;
+          this.lastCheckedUrl = url;
+          try {
+            const res = await this.$api.post("orma/sheet-check", {
+              sheet_url: url
+            });
+            this.result = res;
+          } catch (err) {
+            this.result = {
+              ok: false,
+              error: (err && err.message) || "Errore durante la verifica dello sheet."
+            };
+          } finally {
+            this.loading = false;
+          }
+        }
+      },
+      template: `
+        <k-field :label="label" :help="help" class="k-orma-sheet-status-field">
+          <div class="k-orma-sheet-box">
+            <div class="k-orma-sheet-topbar">
+              <div class="k-orma-sheet-badge" :class="{
+                'is-ok': !loading && result && result.ok,
+                'is-err': !loading && result && !result.ok,
+                'is-idle': loading || !result
+              }">
+                <span v-if="loading">Verifica connessione allo sheet…</span>
+                <span v-else-if="result && result.ok">
+                  ✓ Connesso — {{ result.rowCount }} {{ result.rowCount === 1 ? 'progetto letto' : 'progetti letti' }}
+                  <span v-if="result.checkedAt" class="k-orma-sheet-time">({{ result.checkedAt }})</span>
+                </span>
+                <span v-else-if="result && !result.ok">✕ Errore connessione</span>
+                <span v-else>In attesa di un link Google Sheet</span>
+              </div>
+              <button
+                type="button"
+                class="k-orma-sheet-refresh"
+                :disabled="loading || !currentSheetUrl"
+                @click="checkSheet"
+              >
+                {{ loading ? 'Controllo…' : 'Ricontrolla' }}
+              </button>
+            </div>
+
+            <div v-if="result && !result.ok && result.error" class="k-orma-sheet-alert is-error">
+              {{ result.error }}
+            </div>
+
+            <div v-if="result && result.ok && result.driveMediaWarning" class="k-orma-sheet-alert is-warning">
+              {{ result.driveMediaWarning }}
+            </div>
+
+            <template v-if="result && result.ok">
+              <div v-if="mappedList.length" class="k-orma-sheet-section">
+                <div class="k-orma-sheet-section-title">Colonne riconosciute</div>
+                <div class="k-orma-sheet-chips">
+                  <span v-for="col in mappedList" :key="col.key" class="k-orma-sheet-chip">
+                    <strong>{{ col.key }}</strong>: {{ col.header }}
+                  </span>
+                </div>
+              </div>
+
+              <div v-if="result.items && result.items.length" class="k-orma-sheet-section">
+                <div class="k-orma-sheet-section-title">
+                  Anteprima progetti letti ({{ result.items.length }} di {{ result.rowCount }})
+                </div>
+                <ul class="k-orma-sheet-list">
+                  <li v-for="item in result.items" :key="item.slug" class="k-orma-sheet-row">
+                    <span class="k-orma-sheet-row-title">{{ item.title }}</span>
+                    <span class="k-orma-sheet-row-meta">
+                      {{ [item.students, item.aa, item.anno, item.sezione, item.corso].filter(Boolean).join(' · ') }}
+                      · {{ item.mediaCount }} foto
+                    </span>
+                  </li>
+                </ul>
+              </div>
+
+              <div v-else class="k-orma-sheet-empty">
+                Lo sheet è raggiungibile ma non contiene ancora righe con un titolo progetto.
+              </div>
+            </template>
+          </div>
+        </k-field>
+      `
+    },
     "orma-navigator-preview": {
       props: {
         label: String,

@@ -1,7 +1,15 @@
 <?php
-$sourcePage = $block->content()->get('source')->toPage();
-$items = $sourcePage ? $sourcePage->children()->listed() : null;
-$formUrl = trim($block->content()->get('form_url')->value());
+$sheetUrl = trim((string)$block->content()->get('sheet_url')->value());
+$sourcePage = null;
+
+if ($sheetUrl !== '') {
+  $items = $page->children()->listed();
+} else {
+  $sourcePage = $block->content()->get('source')->toPage();
+  $items = $sourcePage ? $sourcePage->children()->listed() : null;
+}
+
+$formUrl = trim((string)$block->content()->get('form_url')->value());
 
 $uploadIcon = $page->file('piu.svg')
   ?? ($sourcePage ? $sourcePage->file('piu.svg') : null)
@@ -43,23 +51,29 @@ if ($formUrl !== '' || ($items && $items->isNotEmpty())):
   <?php if ($items && $items->isNotEmpty()): ?>
     <?php foreach ($items as $item): ?>
       <?php
-        $cover = $item->cover()->toFile();
-        if (!$cover && $item->media_items()->isNotEmpty()) {
-          foreach ($item->media_items()->toStructure() as $mediaEntry) {
-            $mediaFile = $mediaEntry->file()->toFile();
-            if ($mediaFile && $mediaFile->type() === 'image') {
-              $cover = $mediaFile;
-              break;
+        $sheetCoverUrl = trim((string)$item->content()->get('sheet_cover')->value());
+        $cover = null;
+
+        if ($sheetCoverUrl === '') {
+          $cover = $item->cover()->toFile();
+          if (!$cover && $item->media_items()->isNotEmpty()) {
+            foreach ($item->media_items()->toStructure() as $mediaEntry) {
+              $mediaFile = $mediaEntry->file()->toFile();
+              if ($mediaFile && $mediaFile->type() === 'image') {
+                $cover = $mediaFile;
+                break;
+              }
             }
           }
+          if (!$cover) {
+            $cover = $item->image();
+          }
         }
-        if (!$cover) {
-          $cover = $item->image();
-        }
-        $aa = trim($item->aa()->value());
-        $anno = mb_strtoupper(trim($item->anno()->value()), 'UTF-8');
-        $sezione = mb_strtoupper(trim($item->sezione()->value()), 'UTF-8');
-        $corso = trim($item->corso()->value());
+
+        $aa = trim((string)$item->aa()->value());
+        $anno = mb_strtoupper(trim((string)$item->anno()->value()), 'UTF-8');
+        $sezione = mb_strtoupper(trim((string)$item->sezione()->value()), 'UTF-8');
+        $corso = trim((string)$item->corso()->value());
       ?>
       <a
         class="orma-archive-tile"
@@ -70,7 +84,14 @@ if ($formUrl !== '' || ($items && $items->isNotEmpty())):
         data-corso="<?= esc($corso, 'attr') ?>"
       >
         <div class="orma-archive-tile__media">
-          <?php if ($cover): ?>
+          <?php if ($sheetCoverUrl !== ''): ?>
+            <img
+              src="<?= esc($sheetCoverUrl, 'attr') ?>"
+              alt="<?= $item->title()->esc() ?>"
+              loading="lazy"
+              referrerpolicy="no-referrer"
+            >
+          <?php elseif ($cover): ?>
             <img
               src="<?= $cover->crop(800, 800)->url() ?>"
               alt="<?= $cover->alt()->or($item->title())->esc() ?>"
