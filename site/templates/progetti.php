@@ -60,7 +60,19 @@
         </div>
       </section>
 
-      <?php if (!empty($tags) || $page->contact()->isNotEmpty() || $page->description()->isNotEmpty()): ?>
+      <?php if ($page->description()->isNotEmpty()): ?>
+        <section class="orma-section orma-project__intro">
+          <div class="orma-grid">
+            <div class="orma-column" style="--span: 12">
+              <div class="orma-text orma-project__description">
+                <?= $page->description()->kt() ?>
+              </div>
+            </div>
+          </div>
+        </section>
+      <?php endif ?>
+
+      <?php if (!empty($tags) || $page->contact()->isNotEmpty()): ?>
         <section class="orma-section orma-project__header">
           <div class="orma-grid">
             <?php if (!empty($tags)): ?>
@@ -86,14 +98,6 @@
                     <dd><?= $page->contact()->esc() ?></dd>
                   </div>
                 </dl>
-              </div>
-            <?php endif ?>
-
-            <?php if ($page->description()->isNotEmpty()): ?>
-              <div class="orma-column" style="--span: <?= $page->contact()->isNotEmpty() ? 8 : 12 ?>">
-                <div class="orma-text orma-project__description">
-                  <?= $page->description()->kt() ?>
-                </div>
               </div>
             <?php endif ?>
           </div>

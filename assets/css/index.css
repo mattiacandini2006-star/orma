@@ -1246,8 +1246,13 @@ body:has(.orma-archive-menu) .site-footer::before {
   color: var(--color-white);
 }
 
+.orma-project .orma-section.orma-project__opening + .orma-section.orma-project__intro {
+  padding-top: 250px;
+  padding-bottom: 40px;
+}
+
 .orma-project__header {
-  padding-top: 80px;
+  padding-top: 40px;
   padding-bottom: 40px;
 }
 
