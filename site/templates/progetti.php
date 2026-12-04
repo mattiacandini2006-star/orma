@@ -21,7 +21,6 @@
     $annoValues = array_values(array_filter(array_map('trim', $page->anno()->split(','))));
     $sezioneValues = array_values(array_filter(array_map('trim', $page->sezione()->split(','))));
     $corsoValues = array_values(array_filter(array_map('trim', $page->corso()->split(','))));
-    $collaboratorsText = trim((string)$page->collaborators()->value());
     $contactRaw = (string)$page->contact()->value();
     $contactLines = $contactRaw !== ''
       ? array_values(array_filter(array_map('trim', preg_split('/[\r\n,]+/', $contactRaw) ?: [])))
@@ -106,11 +105,6 @@
                     /
                   <?php endif ?>
                 </dd>
-              </div>
-
-              <div class="orma-project__filter-row">
-                <dt>Collaboratori</dt>
-                <dd><?= $collaboratorsText !== '' ? esc($collaboratorsText) : '/' ?></dd>
               </div>
 
               <div class="orma-project__filter-row">

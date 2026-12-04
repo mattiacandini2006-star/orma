@@ -1251,6 +1251,14 @@ body:has(.orma-archive-menu) .site-footer::before {
   padding-bottom: 40px;
 }
 
+.orma-project__description-col {
+  grid-column: 1 / span 6;
+}
+
+.orma-project__filters-col {
+  grid-column: 8 / span 5;
+}
+
 .orma-project__filters {
   margin: 0;
   display: grid;
@@ -1261,7 +1269,7 @@ body:has(.orma-archive-menu) .site-footer::before {
   font-family: var(--font-body);
   font-weight: 400;
   font-variation-settings: 'wght' 400;
-  font-size: 24px;
+  font-size: 16px;
   line-height: 1.35;
   color: var(--color-black);
 }
@@ -1355,6 +1363,8 @@ body:has(.orma-archive-menu) .site-footer::before {
   }
 
   .orma-column,
+  .orma-project__description-col,
+  .orma-project__filters-col,
   .orma-section--dark .orma-grid:has(> .orma-column:nth-child(2):last-child) > .orma-column:nth-child(1),
   .orma-section--dark .orma-grid:has(> .orma-column:nth-child(2):last-child) > .orma-column:nth-child(2) {
     grid-column: span 12;
