@@ -326,6 +326,13 @@ body::before {
   padding-top: 160px;
 }
 
+.site-main[data-page='libreria'] .orma-section--dark {
+  align-items: flex-start;
+  padding-top: 100px;
+  padding-bottom: 100px;
+  margin-bottom: 200px;
+}
+
 .orma-section--dark {
   position: relative;
   min-height: 100vh;
