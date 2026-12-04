@@ -411,6 +411,40 @@ body::before {
   text-align: left;
 }
 
+/* Home full-bleed image between dark section and footer */
+.site-main[data-page='home'] .orma-section--dark:has(+ .orma-section--light:last-child > .orma-grid > .orma-column > .orma-image) {
+  margin-bottom: 0;
+  z-index: 2;
+}
+
+.site-main[data-page='home'] .orma-section--dark + .orma-section--light:last-child:has(.orma-image) {
+  position: relative;
+  z-index: 1;
+  padding: 0;
+  height: clamp(420px, 44vw, 680px);
+}
+
+.site-main[data-page='home'] .orma-section--dark + .orma-section--light:last-child:has(.orma-image) .orma-grid,
+.site-main[data-page='home'] .orma-section--dark + .orma-section--light:last-child:has(.orma-image) .orma-column,
+.site-main[data-page='home'] .orma-section--dark + .orma-section--light:last-child:has(.orma-image) .orma-image,
+.site-main[data-page='home'] .orma-section--dark + .orma-section--light:last-child:has(.orma-image) .orma-image__frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.site-main[data-page='home'] .orma-section--dark + .orma-section--light:last-child:has(.orma-image) .orma-image__frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+body:has(.site-main[data-page='home'] .orma-section--dark + .orma-section--light:last-child .orma-image) .site-footer {
+  margin-top: 0;
+  z-index: 2;
+}
+
 /* CTA Button Block */
 .orma-button-wrap {
   margin-top: auto;
