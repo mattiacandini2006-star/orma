@@ -1251,66 +1251,44 @@ body:has(.orma-archive-menu) .site-footer::before {
   padding-bottom: 40px;
 }
 
-.orma-project__header {
-  padding-top: 40px;
-  padding-bottom: 40px;
-}
-
-.orma-project__tags {
-  list-style: none;
+.orma-project__filters {
   margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.orma-project__tag {
-  display: inline-flex;
-  align-items: center;
-  padding: 6px 14px;
-  border: 1.5px solid var(--color-black);
-  border-radius: 999px;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 32px;
+  row-gap: 4px;
+  align-items: baseline;
   font-family: var(--font-body);
-  font-size: 14px;
-  line-height: 1.2;
-  text-transform: uppercase;
-  text-decoration: none;
-  color: var(--color-black);
-  transition: background-color 0.25s ease, color 0.25s ease;
-}
-
-.orma-project__tag:hover,
-.orma-project__tag:focus-visible {
-  background-color: var(--color-black);
-  color: var(--color-white);
-}
-
-.orma-project__meta {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.orma-project__meta dt {
-  font-family: var(--font-body);
-  font-size: 13px;
-  text-transform: uppercase;
-  opacity: 0.6;
-  margin-bottom: 4px;
-}
-
-.orma-project__meta dd {
-  margin: 0;
-  font-family: var(--font-body);
-  font-size: 20px;
-  line-height: 1.3;
-}
-
-.orma-project .orma-project__header .orma-project__description {
+  font-weight: 400;
+  font-variation-settings: 'wght' 400;
   font-size: 24px;
   line-height: 1.35;
+  color: var(--color-black);
+}
+
+.orma-project__filter-row {
+  display: contents;
+}
+
+.orma-project__filters dt,
+.orma-project__filters dd {
+  margin: 0;
+  font-weight: 400;
+}
+
+.orma-project__filter-value--upper {
+  text-transform: uppercase;
+}
+
+.orma-project__filter-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.orma-project__filter-link:hover,
+.orma-project__filter-link:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .orma-project__media {

@@ -17,31 +17,12 @@
     $archivePage = $page->parent() ?? $site->find('archivio');
     $archiveUrl = $archivePage ? $archivePage->url() : url('archivio');
 
-    $tags = [];
-    foreach ($page->aa()->split(',') as $val) {
-      $val = trim($val);
-      if ($val !== '') {
-        $tags[] = ['key' => 'aa', 'label' => 'A.A. ' . $val, 'value' => $val];
-      }
-    }
-    foreach ($page->anno()->split(',') as $val) {
-      $val = trim($val);
-      if ($val !== '') {
-        $tags[] = ['key' => 'anno', 'label' => $val . ' anno', 'value' => $val];
-      }
-    }
-    foreach ($page->sezione()->split(',') as $val) {
-      $val = trim($val);
-      if ($val !== '') {
-        $tags[] = ['key' => 'sezione', 'label' => 'Sezione ' . $val, 'value' => $val];
-      }
-    }
-    foreach ($page->corso()->split(',') as $val) {
-      $val = trim($val);
-      if ($val !== '') {
-        $tags[] = ['key' => 'corso', 'label' => $val, 'value' => $val];
-      }
-    }
+    $aaValues = array_values(array_filter(array_map('trim', $page->aa()->split(','))));
+    $annoValues = array_values(array_filter(array_map('trim', $page->anno()->split(','))));
+    $sezioneValues = array_values(array_filter(array_map('trim', $page->sezione()->split(','))));
+    $corsoValues = array_values(array_filter(array_map('trim', $page->corso()->split(','))));
+    $collaboratorsText = trim($page->collaborators()->value());
+    $contactLines = array_values(array_filter(array_map('trim', preg_split('/[\r\n,]+/', $page->contact()->value()))));
 
     $mediaEntries = $page->media_items()->toStructure();
     $coverFile = $page->cover()->toFile();
@@ -60,49 +41,91 @@
         </div>
       </section>
 
-      <?php if ($page->description()->isNotEmpty()): ?>
-        <section class="orma-section orma-project__intro">
-          <div class="orma-grid">
-            <div class="orma-column" style="--span: 12">
+      <section class="orma-section orma-project__intro">
+        <div class="orma-grid">
+          <div class="orma-column orma-project__description-col" style="--span: 6">
+            <?php if ($page->description()->isNotEmpty()): ?>
               <div class="orma-text orma-project__description">
                 <?= $page->description()->kt() ?>
               </div>
-            </div>
-          </div>
-        </section>
-      <?php endif ?>
-
-      <?php if (!empty($tags) || $page->contact()->isNotEmpty()): ?>
-        <section class="orma-section orma-project__header">
-          <div class="orma-grid">
-            <?php if (!empty($tags)): ?>
-              <div class="orma-column" style="--span: 12">
-                <ul class="orma-project__tags" aria-label="Tag progetto">
-                  <?php foreach ($tags as $tag): ?>
-                    <li>
-                      <a
-                        class="orma-project__tag"
-                        href="<?= esc($archiveUrl . '?' . http_build_query([$tag['key'] => $tag['value']]), 'attr') ?>"
-                      ><?= esc($tag['label']) ?></a>
-                    </li>
-                  <?php endforeach ?>
-                </ul>
-              </div>
-            <?php endif ?>
-
-            <?php if ($page->contact()->isNotEmpty()): ?>
-              <div class="orma-column" style="--span: 4">
-                <dl class="orma-project__meta">
-                  <div>
-                    <dt>Contatto</dt>
-                    <dd><?= $page->contact()->esc() ?></dd>
-                  </div>
-                </dl>
-              </div>
             <?php endif ?>
           </div>
-        </section>
-      <?php endif ?>
+
+          <div class="orma-column orma-project__filters-col" style="--span: 6">
+            <dl class="orma-project__filters">
+              <div class="orma-project__filter-row">
+                <dt>A.A.</dt>
+                <dd>
+                  <?php if (!empty($aaValues)): ?>
+                    <?php foreach ($aaValues as $i => $val): ?>
+                      <?php if ($i > 0): ?>, <?php endif ?><a class="orma-project__filter-link" href="<?= esc($archiveUrl . '?' . http_build_query(['aa' => $val]), 'attr') ?>"><?= esc($val) ?></a>
+                    <?php endforeach ?>
+                  <?php else: ?>
+                    /
+                  <?php endif ?>
+                </dd>
+              </div>
+
+              <div class="orma-project__filter-row">
+                <dt>ANNO</dt>
+                <dd class="orma-project__filter-value--upper">
+                  <?php if (!empty($annoValues)): ?>
+                    <?php foreach ($annoValues as $i => $val): ?>
+                      <?php if ($i > 0): ?>, <?php endif ?><a class="orma-project__filter-link" href="<?= esc($archiveUrl . '?' . http_build_query(['anno' => $val]), 'attr') ?>"><?= esc($val) ?></a>
+                    <?php endforeach ?>
+                  <?php else: ?>
+                    /
+                  <?php endif ?>
+                </dd>
+              </div>
+
+              <div class="orma-project__filter-row">
+                <dt>SEZIONE</dt>
+                <dd class="orma-project__filter-value--upper">
+                  <?php if (!empty($sezioneValues)): ?>
+                    <?php foreach ($sezioneValues as $i => $val): ?>
+                      <?php if ($i > 0): ?>, <?php endif ?><a class="orma-project__filter-link" href="<?= esc($archiveUrl . '?' . http_build_query(['sezione' => $val]), 'attr') ?>"><?= esc($val) ?></a>
+                    <?php endforeach ?>
+                  <?php else: ?>
+                    /
+                  <?php endif ?>
+                </dd>
+              </div>
+
+              <div class="orma-project__filter-row">
+                <dt>CORSO</dt>
+                <dd>
+                  <?php if (!empty($corsoValues)): ?>
+                    <?php foreach ($corsoValues as $i => $val): ?>
+                      <?php if ($i > 0): ?><br><?php endif ?><a class="orma-project__filter-link" href="<?= esc($archiveUrl . '?' . http_build_query(['corso' => $val]), 'attr') ?>"><?= esc($val) ?></a>
+                    <?php endforeach ?>
+                  <?php else: ?>
+                    /
+                  <?php endif ?>
+                </dd>
+              </div>
+
+              <div class="orma-project__filter-row">
+                <dt>Collaboratori</dt>
+                <dd><?= $collaboratorsText !== '' ? esc($collaboratorsText) : '/' ?></dd>
+              </div>
+
+              <div class="orma-project__filter-row">
+                <dt>Contatti</dt>
+                <dd>
+                  <?php if (!empty($contactLines)): ?>
+                    <?php foreach ($contactLines as $i => $line): ?>
+                      <?php if ($i > 0): ?><br><?php endif ?><?= esc($line) ?>
+                    <?php endforeach ?>
+                  <?php else: ?>
+                    /
+                  <?php endif ?>
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </section>
 
       <?php if ($mediaEntries->isNotEmpty()): ?>
         <section class="orma-section orma-project__media">
