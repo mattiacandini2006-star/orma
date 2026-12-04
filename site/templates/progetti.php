@@ -135,18 +135,20 @@
               <?php $renderedMedia++; ?>
               <div class="orma-column" style="--span: 6">
                 <figure class="orma-project__figure">
-                  <?php if ($file->type() === 'video'): ?>
-                    <video class="orma-project__video" controls playsinline preload="metadata">
-                      <source src="<?= $file->url() ?>" type="<?= esc($file->mime(), 'attr') ?>">
-                    </video>
-                  <?php else: ?>
-                    <img
-                      class="orma-project__image"
-                      src="<?= $file->url() ?>"
-                      alt="<?= $entry->alt()->or($entry->caption())->or($file->alt())->or($page->title())->esc() ?>"
-                      loading="lazy"
-                    >
-                  <?php endif ?>
+                  <div class="orma-project__frame">
+                    <?php if ($file->type() === 'video'): ?>
+                      <video class="orma-project__video" controls playsinline preload="metadata">
+                        <source src="<?= $file->url() ?>" type="<?= esc($file->mime(), 'attr') ?>">
+                      </video>
+                    <?php else: ?>
+                      <img
+                        class="orma-project__image"
+                        src="<?= $file->url() ?>"
+                        alt="<?= $entry->alt()->or($entry->caption())->or($file->alt())->or($page->title())->esc() ?>"
+                        loading="lazy"
+                      >
+                    <?php endif ?>
+                  </div>
                   <?php if ($entry->caption()->isNotEmpty()): ?>
                     <figcaption class="orma-project__caption"><?= $entry->caption()->esc() ?></figcaption>
                   <?php endif ?>
@@ -160,11 +162,13 @@
           <div class="orma-grid">
             <div class="orma-column" style="--span: 6">
               <figure class="orma-project__figure">
-                <img
-                  class="orma-project__image"
-                  src="<?= $coverFile->url() ?>"
-                  alt="<?= $coverFile->alt()->or($page->title())->esc() ?>"
-                >
+                <div class="orma-project__frame">
+                  <img
+                    class="orma-project__image"
+                    src="<?= $coverFile->url() ?>"
+                    alt="<?= $coverFile->alt()->or($page->title())->esc() ?>"
+                  >
+                </div>
               </figure>
             </div>
           </div>
