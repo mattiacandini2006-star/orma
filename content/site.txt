@@ -23,19 +23,27 @@ Menu:
 
 ----
 
+Navigatorenabled: true
+
+----
+
+Navigatorseparator: 
+
+----
+
 Footerlogo: - 'file://vv5mc0nvxpkozdci'
 
 ----
 
-Footerormacontact: <p>ORMA CONTACT</p>
+Footerormacontact: <p>ORMA CONTACT</p><p>archivioorma@gmail.com</p>
 
 ----
 
-Footerrismacontact: <p>RISMA CONTACT</p>
+Footerrismacontact: <p>RISMA CONTACT</p><p>risma@unirsma.sm</p>
 
 ----
 
-Footersocial: <p>SOCIAL</p>
+Footersocial: <p>SOCIAL</p><p>Instagram</p><p>Are.na</p><p>Telegram</p>
 
 ----
 
