@@ -461,10 +461,102 @@
     }
   }
 
+  function isOpaqueBackgroundColor(bg) {
+    if (!bg || bg === 'transparent') {
+      return false;
+    }
+    const match = bg.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([\d.]+))?\s*\)$/);
+    if (!match) {
+      return false;
+    }
+    const alpha = match[4] === undefined ? 1 : parseFloat(match[4]);
+    return alpha > 0.5;
+  }
+
+  function isOrmaDarkBackgroundColor(bg) {
+    if (!bg) {
+      return false;
+    }
+    const match = bg.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([\d.]+))?\s*\)$/);
+    if (!match) {
+      return false;
+    }
+    const r = parseInt(match[1], 10);
+    const g = parseInt(match[2], 10);
+    const b = parseInt(match[3], 10);
+    const alpha = match[4] === undefined ? 1 : parseFloat(match[4]);
+    return r === 51 && g === 51 && b === 51 && alpha > 0.5;
+  }
+
+  function updateBreadcrumbContrast() {
+    const nav = document.querySelector('.site-breadcrumb');
+    if (!nav) {
+      return;
+    }
+
+    const navRect = nav.getBoundingClientRect();
+    const offsetX = Math.min(Math.max(navRect.width / 2, 10), 40);
+    const offsetY = Math.max(navRect.height / 2, 6);
+    const viewX = Math.min(window.innerWidth - 1, Math.max(0, navRect.left + offsetX));
+    const viewY = navRect.top + offsetY;
+    const darkSelector = '.orma-page-opening, .orma-section--dark, .site-footer';
+
+    let isOnDark = false;
+
+    if (viewY >= 0 && viewY < window.innerHeight) {
+      const stack = document.elementsFromPoint(viewX, viewY);
+      for (const el of stack) {
+        if (
+          el === nav ||
+          nav.contains(el) ||
+          el.closest('.site-header') ||
+          el === document.documentElement
+        ) {
+          continue;
+        }
+        if (el.matches(darkSelector)) {
+          isOnDark = true;
+          break;
+        }
+        const bg = window.getComputedStyle(el).backgroundColor;
+        if (isOrmaDarkBackgroundColor(bg)) {
+          isOnDark = true;
+          break;
+        }
+        if (isOpaqueBackgroundColor(bg)) {
+          isOnDark = false;
+          break;
+        }
+      }
+    } else {
+      const docX = navRect.left + window.scrollX + offsetX;
+      const docY = navRect.top + window.scrollY + offsetY;
+      const darkElements = document.querySelectorAll(darkSelector);
+      for (const el of darkElements) {
+        const rect = el.getBoundingClientRect();
+        if (rect.width === 0 && rect.height === 0) {
+          continue;
+        }
+        const top = rect.top + window.scrollY;
+        const bottom = rect.bottom + window.scrollY;
+        const left = rect.left + window.scrollX;
+        const right = rect.right + window.scrollX;
+        if (docY >= top && docY <= bottom && docX >= left && docX <= right) {
+          isOnDark = true;
+          break;
+        }
+      }
+    }
+
+    nav.dataset.contrastReady = '1';
+    nav.classList.toggle('is-on-dark', isOnDark);
+  }
+
   function initBreadcrumb() {
     const currentUrl = new URL(window.location.href);
     navTrail = getTrailFromDoc(document, currentUrl);
     renderBreadcrumb(navTrail, { animateFromIndex: navTrail.length - 1 });
+    updateBreadcrumbContrast();
 
     try {
       window.history.replaceState(
@@ -478,6 +570,8 @@
   }
 
   initBreadcrumb();
+  window.addEventListener('resize', updateBreadcrumbContrast, { passive: true });
+  window.addEventListener('load', updateBreadcrumbContrast, { passive: true });
 
   function syncHeaderFromDoc(doc) {
     const currentLogo = document.querySelector('.site-logo');
@@ -634,6 +728,7 @@
     document.title = doc.title;
     syncHeaderFromDoc(doc);
     renderBreadcrumb(navTrail, { animateFromIndex, animateErase: shouldErase });
+    updateBreadcrumbContrast();
     window.dispatchEvent(new CustomEvent('orma:navigate'));
 
     if (push) {
@@ -837,6 +932,7 @@
     requestAnimationFrame(() => {
       restoreArchiveFiltersFromUrl();
       updateArchiveMenuDocked();
+      updateBreadcrumbContrast();
     });
   });
   updateArchiveMenuDocked();
