@@ -93,7 +93,7 @@ if ($formUrl !== '' || ($items && $items->isNotEmpty())):
             >
           <?php elseif ($cover): ?>
             <img
-              src="<?= $cover->crop(800, 800)->url() ?>"
+              src="<?= $cover->resize(800, 800)->url() ?>"
               alt="<?= $cover->alt()->or($item->title())->esc() ?>"
               loading="lazy"
             >
