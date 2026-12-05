@@ -236,11 +236,11 @@ body::before {
   text-decoration: none;
 }
 
-/* Breadcrumb Navigator (outside header, 45px below header bottom) */
+/* Breadcrumb Navigator (outside header, 55px below header bottom) */
 .site-breadcrumb {
   --breadcrumb-base-color: var(--color-black);
   position: absolute;
-  top: calc(var(--header-height) + 45px);
+  top: calc(var(--header-height) + 55px);
   left: var(--page-padding);
   z-index: 999;
   max-width: calc(100vw - var(--page-padding) * 2);
