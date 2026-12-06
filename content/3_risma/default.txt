@@ -2,6 +2,10 @@ Title: Risma
 
 ----
 
+Layout: [{"attrs":{"theme":"light"},"columns":[{"blocks":[],"id":"342aa291-7356-4cdc-8858-b1fa6edda46a","width":"1/1"}],"id":"188efb4e-ad09-4606-82d6-ae1a7fb6c2fc"},{"attrs":{"theme":"light"},"columns":[{"blocks":[{"content":{"books":[{"title":"EVENTO","author":"DATE","publisher":"","description":"","covers":[]}]},"id":"8f2e830d-e0a9-4558-9c7d-898420872e13","isHidden":false,"type":"orma-books"}],"id":"b757de39-b178-4012-a445-8e452f48882b","width":"1/1"}],"id":"cec474af-d2b1-4c8e-b0f7-e7d773df1a9e"}]
+
+----
+
 Text: 
 
 ----
