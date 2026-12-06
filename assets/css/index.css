@@ -1008,7 +1008,8 @@ h3,
 .orma-archive-tile__students {
   font-family: var(--font-body);
   font-weight: 400;
-  font-size: 20px;
+  font-variation-settings: 'wght' 400;
+  font-size: 15px;
   line-height: 1.25;
 }
 
@@ -1475,14 +1476,6 @@ body:has(.orma-archive-menu) .site-footer::before {
 
 .orma-project__description-col {
   grid-column: 1 / span 6;
-}
-
-.orma-project .orma-section.orma-project__intro .orma-project__description {
-  font-family: var(--font-body);
-  font-weight: 400;
-  font-variation-settings: 'wght' 400;
-  font-size: 15px;
-  line-height: 1.4;
 }
 
 .orma-project__filters-col {
