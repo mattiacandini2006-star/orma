@@ -1477,6 +1477,14 @@ body:has(.orma-archive-menu) .site-footer::before {
   grid-column: 1 / span 6;
 }
 
+.orma-project .orma-section.orma-project__intro .orma-project__description {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-variation-settings: 'wght' 400;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
 .orma-project__filters-col {
   grid-column: 8 / span 5;
 }
