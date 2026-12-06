@@ -88,41 +88,57 @@ return [
         }
 
         $allowedMimes = [
-          'image/jpeg' => 'jpg',
-          'image/png'  => 'png',
-          'image/webp' => 'webp',
-          'image/gif'  => 'gif',
+          'image/jpeg'      => 'jpg',
+          'image/png'       => 'png',
+          'image/webp'      => 'webp',
+          'image/gif'       => 'gif',
+          'application/pdf' => 'pdf',
         ];
-        $maxImageBytes = 15 * 1024 * 1024; // 15 MB per immagine
+        $maxFileBytes = 25 * 1024 * 1024; // 25 MB per file
 
-        $saveImageToPage = function ($page, array $imgData, string $prefix) use ($allowedMimes, $maxImageBytes) {
-          $b64 = (string)($imgData['base64'] ?? '');
+        $saveMediaToPage = function ($page, array $fileData, string $prefix) use ($allowedMimes, $maxFileBytes) {
+          $b64 = (string)($fileData['base64'] ?? '');
           if ($b64 === '') {
             return null;
           }
 
           $binary = base64_decode($b64, true);
           if ($binary === false || strlen($binary) === 0) {
-            throw new \RuntimeException('Immagine base64 non valida.');
+            throw new \RuntimeException('File base64 non valido.');
           }
-          if (strlen($binary) > $maxImageBytes) {
-            throw new \RuntimeException('Immagine troppo pesante (max 15 MB).');
+          if (strlen($binary) > $maxFileBytes) {
+            throw new \RuntimeException('File troppo pesante (max 25 MB).');
           }
 
+          $mime = '';
           $info = @getimagesizefromstring($binary);
-          if ($info === false || empty($info['mime']) || !isset($allowedMimes[$info['mime']])) {
-            throw new \RuntimeException('Formato immagine non supportato (ammessi JPG, PNG, WebP, GIF).');
+          if ($info !== false && !empty($info['mime'])) {
+            $mime = $info['mime'];
+          } elseif (str_starts_with(ltrim($binary), '%PDF-')) {
+            $mime = 'application/pdf';
+          } elseif (function_exists('finfo_open')) {
+            $finfo = finfo_open(FILEINFO_MIME_TYPE);
+            if ($finfo !== false) {
+              $detected = finfo_buffer($finfo, $binary);
+              if (is_string($detected)) {
+                $mime = $detected;
+              }
+            }
           }
 
-          $ext = $allowedMimes[$info['mime']];
-          $origName = (string)($imgData['filename'] ?? '');
+          if ($mime === '' || !isset($allowedMimes[$mime])) {
+            throw new \RuntimeException('Formato file non supportato (ammessi JPG, PNG, WebP, GIF, PDF).');
+          }
+
+          $ext = $allowedMimes[$mime];
+          $origName = (string)($fileData['filename'] ?? '');
           $baseName = F::safeName(pathinfo($origName, PATHINFO_FILENAME));
           if ($baseName === '') {
             $baseName = $prefix;
           }
           $filename = $prefix . '-' . $baseName . '.' . $ext;
 
-          $tmpPath = tempnam(sys_get_temp_dir(), 'orma_img_');
+          $tmpPath = tempnam(sys_get_temp_dir(), 'orma_file_');
           if ($tmpPath === false) {
             throw new \RuntimeException('Impossibile creare file temporaneo.');
           }
@@ -151,7 +167,7 @@ return [
             $corso,
             $description,
             $payload,
-            $saveImageToPage
+            $saveMediaToPage
           ) {
             $archivePage = $kirby->site()->find('archivio');
             if (!$archivePage) {
@@ -184,26 +200,66 @@ return [
             ]);
 
             $coverFile = null;
-            $coverHash = null;
+            $seenHashes = [];
+            $galleryFiles = [];
+            $pdfFiles = [];
+
             if (!empty($payload['cover']) && is_array($payload['cover'])) {
-              $coverFile = $saveImageToPage($page, $payload['cover'], 'cover');
+              $savedCover = $saveMediaToPage($page, $payload['cover'], 'cover');
               if (!empty($payload['cover']['base64'])) {
-                $coverHash = md5((string)$payload['cover']['base64']);
+                $seenHashes[md5((string)$payload['cover']['base64'])] = true;
+              }
+              if ($savedCover) {
+                if (strtolower($savedCover->extension()) === 'pdf') {
+                  $pdfFiles[] = $savedCover;
+                } else {
+                  $coverFile = $savedCover;
+                }
               }
             }
 
-            $galleryFiles = [];
             if (!empty($payload['gallery']) && is_array($payload['gallery'])) {
-              foreach (array_values($payload['gallery']) as $idx => $imgData) {
+              foreach (array_values($payload['gallery']) as $imgData) {
                 if (!is_array($imgData)) {
                   continue;
                 }
-                if ($coverHash !== null && !empty($imgData['base64']) && md5((string)$imgData['base64']) === $coverHash) {
+                $hash = !empty($imgData['base64']) ? md5((string)$imgData['base64']) : null;
+                if ($hash !== null && isset($seenHashes[$hash])) {
                   continue;
                 }
-                $saved = $saveImageToPage($page, $imgData, 'galleria-' . (count($galleryFiles) + 1));
+                if ($hash !== null) {
+                  $seenHashes[$hash] = true;
+                }
+                $saved = $saveMediaToPage($page, $imgData, 'galleria-' . (count($galleryFiles) + count($pdfFiles) + 1));
                 if ($saved) {
-                  $galleryFiles[] = $saved;
+                  if (strtolower($saved->extension()) === 'pdf') {
+                    $pdfFiles[] = $saved;
+                  } else {
+                    $galleryFiles[] = $saved;
+                  }
+                }
+              }
+            }
+
+            if (!empty($payload['attachments']) && is_array($payload['attachments'])) {
+              foreach (array_values($payload['attachments']) as $attData) {
+                if (!is_array($attData)) {
+                  continue;
+                }
+                $hash = !empty($attData['base64']) ? md5((string)$attData['base64']) : null;
+                if ($hash !== null && isset($seenHashes[$hash])) {
+                  continue;
+                }
+                if ($hash !== null) {
+                  $seenHashes[$hash] = true;
+                }
+                $saved = $saveMediaToPage($page, $attData, 'allegato-' . (count($pdfFiles) + 1));
+                if ($saved) {
+                  if (strtolower($saved->extension()) === 'pdf') {
+                    $pdfFiles[] = $saved;
+                  } else {
+                    $galleryFiles[] = $saved;
+                  }
                 }
               }
             }

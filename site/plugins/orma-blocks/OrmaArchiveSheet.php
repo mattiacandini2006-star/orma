@@ -13,6 +13,8 @@ class OrmaArchiveSheet
 {
 	private const CACHE_TTL_SECONDS = 15;
 	private const FETCH_TIMEOUT_SECONDS = 10;
+	private const DRIVE_META_TTL_OK = 2592000; // 30 giorni
+	private const DRIVE_META_TTL_UNKNOWN = 600; // 10 minuti
 
 	/** @var array<string, array> */
 	private static array $runtimeCache = [];
@@ -202,10 +204,11 @@ class OrmaArchiveSheet
 					'corso'           => $item['corso'],
 					'contact'         => $item['contact'],
 					'description'     => $item['description'],
-					'sheet_cover'     => $item['cover'],
-					'sheet_media'     => json_encode($item['media'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
-					'sheet_timestamp' => $item['timestamp'],
-					'sheet_virtual'   => 'true',
+					'sheet_cover'       => $item['cover'],
+					'sheet_media'       => json_encode($item['media'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+					'sheet_attachments' => json_encode($item['attachments'] ?? [], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+					'sheet_timestamp'   => $item['timestamp'],
+					'sheet_virtual'     => 'true',
 				],
 			]);
 		}
@@ -415,10 +418,10 @@ class OrmaArchiveSheet
 		}
 
 		$usedSlugs = [];
-		$items = [];
+		$rawEntries = [];
+		$allDriveIds = [];
 
-		// Processa le righe in ordine cronologico (dal basso verso l'alto solo dopo)
-		// così gli slug restano stabili per sempre anche quando arrivano nuove risposte.
+		// Passaggio 1: raccoglie le righe valide e tutti i Drive ID per il batch probing
 		for ($i = 1, $len = count($rows); $i < $len; $i++) {
 			$row = $rows[$i];
 
@@ -439,21 +442,64 @@ class OrmaArchiveSheet
 				continue;
 			}
 
-			$timestamp   = self::readFirst($row, $colMap['timestamp']);
-			$students    = self::readFirst($row, $colMap['students']);
-			$email       = self::readFirst($row, $colMap['email']);
-			$aa          = self::readFirst($row, $colMap['aa']);
-			$sezione     = mb_strtoupper(self::readFirst($row, $colMap['sezione']), 'UTF-8');
-			$anno        = self::normalizeAnno(self::readFirst($row, $colMap['anno']));
-			$corsoList   = self::readAllNonEmpty($row, $colMap['corso']);
-			$corso       = implode(', ', array_unique($corsoList));
-			$description = self::readFirst($row, $colMap['description']);
-			$instagram   = self::readFirst($row, $colMap['instagram']);
-			$photosRaw   = implode(', ', self::readAllNonEmpty($row, $colMap['photos']));
+			$photosRaw      = implode(', ', self::readAllNonEmpty($row, $colMap['photos']));
+			$attachmentsRaw = implode(', ', self::readAllNonEmpty($row, $colMap['attachments']));
+
+			foreach ([$photosRaw, $attachmentsRaw] as $rawUrlList) {
+				if (trim($rawUrlList) === '') {
+					continue;
+				}
+				foreach (preg_split('/[\r\n,]+/', $rawUrlList) ?: [] as $part) {
+					$did = self::extractDriveFileId(trim($part));
+					if ($did !== null) {
+						$allDriveIds[$did] = $did;
+					}
+				}
+			}
+
+			$rawEntries[] = [
+				'rowNumber'      => $i + 1,
+				'row'            => $row,
+				'title'          => $title,
+				'photosRaw'      => $photosRaw,
+				'attachmentsRaw' => $attachmentsRaw,
+			];
+		}
+
+		$driveMeta = !empty($allDriveIds)
+			? self::resolveDriveMetaBatch(array_values($allDriveIds))
+			: [];
+
+		$items = [];
+
+		// Passaggio 2: costruisce gli oggetti progetto (in ordine cronologico così gli slug restano stabili)
+		foreach ($rawEntries as $entry) {
+			$row            = $entry['row'];
+			$title          = $entry['title'];
+			$timestamp      = self::readFirst($row, $colMap['timestamp']);
+			$students       = self::readFirst($row, $colMap['students']);
+			$email          = self::readFirst($row, $colMap['email']);
+			$aa             = self::readFirst($row, $colMap['aa']);
+			$sezione        = mb_strtoupper(self::readFirst($row, $colMap['sezione']), 'UTF-8');
+			$anno           = self::normalizeAnno(self::readFirst($row, $colMap['anno']));
+			$corsoList      = self::readAllNonEmpty($row, $colMap['corso']);
+			$corso          = implode(', ', array_unique($corsoList));
+			$description    = self::readFirst($row, $colMap['description']);
+			$instagram      = self::readFirst($row, $colMap['instagram']);
 
 			$contact = self::buildContact($instagram, $email);
-			$media = self::parseMediaUrls($photosRaw, $title);
-			$cover = !empty($media) ? $media[0]['thumb'] : '';
+			$parsedFiles = self::parseMediaAndAttachments(
+				$entry['photosRaw'],
+				$entry['attachmentsRaw'],
+				$title,
+				$driveMeta
+			);
+			$media = $parsedFiles['media'];
+			$attachments = $parsedFiles['attachments'];
+
+			$cover = !empty($media)
+				? $media[0]['thumb']
+				: (!empty($attachments) && !empty($attachments[0]['thumb']) ? $attachments[0]['thumb'] : '');
 
 			$baseSlug = Str::slug($title);
 			if ($baseSlug === '') {
@@ -468,22 +514,24 @@ class OrmaArchiveSheet
 			$usedSlugs[$slug] = true;
 
 			$items[] = [
-				'rowNumber'   => $i + 1,
-				'slug'        => $slug,
-				'timestamp'   => $timestamp,
-				'title'       => $title,
-				'students'    => $students,
-				'email'       => $email,
-				'instagram'   => $instagram,
-				'contact'     => $contact,
-				'aa'          => $aa,
-				'anno'        => $anno,
-				'sezione'     => $sezione,
-				'corso'       => $corso,
-				'description' => $description,
-				'cover'       => $cover,
-				'media'       => $media,
-				'mediaCount'  => count($media),
+				'rowNumber'        => $entry['rowNumber'],
+				'slug'             => $slug,
+				'timestamp'        => $timestamp,
+				'title'            => $title,
+				'students'         => $students,
+				'email'            => $email,
+				'instagram'        => $instagram,
+				'contact'          => $contact,
+				'aa'               => $aa,
+				'anno'             => $anno,
+				'sezione'          => $sezione,
+				'corso'            => $corso,
+				'description'      => $description,
+				'cover'            => $cover,
+				'media'            => $media,
+				'mediaCount'       => count($media),
+				'attachments'      => $attachments,
+				'attachmentsCount' => count($attachments),
 			];
 		}
 
@@ -522,6 +570,7 @@ class OrmaArchiveSheet
 			'anno'        => [],
 			'corso'       => [],
 			'photos'      => [],
+			'attachments' => [],
 			'description' => [],
 			'instagram'   => [],
 		];
@@ -546,7 +595,18 @@ class OrmaArchiveSheet
 				$map['sezione'][] = $idx;
 			} elseif (str_contains($h, 'corso')) {
 				$map['corso'][] = $idx;
-			} elseif (str_contains($h, 'foto') || str_contains($h, 'immagin') || str_contains($h, 'carica') || str_contains($h, 'media')) {
+			} elseif (
+				str_contains($h, 'pdf') ||
+				str_contains($h, 'allegat') ||
+				str_contains($h, 'document') ||
+				str_contains($h, 'booklet') ||
+				str_contains($h, 'relazion') ||
+				str_contains($h, 'presentazion') ||
+				str_contains($h, 'elaborat') ||
+				str_contains($h, 'tavol')
+			) {
+				$map['attachments'][] = $idx;
+			} elseif (str_contains($h, 'foto') || str_contains($h, 'immagin') || str_contains($h, 'carica') || str_contains($h, 'media') || str_contains($h, 'file')) {
 				$map['photos'][] = $idx;
 			} elseif (str_contains($h, 'descrizione') || str_contains($h, 'description')) {
 				$map['description'][] = $idx;
@@ -637,50 +697,307 @@ class OrmaArchiveSheet
 	}
 
 	/**
-	 * Converte i link Google Drive (o URL immagini diretti) della cella foto in URL visualizzabili.
+	 * Separa i link Google Drive (o URL diretti) tra immagini/media e allegati PDF.
 	 *
-	 * @return array<int, array{url: string, thumb: string, alt: string, drive_id: ?string}>
+	 * @param array<string, array{type: string, name: string, mime: string, checkedAt: int}> $driveMeta
+	 * @return array{media: array<int, array>, attachments: array<int, array>}
 	 */
-	private static function parseMediaUrls(string $raw, string $title): array
-	{
-		if (trim($raw) === '') {
-			return [];
-		}
-
-		$parts = preg_split('/[\r\n,]+/', $raw) ?: [];
+	private static function parseMediaAndAttachments(
+		string $photosRaw,
+		string $attachmentsRaw,
+		string $title,
+		array $driveMeta
+	): array {
 		$media = [];
+		$attachments = [];
 		$seen = [];
 
-		foreach ($parts as $part) {
-			$url = trim($part);
-			if ($url === '' || isset($seen[$url])) {
+		$sources = [
+			['raw' => $photosRaw, 'isAttachmentCol' => false],
+			['raw' => $attachmentsRaw, 'isAttachmentCol' => true],
+		];
+
+		foreach ($sources as $source) {
+			$raw = trim($source['raw']);
+			if ($raw === '') {
 				continue;
 			}
-			$seen[$url] = true;
 
-			$driveId = self::extractDriveFileId($url);
-			if ($driveId !== null) {
-				$media[] = [
-					'url'      => 'https://drive.google.com/thumbnail?id=' . rawurlencode($driveId) . '&sz=w1600',
-					'thumb'    => 'https://drive.google.com/thumbnail?id=' . rawurlencode($driveId) . '&sz=w800',
-					'alt'      => $title,
-					'drive_id' => $driveId,
-				];
-			} elseif (preg_match('#^https?://#i', $url)) {
-				$media[] = [
-					'url'      => $url,
-					'thumb'    => $url,
-					'alt'      => $title,
-					'drive_id' => null,
-				];
-			}
+			$isAttachmentCol = $source['isAttachmentCol'];
+			$parts = preg_split('/[\r\n,]+/', $raw) ?: [];
 
-			if (count($media) >= 10) {
-				break;
+			foreach ($parts as $part) {
+				$url = trim($part);
+				if ($url === '' || isset($seen[$url])) {
+					continue;
+				}
+				$seen[$url] = true;
+
+				$driveId = self::extractDriveFileId($url);
+				if ($driveId !== null) {
+					$meta = $driveMeta[$driveId] ?? null;
+					$detectedType = (string)($meta['type'] ?? 'unknown');
+					$detectedName = trim((string)($meta['name'] ?? ''));
+
+					$isPdf = $detectedType === 'pdf'
+						|| ($isAttachmentCol && $detectedType !== 'image' && $detectedType !== 'video');
+
+					if ($isPdf) {
+						$fallbackName = count($attachments) === 0
+							? 'Allegato PDF'
+							: 'Allegato PDF ' . (count($attachments) + 1);
+						$attachments[] = [
+							'type'         => 'pdf',
+							'name'         => $detectedName !== '' ? $detectedName : $fallbackName,
+							'drive_id'     => $driveId,
+							'preview_url'  => 'https://drive.google.com/file/d/' . rawurlencode($driveId) . '/preview',
+							'view_url'     => 'https://drive.google.com/file/d/' . rawurlencode($driveId) . '/view',
+							'download_url' => 'https://drive.google.com/uc?export=download&id=' . rawurlencode($driveId),
+							'thumb'        => 'https://drive.google.com/thumbnail?id=' . rawurlencode($driveId) . '&sz=w800',
+						];
+					} else {
+						if (count($media) < 10) {
+							$media[] = [
+								'type'     => $detectedType === 'video' ? 'video' : 'image',
+								'name'     => $detectedName,
+								'url'      => 'https://drive.google.com/thumbnail?id=' . rawurlencode($driveId) . '&sz=w1600',
+								'thumb'    => 'https://drive.google.com/thumbnail?id=' . rawurlencode($driveId) . '&sz=w800',
+								'alt'      => $title,
+								'drive_id' => $driveId,
+							];
+						}
+					}
+				} elseif (preg_match('#^https?://#i', $url)) {
+					$urlPath = (string)(parse_url($url, PHP_URL_PATH) ?? '');
+					$ext = strtolower(pathinfo($urlPath, PATHINFO_EXTENSION));
+					$isPdf = ($ext === 'pdf') || $isAttachmentCol;
+
+					if ($isPdf) {
+						$baseName = trim(rawurldecode(pathinfo($urlPath, PATHINFO_BASENAME)));
+						if ($baseName === '' || $baseName === '/') {
+							$baseName = count($attachments) === 0
+								? 'Allegato PDF'
+								: 'Allegato PDF ' . (count($attachments) + 1);
+						}
+						$attachments[] = [
+							'type'         => 'pdf',
+							'name'         => $baseName,
+							'drive_id'     => null,
+							'preview_url'  => $url,
+							'view_url'     => $url,
+							'download_url' => $url,
+							'thumb'        => '',
+						];
+					} else {
+						if (count($media) < 10) {
+							$media[] = [
+								'type'     => 'image',
+								'name'     => '',
+								'url'      => $url,
+								'thumb'    => $url,
+								'alt'      => $title,
+								'drive_id' => null,
+							];
+						}
+					}
+				}
 			}
 		}
 
-		return $media;
+		return [
+			'media'       => $media,
+			'attachments' => $attachments,
+		];
+	}
+
+	/**
+	 * Risolve tipo MIME e nome file per un elenco di Google Drive ID, usando cache JSON persistente.
+	 *
+	 * @param string[] $driveIds
+	 * @return array<string, array{type: string, name: string, mime: string, checkedAt: int}>
+	 */
+	private static function resolveDriveMetaBatch(array $driveIds): array
+	{
+		$cacheFile = self::driveMetaCachePath();
+		$cache = [];
+		if (is_file($cacheFile)) {
+			$raw = @file_get_contents($cacheFile);
+			if (is_string($raw) && $raw !== '') {
+				$decoded = json_decode($raw, true);
+				if (is_array($decoded)) {
+					$cache = $decoded;
+				}
+			}
+		}
+
+		$now = time();
+		$toProbe = [];
+		foreach ($driveIds as $id) {
+			if (!isset($cache[$id]) || !is_array($cache[$id])) {
+				$toProbe[] = $id;
+				continue;
+			}
+			$entry = $cache[$id];
+			$checkedAt = (int)($entry['checkedAt'] ?? 0);
+			$type = (string)($entry['type'] ?? 'unknown');
+			$ttl = ($type === 'unknown') ? self::DRIVE_META_TTL_UNKNOWN : self::DRIVE_META_TTL_OK;
+			if (($now - $checkedAt) > $ttl) {
+				$toProbe[] = $id;
+			}
+		}
+
+		if (!empty($toProbe)) {
+			$probed = self::probeDriveMetaMulti($toProbe);
+			$dirty = false;
+			foreach ($probed as $id => $meta) {
+				$cache[$id] = $meta;
+				$dirty = true;
+			}
+			if ($dirty) {
+				@file_put_contents(
+					$cacheFile,
+					json_encode($cache, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+					LOCK_EX
+				);
+			}
+		}
+
+		$result = [];
+		foreach ($driveIds as $id) {
+			if (isset($cache[$id]) && is_array($cache[$id])) {
+				$result[$id] = $cache[$id];
+			}
+		}
+		return $result;
+	}
+
+	/**
+	 * Esegue richieste HEAD parallele (curl_multi) su Google Drive per identificare tipo MIME e filename.
+	 *
+	 * @param string[] $driveIds
+	 * @return array<string, array{type: string, name: string, mime: string, checkedAt: int}>
+	 */
+	private static function probeDriveMetaMulti(array $driveIds): array
+	{
+		$now = time();
+		$results = [];
+
+		if (!function_exists('curl_multi_init')) {
+			foreach ($driveIds as $id) {
+				$results[$id] = ['type' => 'unknown', 'name' => '', 'mime' => '', 'checkedAt' => $now];
+			}
+			return $results;
+		}
+
+		foreach (array_chunk($driveIds, 10) as $chunk) {
+			$mh = curl_multi_init();
+			$handles = [];
+			$headersById = [];
+
+			foreach ($chunk as $id) {
+				$headersById[$id] = [];
+				$url = 'https://drive.google.com/uc?export=download&id=' . rawurlencode($id);
+				$ch = curl_init($url);
+				curl_setopt_array($ch, [
+					CURLOPT_NOBODY         => true,
+					CURLOPT_RETURNTRANSFER => true,
+					CURLOPT_FOLLOWLOCATION => true,
+					CURLOPT_MAXREDIRS      => 5,
+					CURLOPT_TIMEOUT        => 5,
+					CURLOPT_CONNECTTIMEOUT => 3,
+					CURLOPT_USERAGENT      => 'Orma-Kirby-Archive/1.0',
+					CURLOPT_SSL_VERIFYPEER => true,
+					CURLOPT_HEADERFUNCTION => static function ($curl, string $headerLine) use (&$headersById, $id): int {
+						$len = strlen($headerLine);
+						$trimmed = trim($headerLine);
+						if ($trimmed === '') {
+							return $len;
+						}
+						// Reset su ogni nuova risposta HTTP (dopo redirect)
+						if (stripos($trimmed, 'HTTP/') === 0) {
+							$headersById[$id] = [];
+							return $len;
+						}
+						$parts = explode(':', $trimmed, 2);
+						if (count($parts) === 2) {
+							$headersById[$id][strtolower(trim($parts[0]))] = trim($parts[1]);
+						}
+						return $len;
+					},
+				]);
+				curl_multi_add_handle($mh, $ch);
+				$handles[$id] = $ch;
+			}
+
+			$active = null;
+			do {
+				$mrc = curl_multi_exec($mh, $active);
+				if ($active) {
+					curl_multi_select($mh, 0.5);
+				}
+			} while ($active && $mrc === CURLM_OK);
+
+			foreach ($handles as $id => $ch) {
+				$hdrs = $headersById[$id] ?? [];
+				$contentType = strtolower((string)($hdrs['content-type'] ?? curl_getinfo($ch, CURLINFO_CONTENT_TYPE) ?? ''));
+				if (str_contains($contentType, ';')) {
+					$contentType = trim(explode(';', $contentType, 2)[0]);
+				}
+				$disposition = (string)($hdrs['content-disposition'] ?? '');
+				$filename = self::parseContentDispositionFilename($disposition);
+
+				$type = 'unknown';
+				if ($contentType === 'application/pdf' || preg_match('/\.pdf$/i', $filename)) {
+					$type = 'pdf';
+				} elseif (str_starts_with($contentType, 'image/') || preg_match('/\.(jpe?g|png|webp|gif|avif|svg)$/i', $filename)) {
+					$type = 'image';
+				} elseif (str_starts_with($contentType, 'video/') || preg_match('/\.(mp4|mov|webm|m4v)$/i', $filename)) {
+					$type = 'video';
+				}
+
+				$results[$id] = [
+					'type'      => $type,
+					'name'      => $filename,
+					'mime'      => $contentType,
+					'checkedAt' => $now,
+				];
+
+				curl_multi_remove_handle($mh, $ch);
+				curl_close($ch);
+			}
+
+			curl_multi_close($mh);
+		}
+
+		return $results;
+	}
+
+	private static function parseContentDispositionFilename(string $disposition): string
+	{
+		if ($disposition === '') {
+			return '';
+		}
+		// RFC 5987: filename*=UTF-8''nome%20file.pdf
+		if (preg_match("/filename\*\s*=\s*(?:UTF-8|utf-8)''([^;\r\n]+)/i", $disposition, $m)) {
+			return trim(rawurldecode(trim($m[1], "\"' \t")));
+		}
+		// Standard: filename="nome file.pdf"
+		if (preg_match('/filename\s*=\s*"([^"]+)"/i', $disposition, $m)) {
+			return trim($m[1]);
+		}
+		if (preg_match('/filename\s*=\s*([^;\r\n]+)/i', $disposition, $m)) {
+			return trim($m[1], "\"' \t");
+		}
+		return '';
+	}
+
+	private static function driveMetaCachePath(): string
+	{
+		$cacheDir = kirby()->root('cache') . '/orma-sheet';
+		if (!is_dir($cacheDir)) {
+			@mkdir($cacheDir, 0775, true);
+		}
+		return $cacheDir . '/drive-meta.json';
 	}
 
 	private static function extractDriveFileId(string $url): ?string

@@ -4,3 +4,4 @@ accept:
   type:
     - image
     - video
+    - document

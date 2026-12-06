@@ -48,6 +48,13 @@ const FIELD_TITLES = {
     'Galleria immagini',
     'Altre immagini',
   ],
+  attachments: [
+    'Carica QUI il PDF del tuo progetto',
+    'Allegato PDF',
+    'Allegati PDF',
+    'PDF',
+    'Documenti',
+  ],
 };
 
 /**
@@ -97,6 +104,7 @@ function onFormSubmit(e) {
     description: getTextAnswer_(answers, FIELD_TITLES.description),
     cover: null,
     gallery: [],
+    attachments: [],
   };
 
   const coverIds = getFileIdsAnswer_(answers, FIELD_TITLES.cover);
@@ -107,6 +115,11 @@ function onFormSubmit(e) {
   const galleryIds = getFileIdsAnswer_(answers, FIELD_TITLES.gallery);
   if (galleryIds.length > 0) {
     payload.gallery = galleryIds.map((id) => readDriveFileAsBase64_(id)).filter(Boolean);
+  }
+
+  const attachmentIds = getFileIdsAnswer_(answers, FIELD_TITLES.attachments);
+  if (attachmentIds.length > 0) {
+    payload.attachments = attachmentIds.map((id) => readDriveFileAsBase64_(id)).filter(Boolean);
   }
 
   const response = UrlFetchApp.fetch(ORMA_ENDPOINT_URL, {

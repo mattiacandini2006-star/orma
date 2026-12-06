@@ -178,8 +178,9 @@ Kirby::plugin('orma/blocks', [
 						'anno'       => $item['anno'],
 						'sezione'    => $item['sezione'],
 						'corso'      => $item['corso'],
-						'mediaCount' => $item['mediaCount'],
-						'slug'       => $item['slug'],
+						'mediaCount'       => $item['mediaCount'],
+						'attachmentsCount' => $item['attachmentsCount'] ?? 0,
+						'slug'             => $item['slug'],
 					], array_slice($info['items'] ?? [], 0, 12));
 
 					return [

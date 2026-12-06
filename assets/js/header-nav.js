@@ -1410,8 +1410,143 @@
     }
   });
 
+  // =========================================================================
+  // In-site PDF Attachment Viewer Modal
+  // =========================================================================
+  let pdfModalEl = null;
+  let pdfLastFocusedEl = null;
+
+  function ensurePdfModal() {
+    if (pdfModalEl && document.body.contains(pdfModalEl)) {
+      return pdfModalEl;
+    }
+
+    const modal = document.createElement('div');
+    modal.className = 'orma-pdf-modal';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-labelledby', 'orma-pdf-modal-title');
+    modal.hidden = true;
+    modal.innerHTML = `
+      <div class="orma-pdf-modal__backdrop" data-pdf-close></div>
+      <div class="orma-pdf-modal__dialog">
+        <div class="orma-pdf-modal__bar">
+          <div class="orma-pdf-modal__title-wrap">
+            <span class="orma-pdf-modal__badge">PDF</span>
+            <span class="orma-pdf-modal__title" id="orma-pdf-modal-title"></span>
+          </div>
+          <div class="orma-pdf-modal__actions">
+            <a class="orma-pdf-modal__action" data-pdf-download-link href="#" target="_blank" rel="noopener noreferrer">Scarica</a>
+            <a class="orma-pdf-modal__action" data-pdf-external-link href="#" target="_blank" rel="noopener noreferrer">Nuova scheda</a>
+            <button type="button" class="orma-pdf-modal__close" data-pdf-close aria-label="Chiudi allegato PDF">Chiudi ×</button>
+          </div>
+        </div>
+        <div class="orma-pdf-modal__stage">
+          <div class="orma-pdf-modal__loading" data-pdf-loading>Caricamento PDF…</div>
+          <iframe class="orma-pdf-modal__frame" data-pdf-frame title="Anteprima PDF" allow="autoplay" allowfullscreen></iframe>
+        </div>
+      </div>
+    `;
+
+    const frame = modal.querySelector('[data-pdf-frame]');
+    const loading = modal.querySelector('[data-pdf-loading]');
+    if (frame && loading) {
+      frame.addEventListener('load', () => {
+        loading.hidden = true;
+      });
+    }
+
+    document.body.appendChild(modal);
+    pdfModalEl = modal;
+    return modal;
+  }
+
+  function openPdfModal({ src, view, download, title }) {
+    if (!src) {
+      return;
+    }
+    const modal = ensurePdfModal();
+    const titleEl = modal.querySelector('#orma-pdf-modal-title');
+    const frame = modal.querySelector('[data-pdf-frame]');
+    const loading = modal.querySelector('[data-pdf-loading]');
+    const downloadLink = modal.querySelector('[data-pdf-download-link]');
+    const externalLink = modal.querySelector('[data-pdf-external-link]');
+    const closeBtn = modal.querySelector('.orma-pdf-modal__close');
+
+    pdfLastFocusedEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+    if (titleEl) {
+      titleEl.textContent = title || 'Allegato PDF';
+    }
+    if (downloadLink) {
+      downloadLink.href = download || src;
+    }
+    if (externalLink) {
+      externalLink.href = view || src;
+    }
+    if (loading) {
+      loading.hidden = false;
+    }
+    if (frame) {
+      frame.src = src;
+      frame.title = title || 'Anteprima PDF';
+    }
+
+    modal.hidden = false;
+    requestAnimationFrame(() => {
+      modal.classList.add('is-open');
+    });
+    document.documentElement.classList.add('is-pdf-modal-open');
+
+    if (closeBtn) {
+      closeBtn.focus();
+    }
+  }
+
+  function closePdfModal() {
+    if (!pdfModalEl || pdfModalEl.hidden) {
+      return;
+    }
+    const modal = pdfModalEl;
+    const frame = modal.querySelector('[data-pdf-frame]');
+    modal.classList.remove('is-open');
+    modal.hidden = true;
+    if (frame) {
+      frame.src = 'about:blank';
+    }
+    document.documentElement.classList.remove('is-pdf-modal-open');
+
+    if (pdfLastFocusedEl && document.contains(pdfLastFocusedEl)) {
+      pdfLastFocusedEl.focus();
+    }
+    pdfLastFocusedEl = null;
+  }
+
+  document.addEventListener('click', (event) => {
+    const openTrigger = event.target.closest('[data-pdf-open]');
+    if (openTrigger) {
+      event.preventDefault();
+      openPdfModal({
+        src: openTrigger.dataset.pdfSrc || '',
+        view: openTrigger.dataset.pdfView || '',
+        download: openTrigger.dataset.pdfDownload || '',
+        title: openTrigger.dataset.pdfTitle || 'Allegato PDF',
+      });
+      return;
+    }
+
+    if (event.target.closest('[data-pdf-close]')) {
+      event.preventDefault();
+      closePdfModal();
+    }
+  });
+
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape') {
+      return;
+    }
+    if (pdfModalEl && !pdfModalEl.hidden) {
+      closePdfModal();
       return;
     }
     const openMenu = document.querySelector('.orma-archive-menu.is-submenu-open');
@@ -1419,6 +1554,8 @@
       setArchiveSubmenu(openMenu, null);
     }
   });
+
+  window.addEventListener('orma:navigate', closePdfModal);
 
   restoreArchiveFiltersFromUrl();
 })();

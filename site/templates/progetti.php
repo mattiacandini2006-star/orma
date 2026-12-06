@@ -30,6 +30,43 @@
     $coverFile = $page->cover()->toFile();
     $sheetMediaRaw = trim((string)$page->content()->get('sheet_media')->value());
     $sheetMedia = $sheetMediaRaw !== '' ? (json_decode($sheetMediaRaw, true) ?: []) : [];
+    $sheetAttachmentsRaw = trim((string)$page->content()->get('sheet_attachments')->value());
+    $sheetAttachments = $sheetAttachmentsRaw !== '' ? (json_decode($sheetAttachmentsRaw, true) ?: []) : [];
+
+    // Unifica allegati PDF provenienti dal Google Sheet e file PDF locali Kirby
+    $pdfAttachments = [];
+    $seenPdfUrls = [];
+
+    foreach ($sheetAttachments as $att) {
+      if (!is_array($att)) {
+        continue;
+      }
+      $previewUrl = trim((string)($att['preview_url'] ?? ''));
+      if ($previewUrl === '' || isset($seenPdfUrls[$previewUrl])) {
+        continue;
+      }
+      $seenPdfUrls[$previewUrl] = true;
+      $pdfAttachments[] = [
+        'name'         => trim((string)($att['name'] ?? '')) ?: 'Allegato PDF',
+        'preview_url'  => $previewUrl,
+        'view_url'     => trim((string)($att['view_url'] ?? '')) ?: $previewUrl,
+        'download_url' => trim((string)($att['download_url'] ?? '')) ?: $previewUrl,
+      ];
+    }
+
+    foreach ($page->files()->filterBy('extension', 'pdf') as $pdfFile) {
+      $url = $pdfFile->url();
+      if (isset($seenPdfUrls[$url])) {
+        continue;
+      }
+      $seenPdfUrls[$url] = true;
+      $pdfAttachments[] = [
+        'name'         => $pdfFile->filename(),
+        'preview_url'  => $url,
+        'view_url'     => $url,
+        'download_url' => $url,
+      ];
+    }
   ?>
 
   <main class="site-main" data-page="<?= esc($page->uid(), 'attr') ?>" data-page-title="<?= esc($page->title()->value(), 'attr') ?>">
@@ -121,10 +158,55 @@
                   <?php endif ?>
                 </dd>
               </div>
+
+              <?php if (!empty($pdfAttachments)): ?>
+                <div class="orma-project__filter-row">
+                  <dt><?= count($pdfAttachments) === 1 ? 'Allegato' : 'Allegati' ?></dt>
+                  <dd class="orma-project__attachments-inline">
+                    <?php foreach ($pdfAttachments as $att): ?>
+                      <button
+                        type="button"
+                        class="orma-project__attachment-link"
+                        data-pdf-open
+                        data-pdf-src="<?= esc($att['preview_url'], 'attr') ?>"
+                        data-pdf-view="<?= esc($att['view_url'], 'attr') ?>"
+                        data-pdf-download="<?= esc($att['download_url'], 'attr') ?>"
+                        data-pdf-title="<?= esc($att['name'], 'attr') ?>"
+                      ><?= esc($att['name']) ?></button>
+                    <?php endforeach ?>
+                  </dd>
+                </div>
+              <?php endif ?>
             </dl>
           </div>
         </div>
       </section>
+
+      <?php if (!empty($pdfAttachments)): ?>
+        <section class="orma-section orma-project__attachments" aria-label="Allegati PDF">
+          <div class="orma-grid">
+            <div class="orma-column" style="--span: 12">
+              <div class="orma-project__attachment-list">
+                <?php foreach ($pdfAttachments as $att): ?>
+                  <button
+                    type="button"
+                    class="orma-project__attachment-card"
+                    data-pdf-open
+                    data-pdf-src="<?= esc($att['preview_url'], 'attr') ?>"
+                    data-pdf-view="<?= esc($att['view_url'], 'attr') ?>"
+                    data-pdf-download="<?= esc($att['download_url'], 'attr') ?>"
+                    data-pdf-title="<?= esc($att['name'], 'attr') ?>"
+                  >
+                    <span class="orma-project__attachment-badge">PDF</span>
+                    <span class="orma-project__attachment-name"><?= esc($att['name']) ?></span>
+                    <span class="orma-project__attachment-action">Apri allegato</span>
+                  </button>
+                <?php endforeach ?>
+              </div>
+            </div>
+          </div>
+        </section>
+      <?php endif ?>
 
       <?php if (!empty($sheetMedia)): ?>
         <section class="orma-section orma-project__media">
@@ -158,7 +240,7 @@
             <?php foreach ($mediaEntries as $entry): ?>
               <?php if ($renderedMedia >= 10) break; ?>
               <?php $file = $entry->file()->toFile(); ?>
-              <?php if (!$file) continue; ?>
+              <?php if (!$file || strtolower($file->extension()) === 'pdf') continue; ?>
               <?php $renderedMedia++; ?>
               <div class="orma-column" style="--span: 6">
                 <figure class="orma-project__figure">
