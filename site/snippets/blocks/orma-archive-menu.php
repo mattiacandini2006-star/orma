@@ -74,19 +74,19 @@ if ($sheetUrl !== '' && class_exists('OrmaArchiveSheet')) {
         <?php foreach ($aaItems as $val): $val = trim((string)$val); if ($val === '') continue; ?>
           <li><button type="button" class="orma-archive-menu__item" data-option="<?= esc($val, 'attr') ?>" tabindex="-1"><?= esc($val) ?></button></li>
         <?php endforeach ?>
-        <li class="orma-archive-menu__clear-slot"><button type="button" class="orma-archive-menu__item orma-archive-menu__clear" data-clear-filter="aa" aria-label="Deseleziona A.A." tabindex="-1">x</button></li>
+        <li class="orma-archive-menu__clear-slot"><button type="button" class="orma-archive-menu__item orma-archive-menu__clear" data-clear-filter="aa" aria-label="Deseleziona A.A." tabindex="-1">●</button></li>
       </ul>
       <ul class="orma-archive-menu__sublist" data-submenu="anno" hidden>
         <?php foreach ($annoItems as $val): $val = mb_strtoupper(trim((string)$val), 'UTF-8'); if ($val === '') continue; ?>
           <li><button type="button" class="orma-archive-menu__item" data-option="<?= esc($val, 'attr') ?>" tabindex="-1"><?= esc($val) ?></button></li>
         <?php endforeach ?>
-        <li class="orma-archive-menu__clear-slot"><button type="button" class="orma-archive-menu__item orma-archive-menu__clear" data-clear-filter="anno" aria-label="Deseleziona Anno" tabindex="-1">x</button></li>
+        <li class="orma-archive-menu__clear-slot"><button type="button" class="orma-archive-menu__item orma-archive-menu__clear" data-clear-filter="anno" aria-label="Deseleziona Anno" tabindex="-1">●</button></li>
       </ul>
       <ul class="orma-archive-menu__sublist" data-submenu="sezione" hidden>
         <?php foreach ($sezioneItems as $val): $val = mb_strtoupper(trim((string)$val), 'UTF-8'); if ($val === '') continue; ?>
           <li><button type="button" class="orma-archive-menu__item" data-option="<?= esc($val, 'attr') ?>" tabindex="-1"><?= esc($val) ?></button></li>
         <?php endforeach ?>
-        <li class="orma-archive-menu__clear-slot"><button type="button" class="orma-archive-menu__item orma-archive-menu__clear" data-clear-filter="sezione" aria-label="Deseleziona Sezione" tabindex="-1">x</button></li>
+        <li class="orma-archive-menu__clear-slot"><button type="button" class="orma-archive-menu__item orma-archive-menu__clear" data-clear-filter="sezione" aria-label="Deseleziona Sezione" tabindex="-1">●</button></li>
       </ul>
       <ul class="orma-archive-menu__sublist orma-archive-menu__sublist--corso" data-submenu="corso" hidden>
         <?php foreach ($corsiByYear as $yearKey => $courses): ?>
@@ -94,7 +94,7 @@ if ($sheetUrl !== '' && class_exists('OrmaArchiveSheet')) {
             <li data-year="<?= esc($yearKey, 'attr') ?>"><button type="button" class="orma-archive-menu__item" data-option="<?= esc($val, 'attr') ?>" tabindex="-1"><?= esc($val) ?></button></li>
           <?php endforeach ?>
         <?php endforeach ?>
-        <li class="orma-archive-menu__clear-slot"><button type="button" class="orma-archive-menu__item orma-archive-menu__clear" data-clear-filter="corso" aria-label="Deseleziona Corso" tabindex="-1">x</button></li>
+        <li class="orma-archive-menu__clear-slot"><button type="button" class="orma-archive-menu__item orma-archive-menu__clear" data-clear-filter="corso" aria-label="Deseleziona Corso" tabindex="-1">●</button></li>
       </ul>
     </div>
   </div>
