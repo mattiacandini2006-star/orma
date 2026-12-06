@@ -1280,7 +1280,7 @@ h3,
   font-family: var(--font-body);
   font-weight: var(--archive-menu-wght);
   font-variation-settings: 'wght' var(--archive-menu-wght);
-  font-size: 20px;
+  font-size: 15px;
   line-height: 1;
   text-transform: uppercase;
   text-decoration: none;
@@ -1633,7 +1633,7 @@ body:has(.orma-archive-menu) .site-footer::before {
   }
 
   .orma-archive-menu__item {
-    font-size: 16px;
+    font-size: 15px;
   }
 
   .orma-book {
