@@ -952,6 +952,9 @@ h3,
   display: flex;
   flex-direction: column;
   text-decoration: none;
+}
+
+.orma-archive-tile {
   color: inherit;
 }
 

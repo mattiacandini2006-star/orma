@@ -164,7 +164,7 @@
     }
 
     const uploadCard = event.target.closest('.orma-image--upload');
-    if (uploadCard && uploadCard.matches(':focus-visible')) {
+    if (uploadCard && event.target.matches(':focus-visible')) {
       applyTextAccentColor(uploadCard, '--upload-accent');
     }
 
