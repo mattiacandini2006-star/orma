@@ -925,7 +925,7 @@ h3,
   font-family: var(--font-body);
   font-weight: var(--upload-caption-wght);
   font-variation-settings: 'wght' var(--upload-caption-wght);
-  font-size: 20px;
+  font-size: 15px;
   line-height: 1.2;
   text-transform: uppercase;
   color: inherit;
