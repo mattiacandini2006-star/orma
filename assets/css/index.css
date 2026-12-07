@@ -1526,7 +1526,7 @@ body:has(.orma-archive-menu) .site-footer::before {
 }
 
 .orma-project .orma-section.orma-project__media {
-  padding-top: 50px;
+  padding-top: 25px;
   padding-bottom: 0;
 }
 
@@ -1584,7 +1584,7 @@ body:has(.orma-archive-menu) .site-footer::before {
 }
 
 .orma-project__attachments + .orma-section.orma-project__media {
-  padding-top: 50px;
+  padding-top: 25px;
 }
 
 .orma-project__attachment-list {
