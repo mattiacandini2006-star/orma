@@ -1599,7 +1599,7 @@ body:has(.orma-archive-menu) .site-footer::before {
 }
 
 .orma-project .orma-section.orma-project__attachments {
-  padding-top: 25px;
+  padding-top: 50px;
   padding-bottom: 0;
 }
 
