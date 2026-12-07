@@ -180,7 +180,6 @@
                   >
                     <span class="orma-project__attachment-badge">PDF</span>
                     <span class="orma-project__attachment-name"><?= esc($att['name']) ?></span>
-                    <span class="orma-project__attachment-action">Apri allegato</span>
                   </button>
                 <?php endforeach ?>
               </div>
