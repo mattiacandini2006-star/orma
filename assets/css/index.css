@@ -1608,13 +1608,60 @@ body:has(.orma-archive-menu) .site-footer::before {
   padding: 0 16px;
   font-family: var(--font-body);
   font-size: 15px;
+  overflow: hidden;
+}
+
+.orma-project__attachment-cta-viewport {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.orma-project__attachment-cta.is-marquee .orma-project__attachment-cta-viewport {
+  justify-content: flex-start;
+}
+
+.orma-project__attachment-cta-track {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.orma-project__attachment-cta-clone {
+  display: none;
+  white-space: nowrap;
+  padding-right: 48px;
 }
 
 .orma-project__attachment-cta-label {
-  overflow: hidden;
-  text-overflow: ellipsis;
+  display: inline-block;
   white-space: nowrap;
-  max-width: 100%;
+}
+
+.orma-project__attachment-cta.is-marquee .orma-project__attachment-cta-clone {
+  display: inline-block;
+}
+
+.orma-project__attachment-cta.is-marquee .orma-project__attachment-cta-label {
+  padding-right: 48px;
+}
+
+.orma-project__attachment-cta.is-marquee .orma-project__attachment-cta-track {
+  animation: ormaAttachmentMarqueeLtr var(--marquee-duration, 8s) linear infinite;
+  will-change: transform;
+}
+
+@keyframes ormaAttachmentMarqueeLtr {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0%);
+  }
 }
 
 /* In-site PDF Viewer Modal */

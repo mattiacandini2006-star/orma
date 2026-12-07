@@ -1582,5 +1582,143 @@
 
   window.addEventListener('orma:navigate', closePdfModal);
 
+  // Marquee perpetuo da sinistra a destra per CTA allegati PDF con testo lungo
+  const ATTACHMENT_MARQUEE_GAP = 48;
+  const ATTACHMENT_MARQUEE_SPEED = 55; // px/s
+  let marqueeMeasureEl = null;
+
+  function getMarqueeMeasureEl() {
+    if (!marqueeMeasureEl) {
+      marqueeMeasureEl = document.createElement('span');
+      marqueeMeasureEl.setAttribute('aria-hidden', 'true');
+      marqueeMeasureEl.style.position = 'fixed';
+      marqueeMeasureEl.style.top = '-9999px';
+      marqueeMeasureEl.style.left = '-9999px';
+      marqueeMeasureEl.style.visibility = 'hidden';
+      marqueeMeasureEl.style.pointerEvents = 'none';
+      marqueeMeasureEl.style.whiteSpace = 'nowrap';
+      marqueeMeasureEl.style.padding = '0';
+      marqueeMeasureEl.style.margin = '0';
+      document.body.appendChild(marqueeMeasureEl);
+    }
+    return marqueeMeasureEl;
+  }
+
+  function measureCtaTextWidth(cta, text, weight) {
+    const style = window.getComputedStyle(cta);
+    const probe = getMarqueeMeasureEl();
+    probe.style.fontFamily = style.fontFamily;
+    probe.style.fontSize = style.fontSize;
+    probe.style.letterSpacing = style.letterSpacing;
+    probe.style.textTransform = style.textTransform;
+    probe.style.fontWeight = String(weight);
+    probe.style.fontVariationSettings = `'wght' ${weight}`;
+    probe.textContent = text;
+    return probe.getBoundingClientRect().width;
+  }
+
+  function updateAttachmentCtaMarquee(cta) {
+    const viewport = cta.querySelector('.orma-project__attachment-cta-viewport');
+    const label = cta.querySelector('.orma-project__attachment-cta-label');
+    if (!viewport || !label) {
+      return;
+    }
+
+    const availableWidth = viewport.clientWidth;
+    if (availableWidth <= 0) {
+      return;
+    }
+
+    const text = label.textContent || '';
+    const regularWidth = measureCtaTextWidth(cta, text, 400);
+    const blackWidth = measureCtaTextWidth(cta, text, 900);
+
+    const overflowRegular = regularWidth > availableWidth + 1;
+    const overflowBlack = blackWidth > availableWidth + 1;
+
+    cta.dataset.marqueeRegular = overflowRegular ? '1' : '0';
+    cta.dataset.marqueeBlack = overflowBlack ? '1' : '0';
+
+    const refWidth = Math.max(regularWidth, blackWidth);
+    const duration = Math.max(3.5, (refWidth + ATTACHMENT_MARQUEE_GAP) / ATTACHMENT_MARQUEE_SPEED);
+    cta.style.setProperty('--marquee-duration', `${duration.toFixed(2)}s`);
+
+    if (overflowRegular) {
+      cta.classList.add('is-marquee');
+    } else if (!overflowBlack) {
+      cta.classList.remove('is-marquee');
+    } else {
+      const active = cta.matches(':hover') || cta.matches(':focus-visible');
+      if (active) {
+        cta.classList.add('is-marquee');
+      }
+    }
+  }
+
+  function bindAttachmentCta(cta) {
+    if (cta.dataset.marqueeBound === '1') {
+      return;
+    }
+    cta.dataset.marqueeBound = '1';
+
+    const track = cta.querySelector('.orma-project__attachment-cta-track');
+
+    const startIfBlackOverflow = () => {
+      if (cta.dataset.marqueeRegular === '1') {
+        cta.classList.add('is-marquee');
+        return;
+      }
+      if (cta.dataset.marqueeBlack === '1') {
+        cta.classList.add('is-marquee');
+      }
+    };
+
+    cta.addEventListener('pointerenter', startIfBlackOverflow);
+    cta.addEventListener('focusin', () => {
+      if (cta.matches(':focus-visible')) {
+        startIfBlackOverflow();
+      }
+    });
+
+    if (track) {
+      track.addEventListener('animationiteration', () => {
+        if (cta.dataset.marqueeRegular === '1') {
+          return;
+        }
+        const stillActive = cta.matches(':hover') || cta.matches(':focus-visible');
+        if (!stillActive) {
+          cta.classList.remove('is-marquee');
+        }
+      });
+    }
+  }
+
+  function initAttachmentCtaMarquees() {
+    document.querySelectorAll('.orma-project__attachment-cta').forEach((cta) => {
+      bindAttachmentCta(cta);
+      updateAttachmentCtaMarquee(cta);
+    });
+  }
+
+  let marqueeResizeRaf = 0;
+  window.addEventListener('resize', () => {
+    if (marqueeResizeRaf) {
+      cancelAnimationFrame(marqueeResizeRaf);
+    }
+    marqueeResizeRaf = requestAnimationFrame(() => {
+      marqueeResizeRaf = 0;
+      initAttachmentCtaMarquees();
+    });
+  });
+
+  window.addEventListener('orma:navigate', () => {
+    requestAnimationFrame(initAttachmentCtaMarquees);
+  });
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(initAttachmentCtaMarquees);
+  }
+  initAttachmentCtaMarquees();
+
   restoreArchiveFiltersFromUrl();
 })();

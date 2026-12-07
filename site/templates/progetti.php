@@ -170,7 +170,12 @@
                     rel="noopener noreferrer"
                     title="<?= esc($att['name'], 'attr') ?>"
                   >
-                    <span class="orma-project__attachment-cta-label"><?= esc($att['name']) ?></span>
+                    <span class="orma-project__attachment-cta-viewport">
+                      <span class="orma-project__attachment-cta-track">
+                        <span class="orma-project__attachment-cta-clone" aria-hidden="true"><?= esc($att['name']) ?></span>
+                        <span class="orma-project__attachment-cta-label"><?= esc($att['name']) ?></span>
+                      </span>
+                    </span>
                   </a>
                 <?php endforeach ?>
               </div>
