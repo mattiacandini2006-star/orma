@@ -1605,7 +1605,7 @@ body:has(.orma-archive-menu) .site-footer::before {
   --cta-bg: var(--color-black);
   --cta-color: var(--color-white);
   width: 100%;
-  padding: 0 16px;
+  padding: 0;
   font-family: var(--font-body);
   font-size: 15px;
   overflow: hidden;
@@ -1614,14 +1614,10 @@ body:has(.orma-archive-menu) .site-footer::before {
 .orma-project__attachment-cta-viewport {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   width: 100%;
   height: 100%;
   overflow: hidden;
-}
-
-.orma-project__attachment-cta.is-marquee .orma-project__attachment-cta-viewport {
-  justify-content: flex-start;
 }
 
 .orma-project__attachment-cta-track {
@@ -1629,30 +1625,18 @@ body:has(.orma-archive-menu) .site-footer::before {
   align-items: center;
   white-space: nowrap;
   flex-shrink: 0;
-}
-
-.orma-project__attachment-cta-clone {
-  display: none;
-  white-space: nowrap;
-  padding-right: 48px;
-}
-
-.orma-project__attachment-cta-label {
-  display: inline-block;
-  white-space: nowrap;
-}
-
-.orma-project__attachment-cta.is-marquee .orma-project__attachment-cta-clone {
-  display: inline-block;
-}
-
-.orma-project__attachment-cta.is-marquee .orma-project__attachment-cta-label {
-  padding-right: 48px;
-}
-
-.orma-project__attachment-cta.is-marquee .orma-project__attachment-cta-track {
   animation: ormaAttachmentMarqueeLtr var(--marquee-duration, 8s) linear infinite;
   will-change: transform;
+}
+
+.orma-project__attachment-cta-clone,
+.orma-project__attachment-cta-label {
+  display: inline-block;
+  flex: 0 0 auto;
+  min-width: var(--marquee-unit, 100%);
+  white-space: nowrap;
+  padding-right: 48px;
+  text-align: left;
 }
 
 @keyframes ormaAttachmentMarqueeLtr {

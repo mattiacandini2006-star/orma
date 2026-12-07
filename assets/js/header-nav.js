@@ -1582,9 +1582,9 @@
 
   window.addEventListener('orma:navigate', closePdfModal);
 
-  // Marquee perpetuo da sinistra a destra per CTA allegati PDF con testo lungo
+  // Marquee perpetuo da bordo a bordo (da sinistra verso destra) per CTA allegati PDF
   const ATTACHMENT_MARQUEE_GAP = 48;
-  const ATTACHMENT_MARQUEE_SPEED = 55; // px/s
+  const ATTACHMENT_MARQUEE_SPEED = 65; // px/s
   let marqueeMeasureEl = null;
 
   function getMarqueeMeasureEl() {
@@ -1630,72 +1630,16 @@
     }
 
     const text = label.textContent || '';
-    const regularWidth = measureCtaTextWidth(cta, text, 400);
     const blackWidth = measureCtaTextWidth(cta, text, 900);
+    const unitWidth = Math.max(availableWidth, Math.ceil(blackWidth) + ATTACHMENT_MARQUEE_GAP);
+    const duration = Math.max(4.5, unitWidth / ATTACHMENT_MARQUEE_SPEED);
 
-    const overflowRegular = regularWidth > availableWidth + 1;
-    const overflowBlack = blackWidth > availableWidth + 1;
-
-    cta.dataset.marqueeRegular = overflowRegular ? '1' : '0';
-    cta.dataset.marqueeBlack = overflowBlack ? '1' : '0';
-
-    const refWidth = Math.max(regularWidth, blackWidth);
-    const duration = Math.max(3.5, (refWidth + ATTACHMENT_MARQUEE_GAP) / ATTACHMENT_MARQUEE_SPEED);
+    cta.style.setProperty('--marquee-unit', `${unitWidth}px`);
     cta.style.setProperty('--marquee-duration', `${duration.toFixed(2)}s`);
-
-    if (overflowRegular) {
-      cta.classList.add('is-marquee');
-    } else if (!overflowBlack) {
-      cta.classList.remove('is-marquee');
-    } else {
-      const active = cta.matches(':hover') || cta.matches(':focus-visible');
-      if (active) {
-        cta.classList.add('is-marquee');
-      }
-    }
-  }
-
-  function bindAttachmentCta(cta) {
-    if (cta.dataset.marqueeBound === '1') {
-      return;
-    }
-    cta.dataset.marqueeBound = '1';
-
-    const track = cta.querySelector('.orma-project__attachment-cta-track');
-
-    const startIfBlackOverflow = () => {
-      if (cta.dataset.marqueeRegular === '1') {
-        cta.classList.add('is-marquee');
-        return;
-      }
-      if (cta.dataset.marqueeBlack === '1') {
-        cta.classList.add('is-marquee');
-      }
-    };
-
-    cta.addEventListener('pointerenter', startIfBlackOverflow);
-    cta.addEventListener('focusin', () => {
-      if (cta.matches(':focus-visible')) {
-        startIfBlackOverflow();
-      }
-    });
-
-    if (track) {
-      track.addEventListener('animationiteration', () => {
-        if (cta.dataset.marqueeRegular === '1') {
-          return;
-        }
-        const stillActive = cta.matches(':hover') || cta.matches(':focus-visible');
-        if (!stillActive) {
-          cta.classList.remove('is-marquee');
-        }
-      });
-    }
   }
 
   function initAttachmentCtaMarquees() {
     document.querySelectorAll('.orma-project__attachment-cta').forEach((cta) => {
-      bindAttachmentCta(cta);
       updateAttachmentCtaMarquee(cta);
     });
   }
