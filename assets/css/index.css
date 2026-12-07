@@ -56,12 +56,6 @@
   initial-value: 400;
 }
 
-@property --attachment-wght {
-  syntax: '<number>';
-  inherits: true;
-  initial-value: 400;
-}
-
 :root {
   --color-black: #333333;
   --color-white: #ffffff;
@@ -1495,6 +1489,7 @@ body:has(.orma-archive-menu) .site-footer::before {
 
 .orma-project__filters-col {
   grid-column: 8 / span 5;
+  gap: 0;
 }
 
 .orma-project__filters {
@@ -1598,63 +1593,26 @@ body:has(.orma-archive-menu) .site-footer::before {
   opacity: 0.65;
 }
 
-.orma-project .orma-section.orma-project__attachments {
-  padding-top: 100px;
-  padding-bottom: 0;
-}
-
-.orma-project__attachments + .orma-section.orma-project__media {
-  padding-top: 25px;
-}
-
-.orma-project__attachment-list {
+.orma-project__attachments {
+  margin-top: 100px;
   display: flex;
   flex-direction: column;
-  gap: 0;
-  width: 100%;
-  border-bottom: 2px solid var(--color-black);
+  align-items: flex-start;
+  gap: 12px;
 }
 
-.orma-project__attachment-card {
-  --attachment-wght: 400;
-  appearance: none;
-  width: 100%;
-  min-height: 60px;
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  padding: 18px 0;
-  border: 0;
-  border-top: 2px solid var(--color-black);
-  background: transparent;
-  color: var(--attachment-color, var(--color-black));
-  font-family: var(--font-body);
-  font-weight: var(--attachment-wght);
-  font-variation-settings: 'wght' var(--attachment-wght);
-  font-size: 15px;
-  line-height: 1.2;
-  text-align: left;
-  text-decoration: none;
-  cursor: pointer;
-  transition:
-    --attachment-wght 0.48s cubic-bezier(0.25, 0.1, 0.25, 1),
-    color 0.35s cubic-bezier(0.25, 0.1, 0.25, 1);
+.orma-project__attachment-cta {
+  --cta-bg: var(--color-black);
+  --cta-color: var(--color-white);
+  width: calc(60% - var(--grid-gutter) * 0.4);
+  padding: 0 16px;
 }
 
-.orma-project__attachment-card:hover,
-.orma-project__attachment-card:focus-visible,
-.orma-project__attachment-card:active {
-  --attachment-wght: 900;
-  text-decoration: none;
-  outline: none;
-}
-
-.orma-project__attachment-name {
-  flex: 1 1 auto;
-  min-width: 0;
+.orma-project__attachment-cta-label {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  max-width: 100%;
 }
 
 /* In-site PDF Viewer Modal */
@@ -1854,6 +1812,7 @@ html.is-pdf-modal-open body {
   }
 
   .orma-button,
+  .orma-project__attachment-cta,
   .orma-section--dark .orma-grid:has(> .orma-column:nth-child(2):last-child) .orma-button {
     width: 100%;
   }
@@ -1950,12 +1909,6 @@ html.is-pdf-modal-open body {
     grid-row: auto;
     margin-top: 4px;
     font-size: 14px;
-  }
-
-  .orma-project__attachment-card {
-    padding: 16px 0;
-    gap: 12px;
-    font-size: 15px;
   }
 
   .orma-pdf-modal {

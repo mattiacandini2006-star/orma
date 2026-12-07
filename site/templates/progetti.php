@@ -159,30 +159,25 @@
                 </dd>
               </div>
             </dl>
-          </div>
-        </div>
-      </section>
 
-      <?php if (!empty($pdfAttachments)): ?>
-        <section class="orma-section orma-project__attachments" aria-label="Allegati PDF">
-          <div class="orma-grid">
-            <div class="orma-column" style="--span: 12">
-              <div class="orma-project__attachment-list">
+            <?php if (!empty($pdfAttachments)): ?>
+              <div class="orma-project__attachments" aria-label="Allegati PDF">
                 <?php foreach ($pdfAttachments as $att): ?>
                   <a
-                    class="orma-project__attachment-card"
+                    class="orma-button orma-project__attachment-cta"
                     href="<?= esc($att['view_url'], 'attr') ?>"
                     target="_blank"
                     rel="noopener noreferrer"
+                    title="<?= esc($att['name'], 'attr') ?>"
                   >
-                    <span class="orma-project__attachment-name"><?= esc($att['name']) ?></span>
+                    <span class="orma-project__attachment-cta-label"><?= esc($att['name']) ?></span>
                   </a>
                 <?php endforeach ?>
               </div>
-            </div>
+            <?php endif ?>
           </div>
-        </section>
-      <?php endif ?>
+        </div>
+      </section>
 
       <?php if (!empty($sheetMedia)): ?>
         <section class="orma-section orma-project__media">

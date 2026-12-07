@@ -81,11 +81,6 @@
     if (projectFilterLink && (!event.relatedTarget || !projectFilterLink.contains(event.relatedTarget))) {
       applyTextAccentColor(projectFilterLink, '--project-filter-color');
     }
-
-    const attachmentCard = event.target.closest('.orma-project__attachment-card');
-    if (attachmentCard && (!event.relatedTarget || !attachmentCard.contains(event.relatedTarget))) {
-      applyTextAccentColor(attachmentCard, '--attachment-color');
-    }
   });
 
   document.addEventListener('pointerout', (event) => {
@@ -123,11 +118,6 @@
     if (projectFilterLink && (!event.relatedTarget || !projectFilterLink.contains(event.relatedTarget))) {
       clearTextAccentColor(projectFilterLink, '--project-filter-color');
     }
-
-    const attachmentCard = event.target.closest('.orma-project__attachment-card');
-    if (attachmentCard && (!event.relatedTarget || !attachmentCard.contains(event.relatedTarget))) {
-      clearTextAccentColor(attachmentCard, '--attachment-color');
-    }
   });
 
   function clearAllStaleAccents() {
@@ -164,11 +154,6 @@
     document.querySelectorAll('.orma-project__filter-link').forEach((el) => {
       if (!el.matches(':hover')) {
         clearTextAccentColor(el, '--project-filter-color');
-      }
-    });
-    document.querySelectorAll('.orma-project__attachment-card').forEach((el) => {
-      if (!el.matches(':hover')) {
-        clearTextAccentColor(el, '--attachment-color');
       }
     });
   }
@@ -212,11 +197,6 @@
     if (projectFilterLink && projectFilterLink.matches(':focus-visible')) {
       applyTextAccentColor(projectFilterLink, '--project-filter-color');
     }
-
-    const attachmentCard = event.target.closest('.orma-project__attachment-card');
-    if (attachmentCard && attachmentCard.matches(':focus-visible')) {
-      applyTextAccentColor(attachmentCard, '--attachment-color');
-    }
   });
 
   document.addEventListener('focusout', (event) => {
@@ -253,11 +233,6 @@
     const projectFilterLink = event.target.closest('.orma-project__filter-link');
     if (projectFilterLink && !projectFilterLink.matches(':hover')) {
       clearTextAccentColor(projectFilterLink, '--project-filter-color');
-    }
-
-    const attachmentCard = event.target.closest('.orma-project__attachment-card');
-    if (attachmentCard && !attachmentCard.matches(':hover')) {
-      clearTextAccentColor(attachmentCard, '--attachment-color');
     }
   });
 
