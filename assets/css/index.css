@@ -1483,6 +1483,10 @@ body:has(.orma-archive-menu) .site-footer::before {
   padding-bottom: 0;
 }
 
+.orma-project__intro .orma-grid {
+  align-items: stretch;
+}
+
 .orma-project__description-col {
   grid-column: 1 / span 6;
 }
@@ -1490,6 +1494,7 @@ body:has(.orma-archive-menu) .site-footer::before {
 .orma-project__filters-col {
   grid-column: 8 / span 5;
   gap: 0;
+  height: 100%;
 }
 
 .orma-project__filters {
@@ -1594,7 +1599,8 @@ body:has(.orma-archive-menu) .site-footer::before {
 }
 
 .orma-project__attachments {
-  margin-top: 100px;
+  margin-top: auto;
+  padding-top: 40px;
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -1631,12 +1637,14 @@ body:has(.orma-archive-menu) .site-footer::before {
 
 .orma-project__attachment-cta-clone,
 .orma-project__attachment-cta-label {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex: 0 0 auto;
   min-width: var(--marquee-unit, 100%);
   white-space: nowrap;
-  padding-right: 48px;
-  text-align: left;
+  padding: 0 24px;
+  text-align: center;
 }
 
 @keyframes ormaAttachmentMarqueeLtr {
