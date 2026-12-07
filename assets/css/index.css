@@ -1599,7 +1599,7 @@ body:has(.orma-archive-menu) .site-footer::before {
 }
 
 .orma-project .orma-section.orma-project__attachments {
-  padding-top: 80px;
+  padding-top: 25px;
   padding-bottom: 0;
 }
 
@@ -1645,18 +1645,6 @@ body:has(.orma-archive-menu) .site-footer::before {
 .orma-project__attachment-card:active {
   --attachment-wght: 900;
   outline: none;
-}
-
-.orma-project__attachment-badge {
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 4px 10px;
-  border: 1px solid currentColor;
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .orma-project__attachment-name {

@@ -178,7 +178,6 @@
                     data-pdf-download="<?= esc($att['download_url'], 'attr') ?>"
                     data-pdf-title="<?= esc($att['name'], 'attr') ?>"
                   >
-                    <span class="orma-project__attachment-badge">PDF</span>
                     <span class="orma-project__attachment-name"><?= esc($att['name']) ?></span>
                   </button>
                 <?php endforeach ?>
