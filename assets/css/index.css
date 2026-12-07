@@ -1599,7 +1599,7 @@ body:has(.orma-archive-menu) .site-footer::before {
 }
 
 .orma-project .orma-section.orma-project__attachments {
-  padding-top: 50px;
+  padding-top: 100px;
   padding-bottom: 0;
 }
 
@@ -1634,6 +1634,7 @@ body:has(.orma-archive-menu) .site-footer::before {
   font-size: 15px;
   line-height: 1.2;
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
   transition:
     --attachment-wght 0.48s cubic-bezier(0.25, 0.1, 0.25, 1),
@@ -1644,6 +1645,7 @@ body:has(.orma-archive-menu) .site-footer::before {
 .orma-project__attachment-card:focus-visible,
 .orma-project__attachment-card:active {
   --attachment-wght: 900;
+  text-decoration: none;
   outline: none;
 }
 

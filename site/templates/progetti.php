@@ -169,17 +169,14 @@
             <div class="orma-column" style="--span: 12">
               <div class="orma-project__attachment-list">
                 <?php foreach ($pdfAttachments as $att): ?>
-                  <button
-                    type="button"
+                  <a
                     class="orma-project__attachment-card"
-                    data-pdf-open
-                    data-pdf-src="<?= esc($att['preview_url'], 'attr') ?>"
-                    data-pdf-view="<?= esc($att['view_url'], 'attr') ?>"
-                    data-pdf-download="<?= esc($att['download_url'], 'attr') ?>"
-                    data-pdf-title="<?= esc($att['name'], 'attr') ?>"
+                    href="<?= esc($att['view_url'], 'attr') ?>"
+                    target="_blank"
+                    rel="noopener noreferrer"
                   >
                     <span class="orma-project__attachment-name"><?= esc($att['name']) ?></span>
-                  </button>
+                  </a>
                 <?php endforeach ?>
               </div>
             </div>
