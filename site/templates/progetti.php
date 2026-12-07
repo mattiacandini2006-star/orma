@@ -158,25 +158,6 @@
                   <?php endif ?>
                 </dd>
               </div>
-
-              <?php if (!empty($pdfAttachments)): ?>
-                <div class="orma-project__filter-row">
-                  <dt><?= count($pdfAttachments) === 1 ? 'Allegato' : 'Allegati' ?></dt>
-                  <dd class="orma-project__attachments-inline">
-                    <?php foreach ($pdfAttachments as $att): ?>
-                      <button
-                        type="button"
-                        class="orma-project__attachment-link"
-                        data-pdf-open
-                        data-pdf-src="<?= esc($att['preview_url'], 'attr') ?>"
-                        data-pdf-view="<?= esc($att['view_url'], 'attr') ?>"
-                        data-pdf-download="<?= esc($att['download_url'], 'attr') ?>"
-                        data-pdf-title="<?= esc($att['name'], 'attr') ?>"
-                      ><?= esc($att['name']) ?></button>
-                    <?php endforeach ?>
-                  </dd>
-                </div>
-              <?php endif ?>
             </dl>
           </div>
         </div>

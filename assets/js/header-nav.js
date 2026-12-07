@@ -76,6 +76,11 @@
     if (breadcrumbLink && (!event.relatedTarget || !breadcrumbLink.contains(event.relatedTarget))) {
       applyTextAccentColor(breadcrumbLink, '--breadcrumb-color');
     }
+
+    const projectFilterLink = event.target.closest('.orma-project__filter-link');
+    if (projectFilterLink && (!event.relatedTarget || !projectFilterLink.contains(event.relatedTarget))) {
+      applyTextAccentColor(projectFilterLink, '--project-filter-color');
+    }
   });
 
   document.addEventListener('pointerout', (event) => {
@@ -108,6 +113,11 @@
     if (breadcrumbLink && (!event.relatedTarget || !breadcrumbLink.contains(event.relatedTarget))) {
       clearTextAccentColor(breadcrumbLink, '--breadcrumb-color');
     }
+
+    const projectFilterLink = event.target.closest('.orma-project__filter-link');
+    if (projectFilterLink && (!event.relatedTarget || !projectFilterLink.contains(event.relatedTarget))) {
+      clearTextAccentColor(projectFilterLink, '--project-filter-color');
+    }
   });
 
   function clearAllStaleAccents() {
@@ -139,6 +149,11 @@
     document.querySelectorAll('.site-breadcrumb__link').forEach((el) => {
       if (!el.matches(':hover')) {
         clearTextAccentColor(el, '--breadcrumb-color');
+      }
+    });
+    document.querySelectorAll('.orma-project__filter-link').forEach((el) => {
+      if (!el.matches(':hover')) {
+        clearTextAccentColor(el, '--project-filter-color');
       }
     });
   }
@@ -177,6 +192,11 @@
     if (breadcrumbLink && breadcrumbLink.matches(':focus-visible')) {
       applyTextAccentColor(breadcrumbLink, '--breadcrumb-color');
     }
+
+    const projectFilterLink = event.target.closest('.orma-project__filter-link');
+    if (projectFilterLink && projectFilterLink.matches(':focus-visible')) {
+      applyTextAccentColor(projectFilterLink, '--project-filter-color');
+    }
   });
 
   document.addEventListener('focusout', (event) => {
@@ -208,6 +228,11 @@
     const breadcrumbLink = event.target.closest('.site-breadcrumb__link');
     if (breadcrumbLink && !breadcrumbLink.matches(':hover')) {
       clearTextAccentColor(breadcrumbLink, '--breadcrumb-color');
+    }
+
+    const projectFilterLink = event.target.closest('.orma-project__filter-link');
+    if (projectFilterLink && !projectFilterLink.matches(':hover')) {
+      clearTextAccentColor(projectFilterLink, '--project-filter-color');
     }
   });
 

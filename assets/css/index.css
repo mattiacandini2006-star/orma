@@ -50,6 +50,12 @@
   initial-value: 400;
 }
 
+@property --project-filter-wght {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 400;
+}
+
 :root {
   --color-black: #333333;
   --color-white: #ffffff;
@@ -1515,14 +1521,22 @@ body:has(.orma-archive-menu) .site-footer::before {
 }
 
 .orma-project__filter-link {
-  color: inherit;
+  --project-filter-wght: 400;
+  color: var(--project-filter-color, inherit);
+  font-weight: var(--project-filter-wght);
+  font-variation-settings: 'wght' var(--project-filter-wght);
   text-decoration: none;
+  transition:
+    --project-filter-wght 0.48s cubic-bezier(0.25, 0.1, 0.25, 1),
+    color 0.35s cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
 .orma-project__filter-link:hover,
-.orma-project__filter-link:focus-visible {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.orma-project__filter-link:focus-visible,
+.orma-project__filter-link:active {
+  --project-filter-wght: 900;
+  text-decoration: none;
+  outline: none;
 }
 
 .orma-project .orma-section.orma-project__media {
