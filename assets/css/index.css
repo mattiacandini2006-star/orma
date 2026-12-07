@@ -1597,15 +1597,17 @@ body:has(.orma-archive-menu) .site-footer::before {
   margin-top: 100px;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: stretch;
   gap: 12px;
 }
 
 .orma-project__attachment-cta {
   --cta-bg: var(--color-black);
   --cta-color: var(--color-white);
-  width: calc(60% - var(--grid-gutter) * 0.4);
+  width: 100%;
   padding: 0 16px;
+  font-family: var(--font-body);
+  font-size: 15px;
 }
 
 .orma-project__attachment-cta-label {
