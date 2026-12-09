@@ -1,7 +1,17 @@
 (() => {
   const toggleBook = (bookEl) => {
-    const isOpen = bookEl.classList.toggle('is-open');
-    bookEl.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    const willOpen = !bookEl.classList.contains('is-open');
+    if (willOpen) {
+      const container = bookEl.closest('.orma-books') || document;
+      container.querySelectorAll('.orma-book.is-open').forEach((otherBook) => {
+        if (otherBook !== bookEl) {
+          otherBook.classList.remove('is-open');
+          otherBook.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+    bookEl.classList.toggle('is-open', willOpen);
+    bookEl.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
   };
 
   document.addEventListener('click', (event) => {
