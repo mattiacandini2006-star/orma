@@ -1,0 +1,20 @@
+name: Griglia Team
+icon: users
+preview: orma-team
+fields:
+  members:
+    label: Membri del team
+    type: structure
+    columns:
+      name:
+        label: Nome
+    fields:
+      name:
+        label: Nome e Cognome
+        type: text
+        required: true
+      photo:
+        label: Foto
+        type: filepicker
+        query: model.images
+        multiple: false
