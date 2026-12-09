@@ -1143,13 +1143,27 @@
 
     const heightPx = rows * 60;
     menu.style.setProperty('--corso-rows', String(rows));
-    menu.style.setProperty('--corso-height', `${heightPx}px`);
+    if (!corsoList.hasAttribute('hidden')) {
+      syncCorsoHeight(menu, corsoList);
+    } else {
+      menu.style.setProperty('--corso-height', `${heightPx}px`);
+    }
 
     const corsoTrigger = menu.querySelector('.orma-archive-menu__bar .orma-archive-menu__item[data-filter="corso"]');
     if (corsoTrigger && corsoTrigger.dataset.selectedValue && !visibleOptions.has(corsoTrigger.dataset.selectedValue)) {
       delete corsoTrigger.dataset.selectedValue;
       const defaultLabel = corsoTrigger.dataset.defaultLabel || 'CORSO';
       animateFilterLabelSwap(corsoTrigger, defaultLabel, false);
+    }
+  }
+
+  function syncCorsoHeight(menu, corsoList) {
+    if (!menu || !corsoList || corsoList.hasAttribute('hidden')) {
+      return;
+    }
+    const measured = Math.ceil(corsoList.getBoundingClientRect().height);
+    if (measured > 0) {
+      menu.style.setProperty('--corso-height', `${measured}px`);
     }
   }
 
@@ -1229,6 +1243,10 @@
       );
       if (corsoList) {
         freezeCorsoLines(corsoList);
+        const menu = corsoList.closest('.orma-archive-menu');
+        if (menu) {
+          syncCorsoHeight(menu, corsoList);
+        }
       }
     },
     { passive: true }
@@ -1245,18 +1263,6 @@
       : null;
     const isOpen = Boolean(targetList);
 
-    menu.dataset.activeSubmenu = isOpen ? filterKey : '';
-    menu.classList.toggle('is-submenu-open', isOpen);
-    drawer.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
-
-    menu.querySelectorAll('.orma-archive-menu__bar .orma-archive-menu__item[data-filter]').forEach((btn) => {
-      const isCurrent = isOpen && btn.dataset.filter === filterKey;
-      btn.classList.toggle('is-active', isCurrent);
-      if (btn.hasAttribute('aria-expanded')) {
-        btn.setAttribute('aria-expanded', isCurrent ? 'true' : 'false');
-      }
-    });
-
     drawer.querySelectorAll('.orma-archive-menu__sublist').forEach((list) => {
       const show = list === targetList;
       if (show) {
@@ -1268,6 +1274,7 @@
         list.removeAttribute('hidden');
         if (list.classList.contains('orma-archive-menu__sublist--corso')) {
           freezeCorsoLines(list);
+          syncCorsoHeight(menu, list);
         }
       } else if (isOpen) {
         list.setAttribute('hidden', '');
@@ -1280,6 +1287,18 @@
           btn.setAttribute('tabindex', '-1');
         }
       });
+    });
+
+    menu.dataset.activeSubmenu = isOpen ? filterKey : '';
+    menu.classList.toggle('is-submenu-open', isOpen);
+    drawer.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+
+    menu.querySelectorAll('.orma-archive-menu__bar .orma-archive-menu__item[data-filter]').forEach((btn) => {
+      const isCurrent = isOpen && btn.dataset.filter === filterKey;
+      btn.classList.toggle('is-active', isCurrent);
+      if (btn.hasAttribute('aria-expanded')) {
+        btn.setAttribute('aria-expanded', isCurrent ? 'true' : 'false');
+      }
     });
   }
 
