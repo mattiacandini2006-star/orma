@@ -341,6 +341,10 @@ body::before {
   padding-top: 320px;
 }
 
+.site-main[data-page='libreria'] .orma-text {
+  font-size: 28px;
+}
+
 .site-main[data-page='libreria'] .orma-section--dark {
   align-items: flex-start;
   padding-top: 100px;
