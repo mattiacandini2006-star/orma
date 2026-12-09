@@ -461,6 +461,12 @@ body:has(.site-main[data-page='libreria'] .orma-section--dark:last-child) .site-
 }
 
 /* Home full-bleed image between dark section and footer */
+.site-main[data-page='home'] .orma-section:has(.orma-page-opening) + .orma-section .orma-large-text,
+.site-main[data-page='home'] .orma-section:has(.orma-page-opening) + .orma-section .orma-text,
+.site-main[data-page='home'] .orma-section--dark .orma-text {
+  font-size: 28px;
+}
+
 .site-main[data-page='home'] .orma-section--dark:has(+ .orma-section--light:last-child > .orma-grid > .orma-column > .orma-image) {
   margin-bottom: 0;
   z-index: 2;
