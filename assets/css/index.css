@@ -345,7 +345,20 @@ body::before {
   align-items: flex-start;
   padding-top: 100px;
   padding-bottom: 100px;
-  margin-bottom: 200px;
+  margin-top: 140px;
+  margin-bottom: 0;
+}
+
+.site-main[data-page='libreria'] .orma-section--dark::after {
+  display: none;
+}
+
+body:has(.site-main[data-page='libreria'] .orma-section--dark:last-child) .site-footer {
+  margin-top: 0;
+}
+
+body:has(.site-main[data-page='libreria'] .orma-section--dark:last-child) .site-footer::before {
+  display: none;
 }
 
 .orma-section--dark {
