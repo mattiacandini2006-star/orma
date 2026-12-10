@@ -159,30 +159,28 @@
                 </dd>
               </div>
             </dl>
-
-            <?php if (!empty($pdfAttachments)): ?>
-              <div class="orma-project__attachments" aria-label="Allegati PDF">
-                <?php foreach ($pdfAttachments as $att): ?>
-                  <a
-                    class="orma-button orma-project__attachment-cta"
-                    href="<?= esc($att['view_url'], 'attr') ?>"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    title="<?= esc($att['name'], 'attr') ?>"
-                  >
-                    <span class="orma-project__attachment-cta-viewport">
-                      <span class="orma-project__attachment-cta-track">
-                        <span class="orma-project__attachment-cta-clone" aria-hidden="true"><?= esc($att['name']) ?></span>
-                        <span class="orma-project__attachment-cta-label"><?= esc($att['name']) ?></span>
-                      </span>
-                    </span>
-                  </a>
-                <?php endforeach ?>
-              </div>
-            <?php endif ?>
           </div>
         </div>
       </section>
+
+      <?php if (!empty($pdfAttachments)): ?>
+        <section class="orma-section orma-project__attachments-section" aria-label="Allegati PDF">
+          <div class="orma-project__attachments">
+            <?php foreach ($pdfAttachments as $att): ?>
+              <a
+                class="orma-button orma-project__attachment-cta"
+                href="<?= esc($att['view_url'], 'attr') ?>"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="<?= esc($att['name'], 'attr') ?>"
+              >
+                <span class="orma-project__attachment-cta-label"><?= esc($att['name']) ?></span>
+                <span class="orma-project__attachment-cta-action">VAI AL PDF</span>
+              </a>
+            <?php endforeach ?>
+          </div>
+        </section>
+      <?php endif ?>
 
       <?php if (!empty($sheetMedia)): ?>
         <section class="orma-section orma-project__media">
