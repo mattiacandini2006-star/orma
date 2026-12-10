@@ -1152,8 +1152,8 @@
     });
 
     const visibleCount = visibleItems.length;
-    const rows = visibleCount <= 3 ? 1 : 1 + Math.ceil((visibleCount - 3) / 4);
-    const topRowCount = visibleCount <= 3 ? visibleCount : ((visibleCount - 3) % 4) || 4;
+    const rows = visibleCount <= 2 ? 1 : 1 + Math.ceil((visibleCount - 2) / 3);
+    const topRowCount = visibleCount <= 2 ? visibleCount : ((visibleCount - 2) % 3) || 3;
 
     visibleItems.forEach((li, index) => {
       let row;
@@ -1163,11 +1163,11 @@
         colSlot = index;
       } else {
         const offset = index - topRowCount;
-        row = 2 + Math.floor(offset / 4);
-        colSlot = offset % 4;
+        row = 2 + Math.floor(offset / 3);
+        colSlot = offset % 3;
       }
       li.style.gridRow = String(row);
-      li.style.gridColumn = `${colSlot * 3 + 1} / span 3`;
+      li.style.gridColumn = `${colSlot * 4 + 1} / span 4`;
     });
 
     const heightPx = rows * 60;
