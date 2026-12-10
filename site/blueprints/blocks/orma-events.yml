@@ -1,0 +1,27 @@
+name: Lista Eventi (Risma)
+icon: calendar
+preview: orma-events
+fields:
+  events:
+    label: Eventi
+    type: structure
+    columns:
+      title:
+        label: Titolo
+      date:
+        label: Data
+    fields:
+      title:
+        label: Titolo evento
+        type: text
+        required: true
+      date:
+        label: Data
+        type: text
+        placeholder: 00/00/202x
+      images:
+        label: Immagini evento
+        type: filepicker
+        query: model.images
+        multiple: true
+        help: Se lasci vuoto, l'evento viene mostrato come evento futuro (solo titolo grande in evidenza).

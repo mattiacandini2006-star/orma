@@ -36,6 +36,7 @@ tabs:
           - orma-image
           - orma-gallery
           - orma-books
+          - orma-events
           - orma-team
           - orma-archive-grid
           - orma-upload-card
