@@ -190,19 +190,50 @@
               <?php $renderedMedia = 0; ?>
               <?php foreach ($sheetMedia as $entry): ?>
                 <?php if ($renderedMedia >= 10) break; ?>
-                <?php $imgUrl = trim((string)($entry['url'] ?? '')); ?>
-                <?php if ($imgUrl === '') continue; ?>
-                <?php $renderedMedia++; ?>
+                <?php
+                  $imgUrl = trim((string)($entry['url'] ?? ''));
+                  $entryType = strtolower(trim((string)($entry['type'] ?? 'image')));
+                  $entryName = trim((string)($entry['name'] ?? ''));
+                  $driveId = trim((string)($entry['drive_id'] ?? ''));
+                  $videoUrl = trim((string)($entry['video_url'] ?? ''));
+                  $isVideo = $entryType === 'video'
+                    || preg_match('/\.(mp4|webm|mov|m4v)$/i', $entryName)
+                    || preg_match('/\.(mp4|webm|mov|m4v)(\?.*)?$/i', $imgUrl);
+
+                  if ($isVideo && $videoUrl === '') {
+                    if ($driveId !== '') {
+                      $videoUrl = url('orma-drive-video/' . rawurlencode($driveId) . '.mp4');
+                    } elseif (preg_match('/\.(mp4|webm|mov|m4v)(\?.*)?$/i', $imgUrl)) {
+                      $videoUrl = $imgUrl;
+                    }
+                  }
+
+                  if (!$isVideo && $imgUrl === '') continue;
+                  if ($isVideo && $videoUrl === '' && $imgUrl === '') continue;
+                  $renderedMedia++;
+                ?>
                 <div class="orma-column" style="--span: 6">
                   <figure class="orma-project__figure">
                     <div class="orma-project__frame">
-                      <img
-                        class="orma-project__image"
-                        src="<?= esc($imgUrl, 'attr') ?>"
-                        alt="<?= esc((string)($entry['alt'] ?? $page->title()->value()), 'attr') ?>"
-                        loading="lazy"
-                        referrerpolicy="no-referrer"
-                      >
+                      <?php if ($isVideo && $videoUrl !== ''): ?>
+                        <video
+                          class="orma-project__video"
+                          controls
+                          playsinline
+                          preload="metadata"
+                          <?php if ($imgUrl !== '' && $imgUrl !== $videoUrl): ?>poster="<?= esc($imgUrl, 'attr') ?>"<?php endif ?>
+                        >
+                          <source src="<?= esc($videoUrl, 'attr') ?>" type="<?= esc((string)($entry['mime'] ?? 'video/mp4') ?: 'video/mp4', 'attr') ?>">
+                        </video>
+                      <?php else: ?>
+                        <img
+                          class="orma-project__image"
+                          src="<?= esc($imgUrl, 'attr') ?>"
+                          alt="<?= esc((string)($entry['alt'] ?? $page->title()->value()), 'attr') ?>"
+                          loading="lazy"
+                          referrerpolicy="no-referrer"
+                        >
+                      <?php endif ?>
                     </div>
                   </figure>
                 </div>
@@ -237,11 +268,17 @@
               <div class="orma-column" style="--span: 6">
                 <figure class="orma-project__figure">
                   <div class="orma-project__frame">
-                    <img
-                      class="orma-project__image"
-                      src="<?= $coverFile->url() ?>"
-                      alt="<?= $coverFile->alt()->or($page->title())->esc() ?>"
-                    >
+                    <?php if ($coverFile->type() === 'video'): ?>
+                      <video class="orma-project__video" controls playsinline preload="metadata">
+                        <source src="<?= $coverFile->url() ?>" type="<?= esc($coverFile->mime(), 'attr') ?>">
+                      </video>
+                    <?php else: ?>
+                      <img
+                        class="orma-project__image"
+                        src="<?= $coverFile->url() ?>"
+                        alt="<?= $coverFile->alt()->or($page->title())->esc() ?>"
+                      >
+                    <?php endif ?>
                   </div>
                 </figure>
               </div>

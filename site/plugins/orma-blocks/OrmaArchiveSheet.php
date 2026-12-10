@@ -761,13 +761,22 @@ class OrmaArchiveSheet
 						];
 					} else {
 						if (count($media) < 10) {
+							$isVideo = $detectedType === 'video';
+							$videoUrl = '';
+							if ($isVideo) {
+								$videoUrl = function_exists('url')
+									? url('orma-drive-video/' . rawurlencode($driveId) . '.mp4')
+									: '/orma-drive-video/' . rawurlencode($driveId) . '.mp4';
+							}
 							$media[] = [
-								'type'     => $detectedType === 'video' ? 'video' : 'image',
-								'name'     => $detectedName,
-								'url'      => 'https://drive.google.com/thumbnail?id=' . rawurlencode($driveId) . '&sz=w1600',
-								'thumb'    => 'https://drive.google.com/thumbnail?id=' . rawurlencode($driveId) . '&sz=w800',
-								'alt'      => $title,
-								'drive_id' => $driveId,
+								'type'      => $isVideo ? 'video' : 'image',
+								'name'      => $detectedName,
+								'url'       => 'https://drive.google.com/thumbnail?id=' . rawurlencode($driveId) . '&sz=w1600',
+								'thumb'     => 'https://drive.google.com/thumbnail?id=' . rawurlencode($driveId) . '&sz=w800',
+								'video_url' => $videoUrl,
+								'mime'      => (string)($meta['mime'] ?? ($isVideo ? 'video/mp4' : '')),
+								'alt'       => $title,
+								'drive_id'  => $driveId,
 							];
 						}
 					}
@@ -794,13 +803,16 @@ class OrmaArchiveSheet
 						];
 					} else {
 						if (count($media) < 10) {
+							$isVideo = in_array($ext, ['mp4', 'webm', 'mov', 'm4v'], true);
 							$media[] = [
-								'type'     => 'image',
-								'name'     => '',
-								'url'      => $url,
-								'thumb'    => $url,
-								'alt'      => $title,
-								'drive_id' => null,
+								'type'      => $isVideo ? 'video' : 'image',
+								'name'      => trim(rawurldecode(pathinfo($urlPath, PATHINFO_BASENAME))),
+								'url'       => $url,
+								'thumb'     => $url,
+								'video_url' => $isVideo ? $url : '',
+								'mime'      => $ext === 'webm' ? 'video/webm' : ($isVideo ? 'video/mp4' : ''),
+								'alt'       => $title,
+								'drive_id'  => null,
 							];
 						}
 					}
@@ -1199,6 +1211,139 @@ class OrmaArchiveSheet
 			'public'      => !$isLoginRedirect && $isImage,
 			'contentType' => $contentType,
 		];
+	}
+
+	/**
+	 * Scarica e mette in cache un video da Google Drive per lo streaming nel player HTML5.
+	 */
+	public static function getDriveVideo(string $driveId): ?string
+	{
+		if (!preg_match('/^[a-zA-Z0-9_-]{10,100}$/', $driveId)) {
+			return null;
+		}
+
+		$cacheDir = self::driveVideoCacheDir();
+		$cachePath = $cacheDir . '/' . $driveId . '.mp4';
+
+		if (is_file($cachePath) && filesize($cachePath) > 0) {
+			return $cachePath;
+		}
+
+		if (!is_dir($cacheDir)) {
+			@mkdir($cacheDir, 0775, true);
+		}
+
+		$tmpVideo = $cacheDir . '/.tmp-' . $driveId . '-' . uniqid('', true) . '.mp4';
+
+		try {
+			$downloadUrl = 'https://drive.google.com/uc?export=download&id=' . rawurlencode($driveId);
+			if (!self::downloadVideoFile($downloadUrl, $tmpVideo)) {
+				return null;
+			}
+
+			if (!is_file($tmpVideo) || filesize($tmpVideo) === 0) {
+				return null;
+			}
+
+			if (!@rename($tmpVideo, $cachePath)) {
+				@copy($tmpVideo, $cachePath);
+			}
+
+			return (is_file($cachePath) && filesize($cachePath) > 0) ? $cachePath : null;
+		} finally {
+			if (is_file($tmpVideo)) {
+				@unlink($tmpVideo);
+			}
+		}
+	}
+
+	private static function driveVideoCacheDir(): string
+	{
+		$root = function_exists('kirby') ? kirby()->root('cache') : dirname(__DIR__, 2) . '/cache';
+		return rtrim($root, '/') . '/orma-drive-videos';
+	}
+
+	private static function isHtmlFile(string $path): bool
+	{
+		$head = ltrim((string)@file_get_contents($path, false, null, 0, 512));
+		return $head === '' || stripos($head, '<!doctype') === 0 || stripos($head, '<html') === 0;
+	}
+
+	/**
+	 * Scarica un video da URL (gestendo redirect e eventuale pagina conferma Google Drive).
+	 */
+	private static function downloadVideoFile(string $url, string $destPath): bool
+	{
+		if (!function_exists('curl_init')) {
+			return false;
+		}
+
+		$fp = @fopen($destPath, 'wb');
+		if ($fp === false) {
+			return false;
+		}
+
+		$ch = curl_init($url);
+		curl_setopt_array($ch, [
+			CURLOPT_FILE           => $fp,
+			CURLOPT_FOLLOWLOCATION => true,
+			CURLOPT_MAXREDIRS      => 8,
+			CURLOPT_TIMEOUT        => 120,
+			CURLOPT_CONNECTTIMEOUT => 10,
+			CURLOPT_USERAGENT      => 'Orma-Kirby-Archive/1.0',
+		]);
+		self::applyCurlSslOptions($ch);
+		$ok = curl_exec($ch);
+		$status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+		fclose($fp);
+
+		if ($ok === false || $status >= 400 || !is_file($destPath) || filesize($destPath) < 16) {
+			return false;
+		}
+
+		if (!self::isHtmlFile($destPath)) {
+			return true;
+		}
+
+		if (filesize($destPath) < 512 * 1024) {
+			$html = (string)@file_get_contents($destPath);
+			if (preg_match('/action="(https:\/\/drive\.usercontent\.google\.com\/download[^"]*)"/i', $html, $actionMatch)) {
+				$confirmUrl = html_entity_decode($actionMatch[1], ENT_QUOTES, 'UTF-8');
+				$params = [];
+				if (preg_match_all('/<input[^>]+type="hidden"[^>]+name="([^"]+)"[^>]+value="([^"]*)"/i', $html, $inputs, PREG_SET_ORDER)) {
+					foreach ($inputs as $inp) {
+						$params[$inp[1]] = html_entity_decode($inp[2], ENT_QUOTES, 'UTF-8');
+					}
+				}
+				if (!empty($params)) {
+					$sep = str_contains($confirmUrl, '?') ? '&' : '?';
+					$confirmUrl .= $sep . http_build_query($params);
+				}
+
+				$fp2 = @fopen($destPath, 'wb');
+				if ($fp2 !== false) {
+					$ch2 = curl_init($confirmUrl);
+					curl_setopt_array($ch2, [
+						CURLOPT_FILE           => $fp2,
+						CURLOPT_FOLLOWLOCATION => true,
+						CURLOPT_MAXREDIRS      => 8,
+						CURLOPT_TIMEOUT        => 120,
+						CURLOPT_CONNECTTIMEOUT => 10,
+						CURLOPT_USERAGENT      => 'Orma-Kirby-Archive/1.0',
+					]);
+					self::applyCurlSslOptions($ch2);
+					$ok2 = curl_exec($ch2);
+					$status2 = (int)curl_getinfo($ch2, CURLINFO_HTTP_CODE);
+					fclose($fp2);
+
+					if ($ok2 !== false && $status2 < 400 && is_file($destPath) && filesize($destPath) >= 16 && !self::isHtmlFile($destPath)) {
+						return true;
+					}
+				}
+			}
+		}
+
+		return false;
 	}
 
 	/**

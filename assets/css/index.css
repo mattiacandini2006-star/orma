@@ -1899,10 +1899,18 @@ body:has(.orma-archive-menu) .site-footer::before {
   justify-content: center;
 }
 
-.orma-project__image,
-.orma-project__video {
+.orma-project__image {
   width: 100%;
   height: 100%;
+  object-fit: contain;
+  object-position: center;
+  display: block;
+}
+
+.orma-project__video {
+  width: 100%;
+  height: auto;
+  max-height: 100%;
   object-fit: contain;
   object-position: center;
   display: block;
@@ -1925,13 +1933,6 @@ body:has(.orma-archive-menu) .site-footer::before {
   max-width: none;
   max-height: none;
   transform: translate(-50%, -50%);
-  transition: width 0.2s ease, height 0.2s ease;
-}
-
-.orma-project__pdf-link:hover .orma-project__pdf-cover,
-.orma-project__pdf-link:focus-visible .orma-project__pdf-cover {
-  width: calc(100% + 4px);
-  height: calc(100% + 4px);
 }
 
 .orma-project__pdf-fallback {
@@ -1951,13 +1952,6 @@ body:has(.orma-archive-menu) .site-footer::before {
   background: var(--color-white);
   color: var(--color-black);
   text-align: center;
-  transition: width 0.2s ease, height 0.2s ease;
-}
-
-.orma-project__pdf-link:hover .orma-project__pdf-fallback,
-.orma-project__pdf-link:focus-visible .orma-project__pdf-fallback {
-  width: calc(100% + 4px);
-  height: calc(100% + 4px);
 }
 
 .orma-project__pdf-fallback-badge {
