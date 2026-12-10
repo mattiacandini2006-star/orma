@@ -257,6 +257,11 @@
   }
 
   function getTrailFromDoc(doc, url) {
+    const breadcrumbNav = doc.querySelector('.site-breadcrumb');
+    if (breadcrumbNav && breadcrumbNav.hasAttribute('hidden')) {
+      return [];
+    }
+
     const links = doc.querySelectorAll('.site-breadcrumb__link');
     const items = [];
     links.forEach((link) => {
@@ -339,7 +344,12 @@
         li.appendChild(link);
         list.appendChild(li);
       });
+      nav.hidden = trail.length === 0;
       return;
+    }
+
+    if (trail.length > 0) {
+      nav.hidden = false;
     }
 
     const prefixLen = animateFromIndex >= 0 ? animateFromIndex : trail.length;
@@ -483,6 +493,17 @@
 
       const startTimer = window.setTimeout(appendNewItems, elapsed);
       breadcrumbTypeTimers.push(startTimer);
+    } else if (trail.length === 0) {
+      if (canKeepExistingPrefix && existingChildren.length > 0) {
+        const hideTimer = window.setTimeout(() => {
+          if (nav.isConnected) {
+            nav.hidden = true;
+          }
+        }, elapsed);
+        breadcrumbTypeTimers.push(hideTimer);
+      } else {
+        nav.hidden = true;
+      }
     }
   }
 
@@ -733,11 +754,8 @@
 
     const currentBreadcrumb = document.querySelector('.site-breadcrumb');
     const nextBreadcrumb = doc.querySelector('.site-breadcrumb');
-    if (currentBreadcrumb && nextBreadcrumb) {
-      if (nextBreadcrumb.dataset.separator) {
-        currentBreadcrumb.dataset.separator = nextBreadcrumb.dataset.separator;
-      }
-      currentBreadcrumb.hidden = nextBreadcrumb.hasAttribute('hidden');
+    if (currentBreadcrumb && nextBreadcrumb && nextBreadcrumb.dataset.separator) {
+      currentBreadcrumb.dataset.separator = nextBreadcrumb.dataset.separator;
     }
 
     let commonPrefixLen = 0;
