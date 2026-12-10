@@ -1645,21 +1645,28 @@ body:has(.orma-archive-menu) .site-footer::before {
 }
 
 .site-footer__contacts {
-  grid-column: 7 / -1;
-  grid-row: 1;
-  justify-self: stretch;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 32px;
-  padding-left: 48px;
-  padding-right: 10px;
+  display: contents;
 }
 
-.site-footer__orma-contact,
-.site-footer__risma-contact,
+.site-footer__orma-contact {
+  grid-column: 8;
+  grid-row: 1;
+  justify-self: center;
+  width: max-content;
+}
+
+.site-footer__risma-contact {
+  grid-column: 10;
+  grid-row: 1;
+  justify-self: center;
+  width: max-content;
+}
+
 .site-footer__social {
-  flex: 0 0 auto;
+  grid-column: 12;
+  grid-row: 1;
+  justify-self: center;
+  width: max-content;
 }
 
 .site-footer__info {
@@ -2165,11 +2172,20 @@ html.is-pdf-modal-open body {
   }
 
   .site-footer__contacts {
+    display: flex;
     flex-direction: column;
     align-items: center;
     gap: 36px;
     padding-left: 0;
     padding-right: 0;
+  }
+
+  .site-footer__orma-contact,
+  .site-footer__risma-contact,
+  .site-footer__social {
+    grid-column: auto;
+    grid-row: auto;
+    width: auto;
   }
 
   .orma-archive-menu__list {
