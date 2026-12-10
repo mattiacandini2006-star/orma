@@ -468,7 +468,7 @@ body:has(.site-main[data-page='libreria'] .orma-section--dark:last-child) .site-
 }
 
 .site-main[data-page='about'] .orma-section--light:has(> .orma-grid > .orma-column:nth-child(2):last-child) .orma-heading + .orma-text {
-  margin-top: 100px;
+  margin-top: 70px;
 }
 
 .site-main[data-page='about'] .orma-section--light .orma-text {
@@ -624,7 +624,7 @@ body:has(.site-main[data-page='libreria'] .orma-section--dark:last-child) .site-
 }
 
 .orma-section--dark .orma-heading + .orma-text {
-  margin-top: 100px;
+  margin-top: 70px;
 }
 
 .orma-section--dark .orma-text {
@@ -679,7 +679,7 @@ body:has(.site-main[data-page='home'] .orma-section--dark + .orma-section--light
 /* CTA Button Block */
 .orma-button-wrap {
   margin-top: auto;
-  padding-top: 100px;
+  padding-top: 70px;
   display: flex;
   justify-content: flex-start;
 }
