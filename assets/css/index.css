@@ -679,7 +679,7 @@ body:has(.site-main[data-page='home'] .orma-section--dark + .orma-section--light
 /* CTA Button Block */
 .orma-button-wrap {
   margin-top: auto;
-  padding-top: 60px;
+  padding-top: 100px;
   display: flex;
   justify-content: flex-start;
 }
@@ -2134,6 +2134,10 @@ html.is-pdf-modal-open body {
   .orma-project__attachment-cta,
   .orma-section--dark .orma-grid:has(> .orma-column:nth-child(2):last-child) .orma-button {
     width: 100%;
+  }
+
+  .orma-button-wrap {
+    padding-top: 40px;
   }
 
   .orma-gallery__grid {
