@@ -504,7 +504,7 @@ body:has(.site-main[data-page='libreria'] .orma-section--dark:last-child) .site-
   position: absolute;
   left: 0;
   right: 0;
-  height: 51px;
+  height: clamp(80px, 11vw, 160px);
   pointer-events: none;
   z-index: 2;
 }
@@ -514,10 +514,10 @@ body:has(.site-main[data-page='libreria'] .orma-section--dark:last-child) .site-
   background: linear-gradient(
     to bottom,
     rgba(255, 255, 255, 1) 0%,
-    rgba(255, 255, 255, 0.96) 22%,
-    rgba(255, 255, 255, 0.72) 43%,
-    rgba(255, 255, 255, 0.35) 65%,
-    rgba(255, 255, 255, 0.1) 83%,
+    rgba(255, 255, 255, 0.92) 18%,
+    rgba(255, 255, 255, 0.72) 38%,
+    rgba(255, 255, 255, 0.45) 58%,
+    rgba(255, 255, 255, 0.18) 78%,
     rgba(255, 255, 255, 0) 100%
   );
 }
@@ -527,10 +527,10 @@ body:has(.site-main[data-page='libreria'] .orma-section--dark:last-child) .site-
   background: linear-gradient(
     to top,
     rgba(255, 255, 255, 1) 0%,
-    rgba(255, 255, 255, 0.96) 22%,
-    rgba(255, 255, 255, 0.72) 43%,
-    rgba(255, 255, 255, 0.35) 65%,
-    rgba(255, 255, 255, 0.1) 83%,
+    rgba(255, 255, 255, 0.92) 18%,
+    rgba(255, 255, 255, 0.72) 38%,
+    rgba(255, 255, 255, 0.45) 58%,
+    rgba(255, 255, 255, 0.18) 78%,
     rgba(255, 255, 255, 0) 100%
   );
 }
@@ -547,7 +547,7 @@ body:has(.site-main[data-page='libreria'] .orma-section--dark:last-child) .site-
 
 .site-main[data-page='about'] .orma-section--light:last-child {
   padding-top: 0;
-  padding-bottom: 80px;
+  padding-bottom: 200px;
 }
 
 .site-main[data-page='about'] .orma-section--light:last-child .orma-heading + .orma-text {
