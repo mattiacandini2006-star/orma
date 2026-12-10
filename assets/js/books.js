@@ -1,7 +1,14 @@
 (() => {
   const clearInlineHeight = (bookEl) => {
     bookEl.style.height = '';
+    bookEl.style.willChange = '';
     bookEl.classList.remove('is-closing', 'is-entering');
+  };
+
+  const nextFrames = (callback) => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(callback);
+    });
   };
 
   const openBook = (bookEl) => {
@@ -15,10 +22,11 @@
     bookEl.style.height = '';
     const endHeight = bookEl.getBoundingClientRect().height;
 
+    bookEl.style.willChange = 'height';
     bookEl.style.height = `${startHeight}px`;
     bookEl.offsetHeight;
 
-    requestAnimationFrame(() => {
+    nextFrames(() => {
       bookEl.classList.remove('is-entering');
       bookEl.style.height = `${endHeight}px`;
     });
@@ -35,10 +43,11 @@
     const endHeight = bookEl.getBoundingClientRect().height;
 
     bookEl.classList.add('is-closing');
+    bookEl.style.willChange = 'height';
     bookEl.style.height = `${startHeight}px`;
     bookEl.offsetHeight;
 
-    requestAnimationFrame(() => {
+    nextFrames(() => {
       bookEl.style.height = `${endHeight}px`;
     });
   };
