@@ -95,8 +95,14 @@
         <div class="orma-grid">
           <div class="orma-column orma-project__description-col" style="--span: 6">
             <?php if ($page->description()->isNotEmpty()): ?>
+              <?php
+                $descriptionClean = str_replace(["\r\n", "\r"], "\n", trim((string)$page->description()->value()));
+                $descriptionClean = preg_replace('/([\p{L}])-[ \t]*\n[ \t]*([\p{L}])/u', '$1$2', $descriptionClean) ?? $descriptionClean;
+                $descriptionClean = preg_replace('/[ \t]*(?<!\n)\n(?!\n)[ \t]*/u', ' ', $descriptionClean) ?? $descriptionClean;
+                $descriptionClean = preg_replace('/[ \t]{2,}/u', ' ', $descriptionClean) ?? $descriptionClean;
+              ?>
               <div class="orma-text orma-project__description">
-                <?= $page->description()->kt() ?>
+                <?= kirbytext($descriptionClean) ?>
               </div>
             <?php endif ?>
           </div>

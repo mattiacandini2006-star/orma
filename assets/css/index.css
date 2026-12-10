@@ -1713,6 +1713,15 @@ body:has(.orma-archive-menu) .site-footer::before {
   grid-column: 1 / span 6;
 }
 
+.orma-project__description {
+  hyphens: none;
+  -webkit-hyphens: none;
+}
+
+.orma-project__description br {
+  display: none;
+}
+
 .orma-project__filters-col {
   grid-column: 8 / span 5;
   gap: 0;
