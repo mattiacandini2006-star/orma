@@ -19,6 +19,11 @@ fields:
         label: Data
         type: text
         placeholder: 00/00/202x
+      page:
+        label: Pagina evento
+        type: pagepicker
+        multiple: false
+        help: Seleziona la sottopagina dedicata all'evento (se vuoto, usa automaticamente la sottopagina con lo stesso nome).
       images:
         label: Immagini evento
         type: filepicker

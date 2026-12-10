@@ -50,6 +50,12 @@
   initial-value: 400;
 }
 
+@property --event-wght {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 400;
+}
+
 @property --project-filter-wght {
   syntax: '<number>';
   inherits: true;
@@ -1073,12 +1079,26 @@ h3,
 }
 
 .orma-event {
+  --event-wght: 400;
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--grid-gutter);
   align-items: start;
   padding: 20px 0;
   border-top: 1px solid currentColor;
+  text-decoration: none;
+  color: inherit;
+  transition: --event-wght 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.orma-event--linked {
+  cursor: pointer;
+}
+
+.orma-event--linked:hover,
+.orma-event--linked:focus-visible {
+  --event-wght: 900;
+  outline: none;
 }
 
 .orma-event__title {
@@ -1086,8 +1106,8 @@ h3,
   font-family: var(--font-body);
   font-size: 22px;
   line-height: 1.25;
-  font-weight: 400;
-  font-variation-settings: 'wght' 400;
+  font-weight: var(--event-wght);
+  font-variation-settings: 'wght' var(--event-wght);
   text-transform: uppercase;
 }
 

@@ -1,0 +1,13 @@
+Title: Ghi events
+
+----
+
+Layout: [{"attrs": {"theme": "dark"}, "columns": [{"blocks": [{"content": {"title": "Ghi events"}, "id": "10000000-0000-4000-8000-000000000003", "isHidden": false, "type": "orma-page-opening"}], "id": "20000000-0000-4000-8000-000000000003", "width": "1/1"}], "id": "30000000-0000-4000-8000-000000000003"}, {"attrs": {"theme": "light"}, "columns": [{"blocks": [{"content": {"text": "<p>Lorem ipsum dolor sit amet, consectetuer adipiscing elit, sed diam nonummy nibh euismod tincidunt ut laoreet dolore magna aliquam erat volutpat. Ut wisi enim ad minim veniam, quis nostrud exerci tation ullamcorper suscipit lobortis nisl ut aliquip ex ea commodo consequat.</p>"}, "id": "40000000-0000-4000-8000-000000000003", "isHidden": false, "type": "orma-text"}], "id": "50000000-0000-4000-8000-000000000003", "width": "1/1"}], "id": "60000000-0000-4000-8000-000000000003"}, {"attrs": {"theme": "light"}, "columns": [{"blocks": [{"content": {"image": ["file://ormaRismaEvCov03"], "alt": "Ghi events", "caption": "", "ratio": "16/9"}, "id": "70000000-0000-4000-8000-000000000003", "isHidden": false, "type": "orma-image"}], "id": "80000000-0000-4000-8000-000000000003", "width": "1/1"}], "id": "90000000-0000-4000-8000-000000000003"}]
+
+----
+
+Text: 
+
+----
+
+Uuid: ormaRismaEvPage03

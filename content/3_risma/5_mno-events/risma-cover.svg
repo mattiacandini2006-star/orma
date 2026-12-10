@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640">
+  <rect width="1200" height="640" fill="#dcdcdc"/>
+  <polygon points="0,420 1200,260 1200,640 0,640" fill="#ececec"/>
+  <rect x="60" y="60" width="240" height="310" fill="#2e2e2e"/>
+  <rect x="330" y="40" width="260" height="290" fill="#4a4a4a"/>
+  <rect x="620" y="20" width="250" height="280" fill="#222222"/>
+  <rect x="900" y="0" width="260" height="260" fill="#3a3a3a"/>
+  <circle cx="180" cy="215" r="70" fill="none" stroke="#efefef" stroke-width="10"/>
+  <circle cx="180" cy="215" r="35" fill="none" stroke="#efefef" stroke-width="8"/>
+  <rect x="380" y="100" width="160" height="160" fill="#d9d9d9" opacity="0.5"/>
+  <circle cx="745" cy="140" r="55" fill="#efefef" opacity="0.8"/>
+  <circle cx="990" cy="130" r="45" fill="#efefef" opacity="0.8"/>
+  <polygon points="160,540 280,490 360,520 240,575" fill="#333333"/>
+  <polygon points="440,480 550,435 620,460 510,510" fill="#555555"/>
+  <polygon points="710,430 820,385 895,415 785,460" fill="#2a2a2a"/>
+  <polygon points="940,380 1050,340 1120,368 1010,410" fill="#444444"/>
+</svg>
