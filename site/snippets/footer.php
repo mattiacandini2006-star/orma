@@ -15,14 +15,14 @@ $hasContent = $footerLogo || $footerOrmaContact->isNotEmpty() || $hasRightCol;
         </div>
       <?php endif ?>
 
-      <?php if ($footerOrmaContact->isNotEmpty()): ?>
-        <div class="site-footer__info site-footer__orma-contact">
-          <?= $footerOrmaContact ?>
-        </div>
-      <?php endif ?>
+      <?php if ($footerOrmaContact->isNotEmpty() || $hasRightCol): ?>
+        <div class="site-footer__contacts">
+          <?php if ($footerOrmaContact->isNotEmpty()): ?>
+            <div class="site-footer__info site-footer__orma-contact">
+              <?= $footerOrmaContact ?>
+            </div>
+          <?php endif ?>
 
-      <?php if ($hasRightCol): ?>
-        <div class="site-footer__right-stack">
           <?php if ($footerRismaContact->isNotEmpty()): ?>
             <div class="site-footer__info site-footer__risma-contact">
               <?= $footerRismaContact ?>
