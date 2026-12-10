@@ -944,10 +944,12 @@ h3,
   align-items: start;
   padding: 20px 0;
   border-top: 1px solid currentColor;
+  overflow: hidden;
   cursor: pointer;
   transition:
     --book-wght 0.35s cubic-bezier(0.25, 0.1, 0.25, 1),
-    padding 0.35s cubic-bezier(0.25, 0.1, 0.25, 1);
+    height 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.52s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .orma-book:hover,
@@ -1051,6 +1053,39 @@ h3,
 
 .orma-book.is-open .orma-book__covers {
   display: grid;
+}
+
+.orma-book.is-closing .orma-book__description,
+.orma-book.is-closing .orma-book__publisher {
+  display: block;
+}
+
+.orma-book.is-closing .orma-book__covers {
+  display: grid;
+}
+
+.orma-book__description,
+.orma-book__covers,
+.orma-book__publisher {
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.orma-book.is-open .orma-book__description,
+.orma-book.is-open .orma-book__covers,
+.orma-book.is-open .orma-book__publisher {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.orma-book.is-entering .orma-book__description,
+.orma-book.is-entering .orma-book__covers,
+.orma-book.is-entering .orma-book__publisher {
+  opacity: 0;
+  transform: translateY(8px);
 }
 
 /* Spacer / Divider Block */
