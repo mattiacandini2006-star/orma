@@ -910,7 +910,6 @@ class OrmaArchiveSheet
 					CURLOPT_TIMEOUT        => 5,
 					CURLOPT_CONNECTTIMEOUT => 3,
 					CURLOPT_USERAGENT      => 'Orma-Kirby-Archive/1.0',
-					CURLOPT_SSL_VERIFYPEER => true,
 					CURLOPT_HEADERFUNCTION => static function ($curl, string $headerLine) use (&$headersById, $id): int {
 						$len = strlen($headerLine);
 						$trimmed = trim($headerLine);
@@ -929,6 +928,7 @@ class OrmaArchiveSheet
 						return $len;
 					},
 				]);
+				self::applyCurlSslOptions($ch);
 				curl_multi_add_handle($mh, $ch);
 				$handles[$id] = $ch;
 			}
@@ -1063,6 +1063,37 @@ class OrmaArchiveSheet
 	}
 
 	/**
+	 * Applica le opzioni SSL a un handle cURL usando il bundle CA incluso in Kirby
+	 * (evita l'errore "unable to get local issuer certificate (20)" su MAMP/hosting/locale).
+	 */
+	private static function applyCurlSslOptions($ch): void
+	{
+		$options = [
+			CURLOPT_SSL_VERIFYPEER => true,
+			CURLOPT_SSL_VERIFYHOST => 2,
+		];
+
+		$cacert = null;
+		if (function_exists('kirby')) {
+			$candidate = kirby()->root('kirby') . '/cacert.pem';
+			if (is_file($candidate)) {
+				$cacert = $candidate;
+			}
+		}
+		if ($cacert === null) {
+			$fallback = dirname(__DIR__, 3) . '/kirby/cacert.pem';
+			if (is_file($fallback)) {
+				$cacert = $fallback;
+			}
+		}
+		if ($cacert !== null) {
+			$options[CURLOPT_CAINFO] = $cacert;
+		}
+
+		curl_setopt_array($ch, $options);
+	}
+
+	/**
 	 * @return array{ok: bool, body: ?string, status: int, error: ?string}
 	 */
 	private static function httpGet(string $url): array
@@ -1076,8 +1107,8 @@ class OrmaArchiveSheet
 				CURLOPT_TIMEOUT        => self::FETCH_TIMEOUT_SECONDS,
 				CURLOPT_CONNECTTIMEOUT => 5,
 				CURLOPT_USERAGENT      => 'Orma-Kirby-Archive/1.0',
-				CURLOPT_SSL_VERIFYPEER => true,
 			]);
+			self::applyCurlSslOptions($ch);
 			$body = curl_exec($ch);
 			$errno = curl_errno($ch);
 			$errMsg = curl_error($ch);
@@ -1156,6 +1187,7 @@ class OrmaArchiveSheet
 			CURLOPT_CONNECTTIMEOUT => 4,
 			CURLOPT_USERAGENT      => 'Orma-Kirby-Archive/1.0',
 		]);
+		self::applyCurlSslOptions($ch);
 		curl_exec($ch);
 		$contentType = (string)curl_getinfo($ch, CURLINFO_CONTENT_TYPE);
 		$effectiveUrl = (string)curl_getinfo($ch, CURLINFO_EFFECTIVE_URL);
@@ -1297,6 +1329,7 @@ class OrmaArchiveSheet
 			CURLOPT_CONNECTTIMEOUT => 10,
 			CURLOPT_USERAGENT      => 'Orma-Kirby-Archive/1.0',
 		]);
+		self::applyCurlSslOptions($ch);
 		$ok = curl_exec($ch);
 		$status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
 		fclose($fp);
@@ -1337,6 +1370,7 @@ class OrmaArchiveSheet
 						CURLOPT_CONNECTTIMEOUT => 10,
 						CURLOPT_USERAGENT      => 'Orma-Kirby-Archive/1.0',
 					]);
+					self::applyCurlSslOptions($ch2);
 					$ok2 = curl_exec($ch2);
 					$status2 = (int)curl_getinfo($ch2, CURLINFO_HTTP_CODE);
 					fclose($fp2);
