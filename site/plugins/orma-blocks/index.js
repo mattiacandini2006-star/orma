@@ -277,7 +277,7 @@ panel.plugin("orma/blocks", {
           hoveredIndex: null,
           hoverColor: null,
           lastColor: null,
-          sampleItems: ["HOME", "ARCHIVIO", "PROGETTO"]
+          sampleItems: ["ORMA", "ARCHIVIO", "PROGETTO"]
         };
       },
       computed: {

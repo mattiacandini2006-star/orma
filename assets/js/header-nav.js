@@ -253,7 +253,7 @@
       return rawTitle;
     }
     const path = normalizePath(url);
-    return path === '/' ? 'Home' : path.slice(1).split('/').pop();
+    return path === '/' ? 'ORMA' : path.slice(1).split('/').pop();
   }
 
   function getTrailFromDoc(doc, url) {
@@ -733,8 +733,11 @@
 
     const currentBreadcrumb = document.querySelector('.site-breadcrumb');
     const nextBreadcrumb = doc.querySelector('.site-breadcrumb');
-    if (currentBreadcrumb && nextBreadcrumb && nextBreadcrumb.dataset.separator) {
-      currentBreadcrumb.dataset.separator = nextBreadcrumb.dataset.separator;
+    if (currentBreadcrumb && nextBreadcrumb) {
+      if (nextBreadcrumb.dataset.separator) {
+        currentBreadcrumb.dataset.separator = nextBreadcrumb.dataset.separator;
+      }
+      currentBreadcrumb.hidden = nextBreadcrumb.hasAttribute('hidden');
     }
 
     let commonPrefixLen = 0;

@@ -20,9 +20,11 @@ $lastIndex = $crumbPages->count() - 1;
   class="site-breadcrumb"
   aria-label="Percorso di navigazione"
   data-separator="<?= esc($separator, 'attr') ?>"
+  <?php e($page->isHomePage(), 'hidden') ?>
 >
   <ol class="site-breadcrumb__list">
     <?php foreach ($crumbPages->values() as $index => $crumb): ?>
+      <?php $crumbLabel = $crumb->isHomePage() ? 'ORMA' : $crumb->title()->value(); ?>
       <?php if ($index > 0): ?>
         <li class="site-breadcrumb__sep" aria-hidden="true"><?= esc($separator) ?></li>
       <?php endif ?>
@@ -30,9 +32,9 @@ $lastIndex = $crumbPages->count() - 1;
         <a
           class="site-breadcrumb__link"
           href="<?= $crumb->url() ?>"
-          aria-label="<?= $crumb->title()->esc('attr') ?>"
+          aria-label="<?= esc($crumbLabel, 'attr') ?>"
           <?php e($index === $lastIndex, 'aria-current="page"') ?>
-        ><?= $crumb->title()->esc() ?></a>
+        ><?= esc($crumbLabel) ?></a>
       </li>
     <?php endforeach ?>
   </ol>

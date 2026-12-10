@@ -253,6 +253,10 @@ body::before {
   pointer-events: none;
 }
 
+.site-breadcrumb[hidden] {
+  display: none;
+}
+
 .site-breadcrumb.is-on-dark,
 .site-breadcrumb:not([data-contrast-ready]):has(+ .site-main .orma-section:first-child .orma-page-opening) {
   --breadcrumb-base-color: var(--color-white);
