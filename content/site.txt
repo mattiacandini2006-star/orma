@@ -43,7 +43,7 @@ Footerrismacontact: <p>RISMA CONTACT</p><p>risma@unirsma.sm</p>
 
 ----
 
-Footersocial: <p>SOCIAL</p><p>Instagram</p><p>Are.na</p><p>Telegram</p>
+Footersocial: <p>SOCIAL</p><p>Instagram</p>
 
 ----
 
