@@ -1142,6 +1142,7 @@
         }
       } else {
         li.setAttribute('hidden', '');
+        li.classList.remove('is-sharing-clear-row');
         li.style.removeProperty('grid-row');
         li.style.removeProperty('grid-column');
         if (btn) {
@@ -1152,8 +1153,8 @@
     });
 
     const visibleCount = visibleItems.length;
-    const rows = visibleCount <= 2 ? 1 : 1 + Math.ceil((visibleCount - 2) / 3);
-    const topRowCount = visibleCount <= 2 ? visibleCount : ((visibleCount - 2) % 3) || 3;
+    const rows = Math.max(1, Math.ceil(visibleCount / 3));
+    const topRowCount = visibleCount === 0 ? 0 : (visibleCount % 3) || 3;
 
     visibleItems.forEach((li, index) => {
       let row;
@@ -1168,6 +1169,7 @@
       }
       li.style.gridRow = String(row);
       li.style.gridColumn = `${colSlot * 4 + 1} / span 4`;
+      li.classList.toggle('is-sharing-clear-row', row === rows && colSlot === 2);
     });
 
     const heightPx = rows * 60;
