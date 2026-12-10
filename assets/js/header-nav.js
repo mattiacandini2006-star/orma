@@ -353,7 +353,13 @@
     }
 
     const prefixLen = animateFromIndex >= 0 ? animateFromIndex : trail.length;
-    const keepDomCount = prefixLen === 0 ? 0 : prefixLen * 2 - 1;
+    const keepLeadingSeparator = prefixLen > 0 && trail.length > prefixLen;
+    const keepDomCount =
+      prefixLen === 0
+        ? 0
+        : keepLeadingSeparator
+          ? prefixLen * 2
+          : prefixLen * 2 - 1;
     const existingChildren = Array.from(list.children);
     const canKeepExistingPrefix =
       animateErase && existingChildren.length >= keepDomCount;
@@ -446,7 +452,9 @@
         const typeSteps = [];
         for (let index = prefixLen; index < trail.length; index += 1) {
           const item = trail[index];
-          if (index > 0) {
+          const reuseLeadingSeparator =
+            keepLeadingSeparator && canKeepExistingPrefix && index === prefixLen;
+          if (index > 0 && !reuseLeadingSeparator) {
             const sepLi = document.createElement('li');
             sepLi.className = 'site-breadcrumb__sep';
             sepLi.setAttribute('aria-hidden', 'true');
