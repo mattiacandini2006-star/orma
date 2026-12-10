@@ -408,7 +408,7 @@ body:has(.site-main[data-page='libreria'] .orma-section--dark:last-child) .site-
 }
 
 .orma-team__member:nth-child(5) {
-  grid-column: 7 / span 2;
+  grid-column: 8 / span 2;
 }
 
 .orma-team__photo {
