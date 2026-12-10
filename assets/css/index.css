@@ -1645,14 +1645,28 @@ body:has(.orma-archive-menu) .site-footer::before {
 }
 
 .site-footer__orma-contact {
-  grid-column: 8 / span 2;
+  grid-column: 8;
+  grid-row: 1;
+  justify-self: center;
+  width: max-content;
 }
 
 .site-footer__right-stack {
-  grid-column: 11 / span 2;
-  display: flex;
-  flex-direction: column;
-  gap: 72px;
+  display: contents;
+}
+
+.site-footer__risma-contact {
+  grid-column: 10;
+  grid-row: 1;
+  justify-self: center;
+  width: max-content;
+}
+
+.site-footer__social {
+  grid-column: 12;
+  grid-row: 1;
+  justify-self: center;
+  width: max-content;
 }
 
 .site-footer__info {
@@ -2152,8 +2166,12 @@ html.is-pdf-modal-open body {
 
   .site-footer__logo,
   .site-footer__orma-contact,
-  .site-footer__right-stack {
+  .site-footer__risma-contact,
+  .site-footer__social {
     grid-column: span 12;
+    grid-row: auto;
+    justify-self: center;
+    width: auto;
   }
 
   .orma-archive-menu__list {
