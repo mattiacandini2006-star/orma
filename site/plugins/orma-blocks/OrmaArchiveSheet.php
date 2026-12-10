@@ -753,6 +753,7 @@ class OrmaArchiveSheet
 							'preview_url'  => 'https://drive.google.com/file/d/' . rawurlencode($driveId) . '/preview',
 							'view_url'     => 'https://drive.google.com/file/d/' . rawurlencode($driveId) . '/view',
 							'download_url' => 'https://drive.google.com/uc?export=download&id=' . rawurlencode($driveId),
+							'url'          => 'https://drive.google.com/thumbnail?id=' . rawurlencode($driveId) . '&sz=w1600',
 							'thumb'        => 'https://drive.google.com/thumbnail?id=' . rawurlencode($driveId) . '&sz=w800',
 						];
 					} else {

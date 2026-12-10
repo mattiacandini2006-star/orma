@@ -46,11 +46,20 @@
         continue;
       }
       $seenPdfUrls[$previewUrl] = true;
+      $driveId = trim((string)($att['drive_id'] ?? ''));
+      $coverUrl = trim((string)($att['url'] ?? ''));
+      if ($coverUrl === '' && $driveId !== '') {
+        $coverUrl = 'https://drive.google.com/thumbnail?id=' . rawurlencode($driveId) . '&sz=w1600';
+      }
+      if ($coverUrl === '') {
+        $coverUrl = trim((string)($att['thumb'] ?? ''));
+      }
       $pdfAttachments[] = [
         'name'         => trim((string)($att['name'] ?? '')) ?: 'Allegato PDF',
         'preview_url'  => $previewUrl,
         'view_url'     => trim((string)($att['view_url'] ?? '')) ?: $previewUrl,
         'download_url' => trim((string)($att['download_url'] ?? '')) ?: $previewUrl,
+        'cover_url'    => $coverUrl,
       ];
     }
 
@@ -65,6 +74,7 @@
         'preview_url'  => $url,
         'view_url'     => $url,
         'download_url' => $url,
+        'cover_url'    => '',
       ];
     }
   ?>
@@ -163,94 +173,104 @@
         </div>
       </section>
 
-      <?php if (!empty($pdfAttachments)): ?>
-        <section class="orma-section orma-project__attachments-section" aria-label="Allegati PDF">
-          <div class="orma-project__attachments">
-            <?php foreach ($pdfAttachments as $att): ?>
-              <a
-                class="orma-button orma-project__attachment-cta"
-                href="<?= esc($att['view_url'], 'attr') ?>"
-                target="_blank"
-                rel="noopener noreferrer"
-                title="<?= esc($att['name'], 'attr') ?>"
-              >
-                <span class="orma-project__attachment-cta-label"><?= esc($att['name']) ?></span>
-                <span class="orma-project__attachment-cta-action">VAI AL PDF</span>
-              </a>
-            <?php endforeach ?>
-          </div>
-        </section>
-      <?php endif ?>
+      <?php
+        $hasRegularMedia = !empty($sheetMedia) || $mediaEntries->isNotEmpty() || (bool)$coverFile;
+        $hasAnyMedia = $hasRegularMedia || !empty($pdfAttachments);
+      ?>
 
-      <?php if (!empty($sheetMedia)): ?>
+      <?php if ($hasAnyMedia): ?>
         <section class="orma-section orma-project__media">
           <div class="orma-grid">
-            <?php $renderedMedia = 0; ?>
-            <?php foreach ($sheetMedia as $entry): ?>
-              <?php if ($renderedMedia >= 10) break; ?>
-              <?php $imgUrl = trim((string)($entry['url'] ?? '')); ?>
-              <?php if ($imgUrl === '') continue; ?>
-              <?php $renderedMedia++; ?>
+            <?php if (!empty($sheetMedia)): ?>
+              <?php $renderedMedia = 0; ?>
+              <?php foreach ($sheetMedia as $entry): ?>
+                <?php if ($renderedMedia >= 10) break; ?>
+                <?php $imgUrl = trim((string)($entry['url'] ?? '')); ?>
+                <?php if ($imgUrl === '') continue; ?>
+                <?php $renderedMedia++; ?>
+                <div class="orma-column" style="--span: 6">
+                  <figure class="orma-project__figure">
+                    <div class="orma-project__frame">
+                      <img
+                        class="orma-project__image"
+                        src="<?= esc($imgUrl, 'attr') ?>"
+                        alt="<?= esc((string)($entry['alt'] ?? $page->title()->value()), 'attr') ?>"
+                        loading="lazy"
+                        referrerpolicy="no-referrer"
+                      >
+                    </div>
+                  </figure>
+                </div>
+              <?php endforeach ?>
+            <?php elseif ($mediaEntries->isNotEmpty()): ?>
+              <?php $renderedMedia = 0; ?>
+              <?php foreach ($mediaEntries as $entry): ?>
+                <?php if ($renderedMedia >= 10) break; ?>
+                <?php $file = $entry->file()->toFile(); ?>
+                <?php if (!$file || strtolower($file->extension()) === 'pdf') continue; ?>
+                <?php $renderedMedia++; ?>
+                <div class="orma-column" style="--span: 6">
+                  <figure class="orma-project__figure">
+                    <div class="orma-project__frame">
+                      <?php if ($file->type() === 'video'): ?>
+                        <video class="orma-project__video" controls playsinline preload="metadata">
+                          <source src="<?= $file->url() ?>" type="<?= esc($file->mime(), 'attr') ?>">
+                        </video>
+                      <?php else: ?>
+                        <img
+                          class="orma-project__image"
+                          src="<?= $file->url() ?>"
+                          alt="<?= $entry->alt()->or($entry->caption())->or($file->alt())->or($page->title())->esc() ?>"
+                          loading="lazy"
+                        >
+                      <?php endif ?>
+                    </div>
+                  </figure>
+                </div>
+              <?php endforeach ?>
+            <?php elseif ($coverFile): ?>
               <div class="orma-column" style="--span: 6">
                 <figure class="orma-project__figure">
                   <div class="orma-project__frame">
                     <img
                       class="orma-project__image"
-                      src="<?= esc($imgUrl, 'attr') ?>"
-                      alt="<?= esc((string)($entry['alt'] ?? $page->title()->value()), 'attr') ?>"
-                      loading="lazy"
-                      referrerpolicy="no-referrer"
+                      src="<?= $coverFile->url() ?>"
+                      alt="<?= $coverFile->alt()->or($page->title())->esc() ?>"
                     >
                   </div>
                 </figure>
               </div>
-            <?php endforeach ?>
-          </div>
-        </section>
-      <?php elseif ($mediaEntries->isNotEmpty()): ?>
-        <section class="orma-section orma-project__media">
-          <div class="orma-grid">
-            <?php $renderedMedia = 0; ?>
-            <?php foreach ($mediaEntries as $entry): ?>
-              <?php if ($renderedMedia >= 10) break; ?>
-              <?php $file = $entry->file()->toFile(); ?>
-              <?php if (!$file || strtolower($file->extension()) === 'pdf') continue; ?>
-              <?php $renderedMedia++; ?>
+            <?php endif ?>
+
+            <?php foreach ($pdfAttachments as $att): ?>
               <div class="orma-column" style="--span: 6">
-                <figure class="orma-project__figure">
-                  <div class="orma-project__frame">
-                    <?php if ($file->type() === 'video'): ?>
-                      <video class="orma-project__video" controls playsinline preload="metadata">
-                        <source src="<?= $file->url() ?>" type="<?= esc($file->mime(), 'attr') ?>">
-                      </video>
-                    <?php else: ?>
+                <figure class="orma-project__figure orma-project__figure--pdf">
+                  <a
+                    class="orma-project__frame orma-project__pdf-link"
+                    href="<?= esc($att['view_url'], 'attr') ?>"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="<?= esc('Apri PDF: ' . $att['name'], 'attr') ?>"
+                    title="<?= esc($att['name'], 'attr') ?>"
+                  >
+                    <?php if (!empty($att['cover_url'])): ?>
                       <img
-                        class="orma-project__image"
-                        src="<?= $file->url() ?>"
-                        alt="<?= $entry->alt()->or($entry->caption())->or($file->alt())->or($page->title())->esc() ?>"
+                        class="orma-project__image orma-project__pdf-cover"
+                        src="<?= esc($att['cover_url'], 'attr') ?>"
+                        alt="<?= esc($att['name'], 'attr') ?>"
                         loading="lazy"
+                        referrerpolicy="no-referrer"
                       >
+                    <?php else: ?>
+                      <span class="orma-project__pdf-fallback">
+                        <span class="orma-project__pdf-fallback-badge">PDF</span>
+                        <span class="orma-project__pdf-fallback-name"><?= esc($att['name']) ?></span>
+                      </span>
                     <?php endif ?>
-                  </div>
+                  </a>
                 </figure>
               </div>
             <?php endforeach ?>
-          </div>
-        </section>
-      <?php elseif ($coverFile): ?>
-        <section class="orma-section orma-project__media">
-          <div class="orma-grid">
-            <div class="orma-column" style="--span: 6">
-              <figure class="orma-project__figure">
-                <div class="orma-project__frame">
-                  <img
-                    class="orma-project__image"
-                    src="<?= $coverFile->url() ?>"
-                    alt="<?= $coverFile->alt()->or($page->title())->esc() ?>"
-                  >
-                </div>
-              </figure>
-            </div>
           </div>
         </section>
       <?php endif ?>
