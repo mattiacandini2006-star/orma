@@ -70,6 +70,20 @@
     const archiveMenuItem = event.target.closest('.orma-archive-menu__item');
     if (archiveMenuItem && (!event.relatedTarget || !archiveMenuItem.contains(event.relatedTarget))) {
       applyTextAccentColor(archiveMenuItem, '--archive-menu-color');
+      if (
+        archiveMenuItem.matches('.orma-archive-menu__bar .orma-archive-menu__item[data-filter]') &&
+        archiveMenuItem.dataset.selectedValue
+      ) {
+        const defaultLabel = archiveMenuItem.dataset.defaultLabel || archiveMenuItem.dataset.filter.toUpperCase();
+        if (!archiveMenuItem.dataset.hoverPreview) {
+          const currentWidth = Math.ceil(archiveMenuItem.getBoundingClientRect().width);
+          if (currentWidth > 0) {
+            archiveMenuItem.style.minWidth = `${currentWidth}px`;
+          }
+          archiveMenuItem.dataset.hoverPreview = 'true';
+        }
+        archiveMenuItem.textContent = defaultLabel;
+      }
     }
 
     const breadcrumbLink = event.target.closest('.site-breadcrumb__link');
@@ -107,6 +121,13 @@
     const archiveMenuItem = event.target.closest('.orma-archive-menu__item');
     if (archiveMenuItem && (!event.relatedTarget || !archiveMenuItem.contains(event.relatedTarget))) {
       clearTextAccentColor(archiveMenuItem, '--archive-menu-color');
+      if (archiveMenuItem.dataset.hoverPreview) {
+        delete archiveMenuItem.dataset.hoverPreview;
+        archiveMenuItem.style.removeProperty('min-width');
+        if (archiveMenuItem.dataset.selectedValue) {
+          archiveMenuItem.textContent = archiveMenuItem.dataset.selectedValue;
+        }
+      }
     }
 
     const breadcrumbLink = event.target.closest('.site-breadcrumb__link');
@@ -144,6 +165,13 @@
     document.querySelectorAll('.orma-archive-menu__item').forEach((el) => {
       if (!el.matches(':hover')) {
         clearTextAccentColor(el, '--archive-menu-color');
+        if (el.dataset.hoverPreview) {
+          delete el.dataset.hoverPreview;
+          el.style.removeProperty('min-width');
+          if (el.dataset.selectedValue) {
+            el.textContent = el.dataset.selectedValue;
+          }
+        }
       }
     });
     document.querySelectorAll('.site-breadcrumb__link').forEach((el) => {
@@ -1303,6 +1331,8 @@
   }
 
   function animateFilterLabelSwap(trigger, label, isSelected) {
+    delete trigger.dataset.hoverPreview;
+    trigger.style.removeProperty('min-width');
     trigger.textContent = label;
     trigger.classList.toggle('is-selected', isSelected);
     trigger.classList.remove('is-swapping');

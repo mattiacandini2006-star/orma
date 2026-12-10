@@ -1553,7 +1553,7 @@ h3,
 .orma-archive-menu__item:focus-visible,
 .orma-archive-menu__item:active,
 .orma-archive-menu__item.is-active,
-.orma-archive-menu__item.is-selected {
+.orma-archive-menu__sublist .orma-archive-menu__item.is-selected {
   --archive-menu-wght: 900;
   outline: none;
 }
