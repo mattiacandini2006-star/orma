@@ -1645,13 +1645,15 @@ body:has(.orma-archive-menu) .site-footer::before {
 }
 
 .site-footer__contacts {
-  grid-column: 8 / -1;
+  grid-column: 7 / -1;
   grid-row: 1;
   justify-self: stretch;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 32px;
+  padding-left: 48px;
+  padding-right: 10px;
 }
 
 .site-footer__orma-contact,
@@ -2166,6 +2168,8 @@ html.is-pdf-modal-open body {
     flex-direction: column;
     align-items: center;
     gap: 36px;
+    padding-left: 0;
+    padding-right: 0;
   }
 
   .orma-archive-menu__list {
