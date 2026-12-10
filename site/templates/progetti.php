@@ -47,12 +47,11 @@
       }
       $seenPdfUrls[$previewUrl] = true;
       $driveId = trim((string)($att['drive_id'] ?? ''));
-      $coverUrl = trim((string)($att['url'] ?? ''));
-      if ($coverUrl === '' && $driveId !== '') {
-        $coverUrl = 'https://drive.google.com/thumbnail?id=' . rawurlencode($driveId) . '&sz=w1600';
-      }
-      if ($coverUrl === '') {
-        $coverUrl = trim((string)($att['thumb'] ?? ''));
+      $coverUrl = '';
+      if ($driveId !== '') {
+        $coverUrl = url('orma-pdf-cover/' . rawurlencode($driveId) . '.jpg');
+      } else {
+        $coverUrl = trim((string)($att['url'] ?? $att['thumb'] ?? ''));
       }
       $pdfAttachments[] = [
         'name'         => trim((string)($att['name'] ?? '')) ?: 'Allegato PDF',
@@ -74,7 +73,7 @@
         'preview_url'  => $url,
         'view_url'     => $url,
         'download_url' => $url,
-        'cover_url'    => '',
+        'cover_url'    => url('orma-pdf-cover-local/' . $page->id() . '/' . rawurlencode($pdfFile->filename()) . '.jpg'),
       ];
     }
   ?>

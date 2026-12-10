@@ -746,6 +746,9 @@ class OrmaArchiveSheet
 						$fallbackName = count($attachments) === 0
 							? 'Allegato PDF'
 							: 'Allegato PDF ' . (count($attachments) + 1);
+						$coverUrl = function_exists('url')
+							? url('orma-pdf-cover/' . rawurlencode($driveId) . '.jpg')
+							: '/orma-pdf-cover/' . rawurlencode($driveId) . '.jpg';
 						$attachments[] = [
 							'type'         => 'pdf',
 							'name'         => $detectedName !== '' ? $detectedName : $fallbackName,
@@ -753,8 +756,8 @@ class OrmaArchiveSheet
 							'preview_url'  => 'https://drive.google.com/file/d/' . rawurlencode($driveId) . '/preview',
 							'view_url'     => 'https://drive.google.com/file/d/' . rawurlencode($driveId) . '/view',
 							'download_url' => 'https://drive.google.com/uc?export=download&id=' . rawurlencode($driveId),
-							'url'          => 'https://drive.google.com/thumbnail?id=' . rawurlencode($driveId) . '&sz=w1600',
-							'thumb'        => 'https://drive.google.com/thumbnail?id=' . rawurlencode($driveId) . '&sz=w800',
+							'url'          => $coverUrl,
+							'thumb'        => $coverUrl,
 						];
 					} else {
 						if (count($media) < 10) {
@@ -1164,5 +1167,274 @@ class OrmaArchiveSheet
 			'public'      => !$isLoginRedirect && $isImage,
 			'contentType' => $contentType,
 		];
+	}
+
+	/**
+	 * Scarica un PDF da Google Drive e genera (con cache su disco) la copertina JPEG della prima pagina.
+	 */
+	public static function getDrivePdfCover(string $driveId): ?string
+	{
+		if (!preg_match('/^[a-zA-Z0-9_-]{10,100}$/', $driveId)) {
+			return null;
+		}
+
+		$cacheDir = self::pdfCoverCacheDir();
+		$cachePath = $cacheDir . '/' . $driveId . '.jpg';
+
+		if (is_file($cachePath) && filesize($cachePath) > 0) {
+			return $cachePath;
+		}
+
+		if (!is_dir($cacheDir)) {
+			@mkdir($cacheDir, 0775, true);
+		}
+
+		$tmpPdf = $cacheDir . '/.tmp-' . $driveId . '-' . uniqid('', true) . '.pdf';
+		$tmpJpg = $cacheDir . '/.tmp-' . $driveId . '-' . uniqid('', true) . '.jpg';
+
+		try {
+			$downloadUrl = 'https://drive.google.com/uc?export=download&id=' . rawurlencode($driveId);
+			if (!self::downloadPdfFile($downloadUrl, $tmpPdf)) {
+				return null;
+			}
+
+			if (!self::renderPdfFirstPageToJpeg($tmpPdf, $tmpJpg)) {
+				return null;
+			}
+
+			if (!is_file($tmpJpg) || filesize($tmpJpg) === 0) {
+				return null;
+			}
+
+			if (!@rename($tmpJpg, $cachePath)) {
+				@copy($tmpJpg, $cachePath);
+			}
+
+			return (is_file($cachePath) && filesize($cachePath) > 0) ? $cachePath : null;
+		} finally {
+			if (is_file($tmpPdf)) {
+				@unlink($tmpPdf);
+			}
+			if (is_file($tmpJpg)) {
+				@unlink($tmpJpg);
+			}
+		}
+	}
+
+	/**
+	 * Genera (con cache su disco) la copertina JPEG della prima pagina di un PDF locale.
+	 */
+	public static function getLocalPdfCover(string $pdfPath): ?string
+	{
+		if (!is_file($pdfPath) || !is_readable($pdfPath)) {
+			return null;
+		}
+
+		$cacheDir = self::pdfCoverCacheDir();
+		$hash = md5($pdfPath . '|' . (string)@filemtime($pdfPath));
+		$cachePath = $cacheDir . '/local-' . $hash . '.jpg';
+
+		if (is_file($cachePath) && filesize($cachePath) > 0) {
+			return $cachePath;
+		}
+
+		if (!is_dir($cacheDir)) {
+			@mkdir($cacheDir, 0775, true);
+		}
+
+		$tmpJpg = $cacheDir . '/.tmp-local-' . $hash . '-' . uniqid('', true) . '.jpg';
+
+		try {
+			if (!self::renderPdfFirstPageToJpeg($pdfPath, $tmpJpg)) {
+				return null;
+			}
+
+			if (!is_file($tmpJpg) || filesize($tmpJpg) === 0) {
+				return null;
+			}
+
+			if (!@rename($tmpJpg, $cachePath)) {
+				@copy($tmpJpg, $cachePath);
+			}
+
+			return (is_file($cachePath) && filesize($cachePath) > 0) ? $cachePath : null;
+		} finally {
+			if (is_file($tmpJpg)) {
+				@unlink($tmpJpg);
+			}
+		}
+	}
+
+	private static function pdfCoverCacheDir(): string
+	{
+		$root = function_exists('kirby')
+			? kirby()->root('cache')
+			: dirname(__DIR__, 2) . '/cache';
+
+		return rtrim($root, '/') . '/orma-pdf-covers';
+	}
+
+	/**
+	 * Scarica un PDF da URL (gestendo redirect e eventuale pagina conferma Google Drive) e verifica l'header %PDF-.
+	 */
+	private static function downloadPdfFile(string $url, string $destPath): bool
+	{
+		if (!function_exists('curl_init')) {
+			return false;
+		}
+
+		$fp = @fopen($destPath, 'wb');
+		if ($fp === false) {
+			return false;
+		}
+
+		$ch = curl_init($url);
+		curl_setopt_array($ch, [
+			CURLOPT_FILE           => $fp,
+			CURLOPT_FOLLOWLOCATION => true,
+			CURLOPT_MAXREDIRS      => 8,
+			CURLOPT_TIMEOUT        => 45,
+			CURLOPT_CONNECTTIMEOUT => 10,
+			CURLOPT_USERAGENT      => 'Orma-Kirby-Archive/1.0',
+		]);
+		$ok = curl_exec($ch);
+		$status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+		fclose($fp);
+
+		if ($ok === false || $status >= 400 || !is_file($destPath) || filesize($destPath) < 16) {
+			return false;
+		}
+
+		$head = (string)@file_get_contents($destPath, false, null, 0, 16);
+		if (str_starts_with(ltrim($head), '%PDF-')) {
+			return true;
+		}
+
+		// Se Google Drive ha restituito la pagina HTML di conferma per file grandi, estrae il link diretto
+		if (filesize($destPath) < 512 * 1024) {
+			$html = (string)@file_get_contents($destPath);
+			if (preg_match('/action="(https:\/\/drive\.usercontent\.google\.com\/download[^"]*)"/i', $html, $actionMatch)) {
+				$confirmUrl = html_entity_decode($actionMatch[1], ENT_QUOTES, 'UTF-8');
+				$params = [];
+				if (preg_match_all('/<input[^>]+type="hidden"[^>]+name="([^"]+)"[^>]+value="([^"]*)"/i', $html, $inputs, PREG_SET_ORDER)) {
+					foreach ($inputs as $inp) {
+						$params[$inp[1]] = html_entity_decode($inp[2], ENT_QUOTES, 'UTF-8');
+					}
+				}
+				if (!empty($params)) {
+					$sep = str_contains($confirmUrl, '?') ? '&' : '?';
+					$confirmUrl .= $sep . http_build_query($params);
+				}
+
+				$fp2 = @fopen($destPath, 'wb');
+				if ($fp2 !== false) {
+					$ch2 = curl_init($confirmUrl);
+					curl_setopt_array($ch2, [
+						CURLOPT_FILE           => $fp2,
+						CURLOPT_FOLLOWLOCATION => true,
+						CURLOPT_MAXREDIRS      => 8,
+						CURLOPT_TIMEOUT        => 45,
+						CURLOPT_CONNECTTIMEOUT => 10,
+						CURLOPT_USERAGENT      => 'Orma-Kirby-Archive/1.0',
+					]);
+					$ok2 = curl_exec($ch2);
+					$status2 = (int)curl_getinfo($ch2, CURLINFO_HTTP_CODE);
+					fclose($fp2);
+
+					if ($ok2 !== false && $status2 < 400 && is_file($destPath) && filesize($destPath) >= 16) {
+						$head2 = (string)@file_get_contents($destPath, false, null, 0, 16);
+						if (str_starts_with(ltrim($head2), '%PDF-')) {
+							return true;
+						}
+					}
+				}
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Renderizza la prima pagina di un PDF in un'immagine JPEG (max 1600px).
+	 */
+	public static function renderPdfFirstPageToJpeg(string $pdfPath, string $outputJpgPath): bool
+	{
+		if (!is_file($pdfPath) || filesize($pdfPath) < 16) {
+			return false;
+		}
+
+		// 1. macOS sips
+		if (is_executable('/usr/bin/sips') && function_exists('exec')) {
+			$cmd = '/usr/bin/sips -s format jpeg -s formatOptions 88 -Z 1600 '
+				. escapeshellarg($pdfPath)
+				. ' --out '
+				. escapeshellarg($outputJpgPath)
+				. ' 2>/dev/null';
+			$out = [];
+			$code = 1;
+			@exec($cmd, $out, $code);
+			if ($code === 0 && is_file($outputJpgPath) && filesize($outputJpgPath) > 0) {
+				return true;
+			}
+		}
+
+		// 2. Linux/macOS pdftoppm (poppler-utils)
+		if (function_exists('exec')) {
+			$pdftoppm = trim((string)@shell_exec('command -v pdftoppm 2>/dev/null'));
+			if ($pdftoppm !== '') {
+				$prefix = $outputJpgPath . '.page';
+				$cmd = escapeshellcmd($pdftoppm)
+					. ' -jpeg -jpegopt quality=88 -f 1 -l 1 -singlefile -scale-to 1600 '
+					. escapeshellarg($pdfPath)
+					. ' '
+					. escapeshellarg($prefix)
+					. ' 2>/dev/null';
+				$out = [];
+				$code = 1;
+				@exec($cmd, $out, $code);
+				if ($code === 0 && is_file($prefix . '.jpg') && filesize($prefix . '.jpg') > 0) {
+					@rename($prefix . '.jpg', $outputJpgPath);
+					return is_file($outputJpgPath) && filesize($outputJpgPath) > 0;
+				}
+			}
+
+			// 3. Ghostscript
+			$gs = trim((string)@shell_exec('command -v gs 2>/dev/null'));
+			if ($gs !== '') {
+				$cmd = escapeshellcmd($gs)
+					. ' -dSAFER -dBATCH -dNOPAUSE -sDEVICE=jpeg -dJPEGQ=88 -r150 -dFirstPage=1 -dLastPage=1 -sOutputFile='
+					. escapeshellarg($outputJpgPath)
+					. ' '
+					. escapeshellarg($pdfPath)
+					. ' 2>/dev/null';
+				$out = [];
+				$code = 1;
+				@exec($cmd, $out, $code);
+				if ($code === 0 && is_file($outputJpgPath) && filesize($outputJpgPath) > 0) {
+					return true;
+				}
+			}
+		}
+
+		// 4. PHP Imagick
+		if (class_exists(\Imagick::class)) {
+			try {
+				$im = new \Imagick();
+				$im->setResolution(150, 150);
+				$im->readImage($pdfPath . '[0]');
+				$im->setImageBackgroundColor('white');
+				$im = $im->mergeImageLayers(\Imagick::LAYERMETHOD_FLATTEN);
+				$im->setImageFormat('jpeg');
+				$im->setImageCompressionQuality(88);
+				$im->thumbnailImage(1600, 1600, true);
+				$im->writeImage($outputJpgPath);
+				$im->clear();
+				return is_file($outputJpgPath) && filesize($outputJpgPath) > 0;
+			} catch (\Throwable $e) {
+				// fallback below
+			}
+		}
+
+		return false;
 	}
 }

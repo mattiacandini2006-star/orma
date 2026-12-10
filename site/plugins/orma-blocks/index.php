@@ -5,6 +5,7 @@ require_once __DIR__ . '/OrmaArchiveSheet.php';
 use Kirby\Cms\Page;
 use Kirby\Cms\Pages;
 use Kirby\Form\Field\DisplayField;
+use Kirby\Http\Response;
 
 class OrmaNavigatorPreviewField extends DisplayField
 {
@@ -155,6 +156,61 @@ Kirby::plugin('orma/blocks', [
 	'fields' => [
 		'orma-navigator-preview' => OrmaNavigatorPreviewField::class,
 		'orma-sheet-status'      => OrmaSheetStatusField::class,
+	],
+	'routes' => [
+		[
+			'pattern' => 'orma-pdf-cover/(:any).jpg',
+			'method'  => 'GET|HEAD',
+			'action'  => function (string $driveId) {
+				$jpgPath = OrmaArchiveSheet::getDrivePdfCover($driveId);
+				if ($jpgPath === null || !is_file($jpgPath)) {
+					return new Response('PDF cover not available', 'text/plain', 404);
+				}
+
+				return new Response(
+					(string)file_get_contents($jpgPath),
+					'image/jpeg',
+					200,
+					[
+						'Cache-Control' => 'public, max-age=2592000',
+					]
+				);
+			},
+		],
+		[
+			'pattern' => 'orma-pdf-cover-local/(:all)',
+			'method'  => 'GET|HEAD',
+			'action'  => function (string $path) {
+				$path = preg_replace('/\.jpg$/i', '', $path) ?? $path;
+				$lastSlash = strrpos($path, '/');
+				if ($lastSlash === false) {
+					return new Response('Not found', 'text/plain', 404);
+				}
+
+				$pageId = substr($path, 0, $lastSlash);
+				$filename = rawurldecode(substr($path, $lastSlash + 1));
+				$page = kirby()->page($pageId);
+				$file = $page ? $page->file($filename) : null;
+
+				if (!$file || strtolower($file->extension()) !== 'pdf') {
+					return new Response('Not found', 'text/plain', 404);
+				}
+
+				$jpgPath = OrmaArchiveSheet::getLocalPdfCover($file->root());
+				if ($jpgPath === null || !is_file($jpgPath)) {
+					return new Response('PDF cover not available', 'text/plain', 404);
+				}
+
+				return new Response(
+					(string)file_get_contents($jpgPath),
+					'image/jpeg',
+					200,
+					[
+						'Cache-Control' => 'public, max-age=2592000',
+					]
+				);
+			},
+		],
 	],
 	'api' => [
 		'routes' => [
