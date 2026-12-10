@@ -468,7 +468,7 @@ body:has(.site-main[data-page='libreria'] .orma-section--dark:last-child) .site-
   width: calc(60% - var(--grid-gutter) * 0.4);
 }
 
-.site-main[data-page='about'] .orma-section--light .orma-heading--h2 {
+.site-main[data-page='about'] .orma-section--light .orma-heading {
   font-size: 64px;
   line-height: 1;
   text-transform: uppercase;
@@ -476,7 +476,7 @@ body:has(.site-main[data-page='libreria'] .orma-section--dark:last-child) .site-
   margin-bottom: 0;
 }
 
-.site-main[data-page='about'] .orma-section--light:has(> .orma-grid > .orma-column:nth-child(2):last-child) .orma-heading--h2 {
+.site-main[data-page='about'] .orma-section--light:has(> .orma-grid > .orma-column:nth-child(2):last-child) .orma-heading {
   min-height: 2em;
 }
 
@@ -492,9 +492,48 @@ body:has(.site-main[data-page='libreria'] .orma-section--dark:last-child) .site-
 
 .site-main[data-page='about'] .orma-section--light:has(> .orma-grid > .orma-column:only-child > .orma-image) {
   padding: 0;
-  height: clamp(320px, 32vw, 480px);
+  margin-top: 60px;
+  margin-bottom: 60px;
+  height: clamp(320px, 34vw, 500px);
   position: relative;
   overflow: hidden;
+}
+
+.site-main[data-page='about'] .orma-section--light:has(> .orma-grid > .orma-column:only-child > .orma-image)::before,
+.site-main[data-page='about'] .orma-section--light:has(> .orma-grid > .orma-column:only-child > .orma-image)::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 51px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.site-main[data-page='about'] .orma-section--light:has(> .orma-grid > .orma-column:only-child > .orma-image)::before {
+  top: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 1) 0%,
+    rgba(255, 255, 255, 0.96) 22%,
+    rgba(255, 255, 255, 0.72) 43%,
+    rgba(255, 255, 255, 0.35) 65%,
+    rgba(255, 255, 255, 0.1) 83%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+.site-main[data-page='about'] .orma-section--light:has(> .orma-grid > .orma-column:only-child > .orma-image)::after {
+  bottom: 0;
+  background: linear-gradient(
+    to top,
+    rgba(255, 255, 255, 1) 0%,
+    rgba(255, 255, 255, 0.96) 22%,
+    rgba(255, 255, 255, 0.72) 43%,
+    rgba(255, 255, 255, 0.35) 65%,
+    rgba(255, 255, 255, 0.1) 83%,
+    rgba(255, 255, 255, 0) 100%
+  );
 }
 
 .site-main[data-page='about'] .orma-section--light:has(> .orma-grid > .orma-column:only-child > .orma-image) .orma-grid,
@@ -2151,7 +2190,7 @@ html.is-pdf-modal-open body {
     width: 100%;
   }
 
-  .site-main[data-page='about'] .orma-section--light .orma-heading--h2 {
+  .site-main[data-page='about'] .orma-section--light .orma-heading {
     font-size: clamp(2rem, 9vw, 3rem);
     min-height: 0;
   }
