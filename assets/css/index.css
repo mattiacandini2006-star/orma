@@ -1801,7 +1801,7 @@ body:has(.orma-archive-menu) .site-footer::before {
   font-family: var(--font-body);
   font-weight: 400;
   font-variation-settings: 'wght' 400;
-  font-size: 48px;
+  font-size: 32px;
   line-height: 1.05;
   color: var(--color-white);
 }
