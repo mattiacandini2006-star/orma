@@ -326,6 +326,7 @@
                           </span>
                         <?php endif ?>
                         <canvas class="orma-pdf-viewer__canvas" hidden></canvas>
+                        <span class="orma-pdf-viewer__open-cta" aria-hidden="true">APRI</span>
                       </a>
                       <button
                         type="button"

@@ -2099,6 +2099,50 @@ body:has(.orma-archive-menu) .site-footer::before {
   display: none;
 }
 
+.orma-pdf-viewer__open-cta {
+  --cta-wght: 400;
+  --cta-bg: var(--color-black);
+  --cta-color: var(--color-white);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 24px;
+  background-color: var(--cta-bg);
+  color: var(--cta-color);
+  font-family: var(--font-body);
+  font-weight: var(--cta-wght);
+  font-variation-settings: 'wght' var(--cta-wght);
+  font-size: 15px;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  border-radius: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.2s ease,
+    --cta-wght 0.48s cubic-bezier(0.25, 0.1, 0.25, 1),
+    background-color 0.35s cubic-bezier(0.25, 0.1, 0.25, 1),
+    color 0.35s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+.orma-pdf-viewer__stage:not(:has(.orma-pdf-viewer__arrow:hover)) .orma-pdf-viewer__link:hover .orma-pdf-viewer__open-cta,
+.orma-pdf-viewer__link:focus-visible .orma-pdf-viewer__open-cta {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.orma-pdf-viewer__open-cta:hover,
+.orma-pdf-viewer__open-cta:active {
+  --cta-wght: 900;
+}
+
 .orma-pdf-viewer__arrow {
   --cta-wght: 400;
   --cta-bg: var(--color-black);

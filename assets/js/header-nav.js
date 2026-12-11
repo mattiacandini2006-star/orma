@@ -1,6 +1,6 @@
 (() => {
   const CTA_COLORS = ['#3D4DF3', '#F84A25', '#FFE733'];
-  const CTA_SELECTOR = '.orma-button, .orma-pdf-viewer__arrow';
+  const CTA_SELECTOR = '.orma-button, .orma-pdf-viewer__arrow, .orma-pdf-viewer__open-cta';
   const ENABLE_CTA_OIL_STAIN = false;
   let activeController = null;
   let activeWipe = null;
