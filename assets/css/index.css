@@ -68,6 +68,7 @@
   --font-body: 'ABC Monument Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-display: 'ABC Maxi Round', -apple-system, BlinkMacSystemFont, sans-serif;
   --header-height: 80px;
+  --cta-height: 40px;
   --page-padding: 40px;
   --grid-gutter: 20px;
   --orma-fade-shadow: 0 0 25px 25px var(--color-black);
@@ -703,7 +704,7 @@ body:has(.site-main[data-page='home'] .orma-section--dark + .orma-section--light
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 40px;
+  height: var(--cta-height);
   width: calc((100% - var(--grid-gutter)) / 2);
   background-color: var(--cta-bg);
   color: var(--cta-color);
@@ -1931,8 +1932,8 @@ body:has(.orma-archive-menu) .site-footer::before {
 
 .orma-video-player__controls {
   width: 100%;
-  height: 40px;
-  flex: 0 0 40px;
+  height: var(--cta-height);
+  flex: 0 0 var(--cta-height);
   background-color: var(--color-black);
   color: var(--color-white);
   font-family: var(--font-body);
@@ -2112,7 +2113,7 @@ body:has(.orma-archive-menu) .site-footer::before {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 40px;
+  height: var(--cta-height);
   width: 96px;
   padding: 0;
   background-color: var(--cta-bg);
@@ -2163,8 +2164,8 @@ body:has(.orma-archive-menu) .site-footer::before {
   border-radius: 0;
   margin: 0;
   padding: 0;
-  width: 40px;
-  height: 40px;
+  width: var(--cta-height);
+  height: var(--cta-height);
   background-color: var(--cta-bg);
   color: var(--cta-color);
   font-family: var(--font-body);
