@@ -302,12 +302,6 @@
                     data-orma-pdf-viewer
                     data-pdf-url="<?= esc((string)($att['pdf_url'] ?? ''), 'attr') ?>"
                   >
-                    <button
-                      type="button"
-                      class="orma-pdf-viewer__arrow orma-pdf-viewer__arrow--prev"
-                      data-pdf-prev
-                      aria-label="Pagina precedente"
-                    >&gt;</button>
                     <div class="orma-pdf-viewer__stage">
                       <a
                         class="orma-pdf-viewer__link orma-project__pdf-link"
@@ -319,7 +313,7 @@
                       >
                         <?php if (!empty($att['cover_url'])): ?>
                           <img
-                            class="orma-project__image orma-project__pdf-cover orma-pdf-viewer__cover"
+                            class="orma-pdf-viewer__cover"
                             src="<?= esc($att['cover_url'], 'attr') ?>"
                             alt="<?= esc($att['name'], 'attr') ?>"
                             loading="lazy"
@@ -333,13 +327,19 @@
                         <?php endif ?>
                         <canvas class="orma-pdf-viewer__canvas" hidden></canvas>
                       </a>
+                      <button
+                        type="button"
+                        class="orma-pdf-viewer__arrow orma-pdf-viewer__arrow--prev"
+                        data-pdf-prev
+                        aria-label="Pagina precedente"
+                      >&lt;</button>
+                      <button
+                        type="button"
+                        class="orma-pdf-viewer__arrow orma-pdf-viewer__arrow--next"
+                        data-pdf-next
+                        aria-label="Pagina successiva"
+                      >&gt;</button>
                     </div>
-                    <button
-                      type="button"
-                      class="orma-pdf-viewer__arrow orma-pdf-viewer__arrow--next"
-                      data-pdf-next
-                      aria-label="Pagina successiva"
-                    >&lt;</button>
                   </div>
                 </figure>
               </div>

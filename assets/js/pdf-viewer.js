@@ -1,6 +1,8 @@
 (() => {
   const PDFJS_CDN = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
   const PDFJS_WORKER_CDN = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+  const SLIDE_DURATION_MS = 340;
+  const SLIDE_EASING = 'cubic-bezier(0.25, 0.1, 0.25, 1)';
 
   let pdfjsPromise = null;
 
@@ -47,19 +49,72 @@
     const prevBtn = viewer.querySelector('[data-pdf-prev]');
     const nextBtn = viewer.querySelector('[data-pdf-next]');
     const stage = viewer.querySelector('.orma-pdf-viewer__stage');
+    const link = viewer.querySelector('.orma-pdf-viewer__link');
     const coverImg = viewer.querySelector('.orma-pdf-viewer__cover');
     const fallbackEl = viewer.querySelector('.orma-project__pdf-fallback');
     const canvas = viewer.querySelector('.orma-pdf-viewer__canvas');
 
-    if (!pdfUrl || !canvas || !stage) return;
+    if (!pdfUrl || !canvas || !stage || !link) return;
 
     let pdfDoc = null;
     let docPromise = null;
     let currentPage = 1;
     let numPages = 0;
+    let aspectRatio = null;
     let isRendering = false;
-    let pendingPage = null;
+    let pendingRequest = null;
     let activeRenderTask = null;
+    let activeGhost = null;
+    let slideTimer = null;
+
+    const clearSlideArtifacts = () => {
+      if (slideTimer) {
+        window.clearTimeout(slideTimer);
+        slideTimer = null;
+      }
+      if (activeGhost && activeGhost.parentNode) {
+        activeGhost.parentNode.removeChild(activeGhost);
+      }
+      activeGhost = null;
+      canvas.style.transition = '';
+      canvas.style.transform = '';
+    };
+
+    const syncStageSize = () => {
+      const frameW = viewer.clientWidth;
+      const frameH = viewer.clientHeight;
+      if (!frameW || !frameH || !aspectRatio || !Number.isFinite(aspectRatio) || aspectRatio <= 0) {
+        return;
+      }
+
+      let targetW;
+      let targetH;
+      if (aspectRatio >= frameW / frameH) {
+        targetW = frameW;
+        targetH = frameW / aspectRatio;
+      } else {
+        targetH = frameH;
+        targetW = frameH * aspectRatio;
+      }
+
+      stage.style.width = `${Math.max(1, Math.round(targetW))}px`;
+      stage.style.height = `${Math.max(1, Math.round(targetH))}px`;
+    };
+
+    const syncCoverAspectRatio = () => {
+      if (coverImg && coverImg.naturalWidth > 0 && coverImg.naturalHeight > 0) {
+        aspectRatio = coverImg.naturalWidth / coverImg.naturalHeight;
+        syncStageSize();
+      }
+    };
+
+    if (coverImg) {
+      if (coverImg.complete) {
+        syncCoverAspectRatio();
+      } else {
+        coverImg.addEventListener('load', syncCoverAspectRatio, { once: true });
+      }
+    }
 
     const updateButtons = () => {
       if (prevBtn) {
@@ -109,12 +164,35 @@
       return docPromise;
     };
 
-    const renderPage = (pageNum) => {
+    const createOutgoingGhost = () => {
+      if (!canvas.hidden && canvas.width > 0 && canvas.height > 0) {
+        const ghostCanvas = document.createElement('canvas');
+        ghostCanvas.className = 'orma-pdf-viewer__ghost';
+        ghostCanvas.width = canvas.width;
+        ghostCanvas.height = canvas.height;
+        const gctx = ghostCanvas.getContext('2d', { alpha: false });
+        if (gctx) {
+          gctx.drawImage(canvas, 0, 0);
+          return ghostCanvas;
+        }
+      }
+
+      if (coverImg && !coverImg.hidden && coverImg.complete && coverImg.naturalWidth > 0) {
+        const ghostImg = coverImg.cloneNode(false);
+        ghostImg.className = 'orma-pdf-viewer__ghost';
+        ghostImg.removeAttribute('loading');
+        return ghostImg;
+      }
+
+      return null;
+    };
+
+    const renderPage = (pageNum, direction = 0) => {
       if (!pdfDoc) return;
 
       const target = Math.min(numPages, Math.max(1, pageNum));
       if (isRendering) {
-        pendingPage = target;
+        pendingRequest = { pageNum: target, direction };
         if (activeRenderTask && typeof activeRenderTask.cancel === 'function') {
           try {
             activeRenderTask.cancel();
@@ -127,40 +205,54 @@
       currentPage = target;
       updateButtons();
 
+      const shouldAnimate = direction !== 0;
+      const ghost = shouldAnimate ? createOutgoingGhost() : null;
+
       pdfDoc
         .getPage(target)
         .then((page) => {
           const baseViewport = page.getViewport({ scale: 1 });
-          const stageW = stage.clientWidth || 600;
-          const stageH = stage.clientHeight || 600;
+          aspectRatio = baseViewport.width / baseViewport.height;
+          syncStageSize();
+
+          const stageW = stage.clientWidth || viewer.clientWidth || 600;
+          const stageH = stage.clientHeight || viewer.clientHeight || 600;
           const fitScale = Math.min(stageW / baseViewport.width, stageH / baseViewport.height);
           const dpr = Math.min(window.devicePixelRatio || 1, 2);
           const renderScale = Math.max(0.5, fitScale * dpr);
           const viewport = page.getViewport({ scale: renderScale });
 
-          canvas.width = Math.max(1, Math.floor(viewport.width));
-          canvas.height = Math.max(1, Math.floor(viewport.height));
-          canvas.style.width = `${Math.round(baseViewport.width * fitScale)}px`;
-          canvas.style.height = `${Math.round(baseViewport.height * fitScale)}px`;
+          const offscreen = document.createElement('canvas');
+          offscreen.width = Math.max(1, Math.floor(viewport.width));
+          offscreen.height = Math.max(1, Math.floor(viewport.height));
 
-          const ctx = canvas.getContext('2d', { alpha: false });
-          if (!ctx) {
+          const offCtx = offscreen.getContext('2d', { alpha: false });
+          if (!offCtx) {
             throw new Error('2D context unavailable');
           }
 
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          offCtx.fillStyle = '#ffffff';
+          offCtx.fillRect(0, 0, offscreen.width, offscreen.height);
 
           activeRenderTask = page.render({
-            canvasContext: ctx,
+            canvasContext: offCtx,
             viewport,
           });
 
-          return activeRenderTask.promise;
+          return activeRenderTask.promise.then(() => offscreen);
         })
-        .then(() => {
+        .then((offscreen) => {
           activeRenderTask = null;
           isRendering = false;
+          clearSlideArtifacts();
+
+          canvas.width = offscreen.width;
+          canvas.height = offscreen.height;
+          const ctx = canvas.getContext('2d', { alpha: false });
+          if (ctx) {
+            ctx.drawImage(offscreen, 0, 0);
+          }
+
           if (coverImg) {
             coverImg.hidden = true;
           }
@@ -169,23 +261,49 @@
           }
           canvas.hidden = false;
 
-          if (pendingPage !== null && pendingPage !== currentPage) {
-            const next = pendingPage;
-            pendingPage = null;
-            renderPage(next);
+          if (shouldAnimate && ghost) {
+            const incomingFrom = direction > 0 ? '100%' : '-100%';
+            const outgoingTo = direction > 0 ? '-100%' : '100%';
+
+            ghost.style.transition = 'none';
+            ghost.style.transform = 'translateX(0)';
+            link.appendChild(ghost);
+            activeGhost = ghost;
+
+            canvas.style.transition = 'none';
+            canvas.style.transform = `translateX(${incomingFrom})`;
+
+            // Forza il reflow prima di avviare la transizione di scorrimento
+            void canvas.offsetWidth;
+
+            const transitionValue = `transform ${SLIDE_DURATION_MS}ms ${SLIDE_EASING}`;
+            ghost.style.transition = transitionValue;
+            canvas.style.transition = transitionValue;
+            ghost.style.transform = `translateX(${outgoingTo})`;
+            canvas.style.transform = 'translateX(0)';
+
+            slideTimer = window.setTimeout(() => {
+              clearSlideArtifacts();
+            }, SLIDE_DURATION_MS + 40);
+          }
+
+          if (pendingRequest !== null && pendingRequest.pageNum !== currentPage) {
+            const nextReq = pendingRequest;
+            pendingRequest = null;
+            renderPage(nextReq.pageNum, nextReq.direction);
           } else {
-            pendingPage = null;
+            pendingRequest = null;
           }
         })
         .catch((err) => {
           activeRenderTask = null;
           isRendering = false;
-          if (err && err.name === 'RenderingCancelledException' && pendingPage !== null) {
-            const next = pendingPage;
-            pendingPage = null;
-            renderPage(next);
+          if (err && err.name === 'RenderingCancelledException' && pendingRequest !== null) {
+            const nextReq = pendingRequest;
+            pendingRequest = null;
+            renderPage(nextReq.pageNum, nextReq.direction);
           } else {
-            pendingPage = null;
+            pendingRequest = null;
           }
         });
     };
@@ -195,7 +313,8 @@
         if (!doc) return;
         const target = Math.min(numPages, Math.max(1, currentPage + delta));
         if (target !== currentPage || canvas.hidden) {
-          renderPage(target);
+          const dir = target > currentPage ? 1 : (target < currentPage ? -1 : delta);
+          renderPage(target, dir);
         }
       });
     };
@@ -241,13 +360,17 @@
 
     if (typeof ResizeObserver !== 'undefined') {
       const observer = new ResizeObserver(() => {
+        syncStageSize();
         if (pdfDoc && !canvas.hidden && !isRendering) {
-          renderPage(currentPage);
+          renderPage(currentPage, 0);
         }
       });
-      observer.observe(stage);
+      observer.observe(viewer);
+    } else {
+      window.addEventListener('resize', syncStageSize);
     }
 
+    syncStageSize();
     updateButtons();
   };
 
