@@ -1210,8 +1210,8 @@ h3,
 /* Risma Event Detail Page */
 .site-main[data-parent='risma'] .orma-page-opening {
   height: auto;
-  min-height: 400px;
-  padding: calc(var(--header-height) + 140px) var(--page-padding) 95px;
+  min-height: 360px;
+  padding: calc(var(--header-height) + 140px) var(--page-padding) 50px;
 }
 
 .site-main[data-parent='risma'] .orma-section:has(.orma-page-opening) + .orma-section:has(.orma-large-text, .orma-text) {
