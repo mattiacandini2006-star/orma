@@ -62,6 +62,12 @@
   initial-value: 400;
 }
 
+@property --video-ctrl-wght {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 400;
+}
+
 :root {
   --color-black: #333333;
   --color-white: #ffffff;
@@ -1931,6 +1937,7 @@ body:has(.orma-archive-menu) .site-footer::before {
 }
 
 .orma-video-player__controls {
+  position: relative;
   width: 100%;
   height: var(--cta-height);
   flex: 0 0 var(--cta-height);
@@ -1943,61 +1950,116 @@ body:has(.orma-archive-menu) .site-footer::before {
   line-height: 1;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 20px;
   padding: 0 14px;
   border-radius: 0;
   user-select: none;
+  overflow: visible;
 }
 
 .orma-video-player--compact .orma-video-player__controls {
-  gap: 10px;
+  gap: 20px;
   padding: 0 10px;
 }
 
 .orma-video-player__btn {
+  --video-ctrl-wght: 400;
   appearance: none;
   border: 0;
   margin: 0;
   padding: 0;
   background: transparent;
-  color: var(--color-white);
+  color: var(--video-ctrl-color, var(--color-white));
   font-family: var(--font-body);
-  font-weight: 400;
-  font-variation-settings: 'wght' 400;
+  font-weight: var(--video-ctrl-wght);
+  font-variation-settings: 'wght' var(--video-ctrl-wght);
   font-size: 15px;
   line-height: 1;
+  text-transform: uppercase;
   white-space: nowrap;
   cursor: pointer;
   flex: 0 0 auto;
-  transition: opacity 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    --video-ctrl-wght 0.48s cubic-bezier(0.25, 0.1, 0.25, 1),
+    color 0.35s cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
 .orma-video-player__btn:hover,
-.orma-video-player__btn:focus-visible {
-  opacity: 0.65;
+.orma-video-player__btn:focus-visible,
+.orma-video-player__btn:active {
+  --video-ctrl-wght: 900;
   outline: none;
 }
 
+.orma-video-player__fullscreen {
+  margin-left: auto;
+}
+
+.orma-video-player__icon {
+  display: block;
+  width: 14px;
+  height: 14px;
+  overflow: visible;
+}
+
+.orma-video-player__icon path {
+  stroke-width: 1.4;
+  transition: stroke-width 0.48s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+.orma-video-player__fullscreen:hover .orma-video-player__icon path,
+.orma-video-player__fullscreen:focus-visible .orma-video-player__icon path,
+.orma-video-player__fullscreen:active .orma-video-player__icon path {
+  stroke-width: 2.6;
+}
+
+.orma-video-player__icon--collapse {
+  display: none;
+}
+
+.orma-video-player.is-fullscreen .orma-video-player__icon--expand {
+  display: none;
+}
+
+.orma-video-player.is-fullscreen .orma-video-player__icon--collapse {
+  display: block;
+}
+
 .orma-video-player__progress {
-  flex: 1 1 auto;
-  min-width: 24px;
-  height: 24px;
+  position: absolute;
+  top: -8px;
+  left: 0;
+  right: 0;
+  height: 16px;
   display: flex;
   align-items: center;
   cursor: pointer;
   touch-action: none;
+  z-index: 3;
 }
 
 .orma-video-player__progress:focus-visible {
-  outline: 1px solid var(--color-white);
-  outline-offset: 2px;
+  outline: none;
 }
 
 .orma-video-player__progress-track {
   position: relative;
   width: 100%;
   height: 2px;
-  background-color: rgba(255, 255, 255, 0.3);
+  background-color: rgba(255, 255, 255, 0.25);
+  transition:
+    height 0.2s ease,
+    background-color 0.25s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+.orma-video-player__progress:hover .orma-video-player__progress-track,
+.orma-video-player__progress:focus-visible .orma-video-player__progress-track,
+.orma-video-player__progress.is-scrubbing .orma-video-player__progress-track {
+  height: 3px;
+  background-color: color-mix(in srgb, var(--video-progress-accent, #ffffff) 40%, transparent);
 }
 
 .orma-video-player__progress-fill {
@@ -2005,8 +2067,39 @@ body:has(.orma-archive-menu) .site-footer::before {
   top: 0;
   left: 0;
   bottom: 0;
-  width: 0%;
+  width: var(--video-progress, 0%);
   background-color: var(--color-white);
+  transition: background-color 0.25s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+.orma-video-player__progress:hover .orma-video-player__progress-fill,
+.orma-video-player__progress:focus-visible .orma-video-player__progress-fill,
+.orma-video-player__progress.is-scrubbing .orma-video-player__progress-fill {
+  background-color: var(--video-progress-accent, var(--color-white));
+}
+
+.orma-video-player__progress-thumb {
+  position: absolute;
+  top: 50%;
+  left: var(--video-progress, 0%);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--video-progress-accent, var(--color-white));
+  transform: translate(calc(-1 * var(--video-progress, 0%)), -50%) scale(0);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.2s cubic-bezier(0.25, 0.1, 0.25, 1),
+    opacity 0.2s cubic-bezier(0.25, 0.1, 0.25, 1),
+    background-color 0.25s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+.orma-video-player__progress:hover .orma-video-player__progress-thumb,
+.orma-video-player__progress:focus-visible .orma-video-player__progress-thumb,
+.orma-video-player__progress.is-scrubbing .orma-video-player__progress-thumb {
+  opacity: 1;
+  transform: translate(calc(-1 * var(--video-progress, 0%)), -50%) scale(1);
 }
 
 .orma-video-player__time {

@@ -1,4 +1,13 @@
 (() => {
+  const ACCENT_COLORS = ['#3D4DF3', '#F84A25', '#FFE733'];
+
+  const pickAccentColor = (prevColor) => {
+    const pool = prevColor
+      ? ACCENT_COLORS.filter((c) => c !== prevColor)
+      : ACCENT_COLORS;
+    return pool[Math.floor(Math.random() * pool.length)];
+  };
+
   const formatTime = (seconds) => {
     if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
     const total = Math.floor(seconds);
@@ -26,7 +35,6 @@
     const progressEl = player.querySelector('[data-video-progress]');
     const fillEl = player.querySelector('[data-video-fill]');
     const timeEl = player.querySelector('[data-video-time]');
-    const muteBtn = player.querySelector('[data-video-mute]');
     const fullscreenBtn = player.querySelector('[data-video-fullscreen]');
 
     if (!video || !controls) return;
@@ -35,6 +43,21 @@
     let aspectRatio = null;
     let isCompact = false;
     let isScrubbing = false;
+
+    const applyProgressAccent = () => {
+      if (!progressEl) return;
+      if (progressEl.dataset.accentActive === '1') return;
+      const color = pickAccentColor(progressEl.dataset.accentLastColor);
+      progressEl.dataset.accentLastColor = color;
+      progressEl.dataset.accentActive = '1';
+      progressEl.style.setProperty('--video-progress-accent', color);
+    };
+
+    const clearProgressAccent = () => {
+      if (!progressEl) return;
+      progressEl.style.removeProperty('--video-progress-accent');
+      delete progressEl.dataset.accentActive;
+    };
 
     const syncTimeAndProgress = () => {
       const duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
@@ -45,6 +68,7 @@
         fillEl.style.width = `${pct}%`;
       }
       if (progressEl) {
+        progressEl.style.setProperty('--video-progress', `${pct}%`);
         progressEl.setAttribute('aria-valuenow', String(Math.round(pct)));
       }
       if (timeEl) {
@@ -58,16 +82,8 @@
       const playing = !video.paused && !video.ended;
       player.classList.toggle('is-playing', playing);
       if (playBtn) {
-        playBtn.textContent = playing ? 'Pause' : 'Play';
-        playBtn.setAttribute('aria-label', playing ? 'Metti in pausa' : 'Riproduci');
-      }
-    };
-
-    const syncMuteState = () => {
-      const muted = video.muted || video.volume === 0;
-      if (muteBtn) {
-        muteBtn.textContent = muted ? 'Muto' : 'Audio';
-        muteBtn.setAttribute('aria-label', muted ? 'Attiva audio' : 'Disattiva audio');
+        playBtn.textContent = playing ? 'STOP' : 'RIPRODUCI';
+        playBtn.setAttribute('aria-label', playing ? 'Stop' : 'Riproduci');
       }
     };
 
@@ -75,7 +91,6 @@
       const isFs = getFullscreenElement() === player;
       player.classList.toggle('is-fullscreen', isFs);
       if (fullscreenBtn) {
-        fullscreenBtn.textContent = isFs ? 'Esci' : 'Full';
         fullscreenBtn.setAttribute('aria-label', isFs ? 'Esci da schermo intero' : 'Schermo intero');
       }
       updatePlayerSize();
@@ -173,8 +188,32 @@
     video.addEventListener('click', togglePlay);
 
     if (progressEl) {
+      progressEl.addEventListener('pointerenter', () => {
+        applyProgressAccent();
+      });
+
+      progressEl.addEventListener('pointerleave', () => {
+        if (!isScrubbing && !progressEl.matches(':focus-visible')) {
+          clearProgressAccent();
+        }
+      });
+
+      progressEl.addEventListener('focus', () => {
+        if (progressEl.matches(':focus-visible')) {
+          applyProgressAccent();
+        }
+      });
+
+      progressEl.addEventListener('blur', () => {
+        if (!isScrubbing && !progressEl.matches(':hover')) {
+          clearProgressAccent();
+        }
+      });
+
       progressEl.addEventListener('pointerdown', (event) => {
         isScrubbing = true;
+        progressEl.classList.add('is-scrubbing');
+        applyProgressAccent();
         if (progressEl.setPointerCapture) {
           try {
             progressEl.setPointerCapture(event.pointerId);
@@ -191,10 +230,14 @@
       const endScrub = (event) => {
         if (!isScrubbing) return;
         isScrubbing = false;
+        progressEl.classList.remove('is-scrubbing');
         if (progressEl.releasePointerCapture) {
           try {
             progressEl.releasePointerCapture(event.pointerId);
           } catch (_) {}
+        }
+        if (!progressEl.matches(':hover') && !progressEl.matches(':focus-visible')) {
+          clearProgressAccent();
         }
       };
 
@@ -213,13 +256,6 @@
           event.preventDefault();
           togglePlay();
         }
-      });
-    }
-
-    if (muteBtn) {
-      muteBtn.addEventListener('click', () => {
-        video.muted = !video.muted;
-        syncMuteState();
       });
     }
 
@@ -255,7 +291,6 @@
     video.addEventListener('play', syncPlayState);
     video.addEventListener('pause', syncPlayState);
     video.addEventListener('ended', syncPlayState);
-    video.addEventListener('volumechange', syncMuteState);
 
     document.addEventListener('fullscreenchange', syncFullscreenState);
     document.addEventListener('webkitfullscreenchange', syncFullscreenState);
@@ -271,7 +306,6 @@
 
     applyVideoDimensions();
     syncPlayState();
-    syncMuteState();
     syncTimeAndProgress();
     updatePlayerSize();
   };

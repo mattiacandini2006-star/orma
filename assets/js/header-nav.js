@@ -82,6 +82,11 @@
     if (projectFilterLink && (!event.relatedTarget || !projectFilterLink.contains(event.relatedTarget))) {
       applyTextAccentColor(projectFilterLink, '--project-filter-color');
     }
+
+    const videoBtn = event.target.closest('.orma-video-player__btn');
+    if (videoBtn && (!event.relatedTarget || !videoBtn.contains(event.relatedTarget))) {
+      applyTextAccentColor(videoBtn, '--video-ctrl-color');
+    }
   });
 
   document.addEventListener('pointerout', (event) => {
@@ -119,6 +124,11 @@
     if (projectFilterLink && (!event.relatedTarget || !projectFilterLink.contains(event.relatedTarget))) {
       clearTextAccentColor(projectFilterLink, '--project-filter-color');
     }
+
+    const videoBtn = event.target.closest('.orma-video-player__btn');
+    if (videoBtn && (!event.relatedTarget || !videoBtn.contains(event.relatedTarget))) {
+      clearTextAccentColor(videoBtn, '--video-ctrl-color');
+    }
   });
 
   function clearAllStaleAccents() {
@@ -155,6 +165,11 @@
     document.querySelectorAll('.orma-project__filter-link').forEach((el) => {
       if (!el.matches(':hover')) {
         clearTextAccentColor(el, '--project-filter-color');
+      }
+    });
+    document.querySelectorAll('.orma-video-player__btn').forEach((el) => {
+      if (!el.matches(':hover')) {
+        clearTextAccentColor(el, '--video-ctrl-color');
       }
     });
   }
@@ -198,6 +213,11 @@
     if (projectFilterLink && projectFilterLink.matches(':focus-visible')) {
       applyTextAccentColor(projectFilterLink, '--project-filter-color');
     }
+
+    const videoBtn = event.target.closest('.orma-video-player__btn');
+    if (videoBtn && videoBtn.matches(':focus-visible')) {
+      applyTextAccentColor(videoBtn, '--video-ctrl-color');
+    }
   });
 
   document.addEventListener('focusout', (event) => {
@@ -234,6 +254,11 @@
     const projectFilterLink = event.target.closest('.orma-project__filter-link');
     if (projectFilterLink && !projectFilterLink.matches(':hover')) {
       clearTextAccentColor(projectFilterLink, '--project-filter-color');
+    }
+
+    const videoBtn = event.target.closest('.orma-video-player__btn');
+    if (videoBtn && !videoBtn.matches(':hover')) {
+      clearTextAccentColor(videoBtn, '--video-ctrl-color');
     }
   });
 
