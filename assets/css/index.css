@@ -1212,15 +1212,15 @@ h3,
 }
 
 .orma-image--upload .orma-image__frame {
-  border: 2px solid currentColor;
+  border: 1px solid currentColor;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .orma-image--upload .orma-image__frame svg {
-  width: 100%;
-  height: 100%;
+  width: 76%;
+  height: 76%;
   display: block;
   transform: scale(1);
   transform-origin: center center;
@@ -1652,7 +1652,7 @@ h3,
   position: absolute;
   left: var(--page-padding);
   right: var(--page-padding);
-  height: 2px;
+  height: 1px;
   background-color: var(--color-white);
   pointer-events: none;
 }
