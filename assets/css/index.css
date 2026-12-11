@@ -2011,10 +2011,20 @@ body:has(.orma-archive-menu) .site-footer::before {
   transition: stroke-width 0.48s cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
+.orma-video-player__icon--play path {
+  stroke-width: 0.6;
+}
+
 .orma-video-player__btn:hover .orma-video-player__icon path,
 .orma-video-player__btn:focus-visible .orma-video-player__icon path,
 .orma-video-player__btn:active .orma-video-player__icon path {
   stroke-width: 2.6;
+}
+
+.orma-video-player__btn:hover .orma-video-player__icon--play path,
+.orma-video-player__btn:focus-visible .orma-video-player__icon--play path,
+.orma-video-player__btn:active .orma-video-player__icon--play path {
+  stroke-width: 1.8;
 }
 
 .orma-video-player__icon--pause {

@@ -46,7 +46,7 @@
         aria-hidden="true"
         focusable="false"
       >
-        <path d="M3 1.5L13 7.5L3 13.5Z" stroke="currentColor" stroke-linecap="square" stroke-linejoin="miter" />
+        <path d="M3 1.5L13 7.5L3 13.5Z" fill="currentColor" stroke="currentColor" stroke-linejoin="miter" />
       </svg>
       <svg
         class="orma-video-player__icon orma-video-player__icon--pause"
