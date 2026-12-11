@@ -16,7 +16,7 @@
     <?php snippet('breadcrumb') ?>
   <?php endif ?>
 
-  <main class="site-main" data-page="<?= esc($page->uid(), 'attr') ?>" data-page-title="<?= esc($page->title()->value(), 'attr') ?>">
+  <main class="site-main" data-page="<?= esc($page->uid(), 'attr') ?>" data-parent="<?= esc($page->parent()?->uid() ?? '', 'attr') ?>" data-page-title="<?= esc($page->title()->value(), 'attr') ?>">
     <?php if ($page->layout()->isNotEmpty()): ?>
       <?php snippet('layouts') ?>
     <?php else: ?>
