@@ -84,20 +84,22 @@ if ($formUrl !== '' || ($items && $items->isNotEmpty())):
         data-corso="<?= esc($corso, 'attr') ?>"
       >
         <div class="orma-archive-tile__media">
-          <?php if ($sheetCoverUrl !== ''): ?>
-            <img
-              src="<?= esc($sheetCoverUrl, 'attr') ?>"
-              alt="<?= $item->title()->esc() ?>"
-              loading="lazy"
-              referrerpolicy="no-referrer"
-            >
-          <?php elseif ($cover): ?>
-            <img
-              src="<?= $cover->resize(800, 800)->url() ?>"
-              alt="<?= $cover->alt()->or($item->title())->esc() ?>"
-              loading="lazy"
-            >
-          <?php endif ?>
+          <div class="orma-archive-tile__media-box">
+            <?php if ($sheetCoverUrl !== ''): ?>
+              <img
+                src="<?= esc($sheetCoverUrl, 'attr') ?>"
+                alt="<?= $item->title()->esc() ?>"
+                loading="lazy"
+                referrerpolicy="no-referrer"
+              >
+            <?php elseif ($cover): ?>
+              <img
+                src="<?= $cover->resize(800, 800)->url() ?>"
+                alt="<?= $cover->alt()->or($item->title())->esc() ?>"
+                loading="lazy"
+              >
+            <?php endif ?>
+          </div>
         </div>
         <div class="orma-archive-tile__meta">
           <div class="orma-archive-tile__title"><?= $item->title()->esc() ?></div>
