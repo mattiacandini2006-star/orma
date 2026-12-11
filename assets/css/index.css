@@ -2030,12 +2030,10 @@ body:has(.orma-archive-menu) .site-footer::before {
 
 .orma-video-player__progress {
   position: absolute;
-  top: -8px;
+  top: -6px;
   left: 0;
   right: 0;
-  height: 16px;
-  display: flex;
-  align-items: center;
+  height: 14px;
   cursor: pointer;
   touch-action: none;
   z-index: 3;
@@ -2046,20 +2044,22 @@ body:has(.orma-archive-menu) .site-footer::before {
 }
 
 .orma-video-player__progress-track {
-  position: relative;
-  width: 100%;
+  position: absolute;
+  top: 6px;
+  left: 0;
+  right: 0;
   height: 2px;
-  background-color: rgba(255, 255, 255, 0.25);
+  background-color: transparent;
   transition:
     height 0.2s ease,
-    background-color 0.25s cubic-bezier(0.25, 0.1, 0.25, 1);
+    background-color 0.35s cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
 .orma-video-player__progress:hover .orma-video-player__progress-track,
 .orma-video-player__progress:focus-visible .orma-video-player__progress-track,
 .orma-video-player__progress.is-scrubbing .orma-video-player__progress-track {
   height: 3px;
-  background-color: color-mix(in srgb, var(--video-progress-accent, #ffffff) 40%, transparent);
+  background-color: var(--video-progress-accent, var(--color-white));
 }
 
 .orma-video-player__progress-fill {
@@ -2069,7 +2069,7 @@ body:has(.orma-archive-menu) .site-footer::before {
   bottom: 0;
   width: var(--video-progress, 0%);
   background-color: var(--color-white);
-  transition: background-color 0.25s cubic-bezier(0.25, 0.1, 0.25, 1);
+  transition: background-color 0.35s cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
 .orma-video-player__progress:hover .orma-video-player__progress-fill,
@@ -2092,7 +2092,7 @@ body:has(.orma-archive-menu) .site-footer::before {
   transition:
     transform 0.2s cubic-bezier(0.25, 0.1, 0.25, 1),
     opacity 0.2s cubic-bezier(0.25, 0.1, 0.25, 1),
-    background-color 0.25s cubic-bezier(0.25, 0.1, 0.25, 1);
+    background-color 0.35s cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
 .orma-video-player__progress:hover .orma-video-player__progress-thumb,
