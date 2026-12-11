@@ -6,6 +6,7 @@
   <title><?= $page->title()->esc() ?> — <?= $site->title()->esc() ?></title>
   <?= css('assets/css/index.css') ?>
   <?= js('assets/js/header-nav.js', ['defer' => true]) ?>
+  <?= js('assets/js/video-player.js', ['defer' => true]) ?>
 </head>
 <body>
   <?php snippet('header') ?>
@@ -216,15 +217,11 @@
                   <figure class="orma-project__figure">
                     <div class="orma-project__frame">
                       <?php if ($isVideo && $videoUrl !== ''): ?>
-                        <video
-                          class="orma-project__video"
-                          controls
-                          playsinline
-                          preload="metadata"
-                          <?php if ($imgUrl !== '' && $imgUrl !== $videoUrl): ?>poster="<?= esc($imgUrl, 'attr') ?>"<?php endif ?>
-                        >
-                          <source src="<?= esc($videoUrl, 'attr') ?>" type="<?= esc((string)($entry['mime'] ?? 'video/mp4') ?: 'video/mp4', 'attr') ?>">
-                        </video>
+                        <?php snippet('video-player', [
+                          'src'    => $videoUrl,
+                          'mime'   => (string)($entry['mime'] ?? 'video/mp4') ?: 'video/mp4',
+                          'poster' => $imgUrl,
+                        ]) ?>
                       <?php else: ?>
                         <img
                           class="orma-project__image"
@@ -249,9 +246,10 @@
                   <figure class="orma-project__figure">
                     <div class="orma-project__frame">
                       <?php if ($file->type() === 'video'): ?>
-                        <video class="orma-project__video" controls playsinline preload="metadata">
-                          <source src="<?= $file->url() ?>" type="<?= esc($file->mime(), 'attr') ?>">
-                        </video>
+                        <?php snippet('video-player', [
+                          'src'  => $file->url(),
+                          'mime' => $file->mime(),
+                        ]) ?>
                       <?php else: ?>
                         <img
                           class="orma-project__image"
@@ -269,9 +267,10 @@
                 <figure class="orma-project__figure">
                   <div class="orma-project__frame">
                     <?php if ($coverFile->type() === 'video'): ?>
-                      <video class="orma-project__video" controls playsinline preload="metadata">
-                        <source src="<?= $coverFile->url() ?>" type="<?= esc($coverFile->mime(), 'attr') ?>">
-                      </video>
+                      <?php snippet('video-player', [
+                        'src'  => $coverFile->url(),
+                        'mime' => $coverFile->mime(),
+                      ]) ?>
                     <?php else: ?>
                       <img
                         class="orma-project__image"

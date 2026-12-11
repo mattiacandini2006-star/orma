@@ -7,6 +7,7 @@
   <?= css('assets/css/index.css') ?>
   <?= js('assets/js/header-nav.js', ['defer' => true]) ?>
   <?= js('assets/js/books.js', ['defer' => true]) ?>
+  <?= js('assets/js/video-player.js', ['defer' => true]) ?>
 </head>
 <body>
   <?php snippet('header') ?>
