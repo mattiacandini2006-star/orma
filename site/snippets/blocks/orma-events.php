@@ -34,23 +34,26 @@ $orderedEvents = array_merge($futureEvents, $pastEvents);
     ?>
     <<?= $tag ?> class="orma-event<?php e($isFuture, ' orma-event--future') ?><?php e($eventPage, ' orma-event--linked') ?>"<?= $hrefAttr ?>>
       <?php if ($isFuture): ?>
+        <?php
+          $futureLabel = $event->date()->isNotEmpty()
+            ? $event->title()->value() . ' — ' . $event->date()->value()
+            : $event->title()->value();
+          $futureLabelEsc = esc($futureLabel);
+        ?>
         <div class="orma-event__future-viewport">
           <div class="orma-event__future-track">
             <span class="orma-event__future-group">
-              <span class="orma-event__future-title"><?= $event->title()->esc() ?></span>
-              <span class="orma-event__future-title" aria-hidden="true"><?= $event->title()->esc() ?></span>
-              <span class="orma-event__future-title" aria-hidden="true"><?= $event->title()->esc() ?></span>
+              <span class="orma-event__future-title"><?= $futureLabelEsc ?></span>
+              <span class="orma-event__future-title" aria-hidden="true"><?= $futureLabelEsc ?></span>
+              <span class="orma-event__future-title" aria-hidden="true"><?= $futureLabelEsc ?></span>
             </span>
             <span class="orma-event__future-group" aria-hidden="true">
-              <span class="orma-event__future-title"><?= $event->title()->esc() ?></span>
-              <span class="orma-event__future-title"><?= $event->title()->esc() ?></span>
-              <span class="orma-event__future-title"><?= $event->title()->esc() ?></span>
+              <span class="orma-event__future-title"><?= $futureLabelEsc ?></span>
+              <span class="orma-event__future-title"><?= $futureLabelEsc ?></span>
+              <span class="orma-event__future-title"><?= $futureLabelEsc ?></span>
             </span>
           </div>
         </div>
-        <?php if ($event->date()->isNotEmpty()): ?>
-          <div class="orma-event__date"><?= $event->date()->esc() ?></div>
-        <?php endif ?>
       <?php else: ?>
         <div class="orma-event__title"><?= $event->title()->esc() ?></div>
 
