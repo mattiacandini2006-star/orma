@@ -1087,6 +1087,7 @@ h3,
 
 .orma-event {
   --event-wght: 400;
+  position: relative;
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--grid-gutter);
@@ -1095,16 +1096,19 @@ h3,
   border-top: 1px solid currentColor;
   text-decoration: none;
   color: inherit;
-  transition: --event-wght 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: --event-wght 0.42s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .orma-event--linked {
   cursor: pointer;
 }
 
+.orma-event:hover,
+.orma-event:focus-visible,
 .orma-event--linked:hover,
 .orma-event--linked:focus-visible {
   --event-wght: 900;
+  z-index: 2;
   outline: none;
 }
 
@@ -1123,6 +1127,14 @@ h3,
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
+  transform-origin: center center;
+  transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.orma-event:hover .orma-event__images,
+.orma-event:focus-visible .orma-event__images {
+  transform: scale(1.12);
 }
 
 .orma-event__image img {
@@ -1141,6 +1153,8 @@ h3,
   font-family: var(--font-body);
   font-size: 13px;
   line-height: 1.2;
+  font-weight: var(--event-wght);
+  font-variation-settings: 'wght' var(--event-wght);
   text-align: right;
   white-space: nowrap;
 }
