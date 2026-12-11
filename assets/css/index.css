@@ -1134,7 +1134,7 @@ h3,
 
 .orma-event:hover .orma-event__images,
 .orma-event:focus-visible .orma-event__images {
-  transform: scale(1.12);
+  transform: scale(1.35);
 }
 
 .orma-event__image img {
