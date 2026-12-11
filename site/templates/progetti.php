@@ -303,14 +303,7 @@
                     data-pdf-url="<?= esc((string)($att['pdf_url'] ?? ''), 'attr') ?>"
                   >
                     <div class="orma-pdf-viewer__stage">
-                      <a
-                        class="orma-pdf-viewer__link orma-project__pdf-link"
-                        href="<?= esc($att['view_url'], 'attr') ?>"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label="<?= esc('Apri PDF: ' . $att['name'], 'attr') ?>"
-                        title="<?= esc($att['name'], 'attr') ?>"
-                      >
+                      <div class="orma-pdf-viewer__media">
                         <?php if (!empty($att['cover_url'])): ?>
                           <img
                             class="orma-pdf-viewer__cover"
@@ -326,8 +319,15 @@
                           </span>
                         <?php endif ?>
                         <canvas class="orma-pdf-viewer__canvas" hidden></canvas>
-                        <span class="orma-pdf-viewer__open-cta" aria-hidden="true">APRI</span>
-                      </a>
+                      </div>
+                      <a
+                        class="orma-pdf-viewer__open-cta"
+                        href="<?= esc($att['view_url'], 'attr') ?>"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="<?= esc('Apri PDF: ' . $att['name'], 'attr') ?>"
+                        title="<?= esc($att['name'], 'attr') ?>"
+                      >APRI</a>
                       <button
                         type="button"
                         class="orma-pdf-viewer__arrow orma-pdf-viewer__arrow--prev"

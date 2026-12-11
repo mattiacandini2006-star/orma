@@ -49,12 +49,12 @@
     const prevBtn = viewer.querySelector('[data-pdf-prev]');
     const nextBtn = viewer.querySelector('[data-pdf-next]');
     const stage = viewer.querySelector('.orma-pdf-viewer__stage');
-    const link = viewer.querySelector('.orma-pdf-viewer__link');
+    const media = viewer.querySelector('.orma-pdf-viewer__media');
     const coverImg = viewer.querySelector('.orma-pdf-viewer__cover');
     const fallbackEl = viewer.querySelector('.orma-project__pdf-fallback');
     const canvas = viewer.querySelector('.orma-pdf-viewer__canvas');
 
-    if (!pdfUrl || !canvas || !stage || !link) return;
+    if (!pdfUrl || !canvas || !stage || !media) return;
 
     let pdfDoc = null;
     let docPromise = null;
@@ -275,7 +275,7 @@
 
             ghost.style.transition = 'none';
             ghost.style.transform = 'translateX(0)';
-            link.appendChild(ghost);
+            media.appendChild(ghost);
             activeGhost = ghost;
 
             canvas.style.transition = 'none';
