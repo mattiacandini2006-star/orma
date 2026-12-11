@@ -866,6 +866,14 @@ class OrmaArchiveSheet
 			$probed = self::probeDriveMetaMulti($toProbe);
 			$dirty = false;
 			foreach ($probed as $id => $meta) {
+				$isTransient = !empty($meta['_transient']);
+				unset($meta['_transient']);
+				if ($isTransient) {
+					if (!isset($cache[$id])) {
+						$cache[$id] = $meta;
+					}
+					continue;
+				}
 				$cache[$id] = $meta;
 				$dirty = true;
 			}
@@ -919,8 +927,8 @@ class OrmaArchiveSheet
 					CURLOPT_RETURNTRANSFER => true,
 					CURLOPT_FOLLOWLOCATION => true,
 					CURLOPT_MAXREDIRS      => 5,
-					CURLOPT_TIMEOUT        => 5,
-					CURLOPT_CONNECTTIMEOUT => 3,
+					CURLOPT_TIMEOUT        => 15,
+					CURLOPT_CONNECTTIMEOUT => 8,
 					CURLOPT_USERAGENT      => 'Orma-Kirby-Archive/1.0',
 					CURLOPT_HEADERFUNCTION => static function ($curl, string $headerLine) use (&$headersById, $id): int {
 						$len = strlen($headerLine);
@@ -954,6 +962,8 @@ class OrmaArchiveSheet
 			} while ($active && $mrc === CURLM_OK);
 
 			foreach ($handles as $id => $ch) {
+				$errno = curl_errno($ch);
+				$httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
 				$hdrs = $headersById[$id] ?? [];
 				$contentType = strtolower((string)($hdrs['content-type'] ?? curl_getinfo($ch, CURLINFO_CONTENT_TYPE) ?? ''));
 				if (str_contains($contentType, ';')) {
@@ -971,11 +981,15 @@ class OrmaArchiveSheet
 					$type = 'video';
 				}
 
+				$isTransient = $errno !== 0
+					|| ($type === 'unknown' && $filename === '' && ($httpCode === 0 || $httpCode >= 300 || $contentType === 'application/binary'));
+
 				$results[$id] = [
-					'type'      => $type,
-					'name'      => $filename,
-					'mime'      => $contentType,
-					'checkedAt' => $now,
+					'type'       => $type,
+					'name'       => $filename,
+					'mime'       => $contentType,
+					'checkedAt'  => $now,
+					'_transient' => $isTransient,
 				];
 
 				curl_multi_remove_handle($mh, $ch);
