@@ -1110,8 +1110,14 @@ h3,
   outline: none;
 }
 
-.orma-event__title {
+.orma-event__info {
   grid-column: 1 / span 5;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.orma-event__title {
   font-family: var(--font-body);
   font-size: 22px;
   line-height: 1.25;
@@ -1121,7 +1127,7 @@ h3,
 }
 
 .orma-event__images {
-  grid-column: 6 / span 6;
+  grid-column: 6 / span 7;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--grid-gutter);
@@ -1137,15 +1143,11 @@ h3,
 }
 
 .orma-event__date {
-  grid-column: 12;
-  justify-self: end;
-  align-self: start;
   font-family: var(--font-body);
   font-size: 13px;
   line-height: 1.2;
   font-weight: var(--event-wght);
   font-variation-settings: 'wght' var(--event-wght);
-  text-align: right;
   white-space: nowrap;
 }
 
@@ -2872,13 +2874,12 @@ html.is-pdf-modal-open body {
     row-gap: 12px;
   }
 
-  .orma-event__title {
-    grid-column: 1 / span 8;
-    font-size: 18px;
+  .orma-event__info {
+    grid-column: 1 / -1;
   }
 
-  .orma-event__date {
-    grid-column: 9 / span 4;
+  .orma-event__title {
+    font-size: 18px;
   }
 
   .orma-event__images {

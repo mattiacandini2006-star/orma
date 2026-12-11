@@ -55,7 +55,12 @@ $orderedEvents = array_merge($futureEvents, $pastEvents);
           </div>
         </div>
       <?php else: ?>
-        <div class="orma-event__title"><?= $event->title()->esc() ?></div>
+        <div class="orma-event__info">
+          <div class="orma-event__title"><?= $event->title()->esc() ?></div>
+          <?php if ($event->date()->isNotEmpty()): ?>
+            <div class="orma-event__date"><?= $event->date()->esc() ?></div>
+          <?php endif ?>
+        </div>
 
         <div class="orma-event__images">
           <?php foreach ($images as $image): ?>
@@ -68,10 +73,6 @@ $orderedEvents = array_merge($futureEvents, $pastEvents);
             </div>
           <?php endforeach ?>
         </div>
-
-        <?php if ($event->date()->isNotEmpty()): ?>
-          <div class="orma-event__date"><?= $event->date()->esc() ?></div>
-        <?php endif ?>
       <?php endif ?>
     </<?= $tag ?>>
   <?php endforeach ?>
