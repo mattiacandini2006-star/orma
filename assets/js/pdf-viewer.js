@@ -116,16 +116,24 @@
       }
     }
 
+    const clearButtonCtaState = (btn) => {
+      btn.style.removeProperty('--cta-bg');
+      btn.style.removeProperty('--cta-color');
+      delete btn.dataset.ctaColor;
+    };
+
     const updateButtons = () => {
       if (prevBtn) {
         const disabled = currentPage <= 1;
         prevBtn.disabled = disabled;
         prevBtn.setAttribute('aria-disabled', disabled ? 'true' : 'false');
+        if (disabled) clearButtonCtaState(prevBtn);
       }
       if (nextBtn) {
         const disabled = numPages > 0 && currentPage >= numPages;
         nextBtn.disabled = disabled;
         nextBtn.setAttribute('aria-disabled', disabled ? 'true' : 'false');
+        if (disabled) clearButtonCtaState(nextBtn);
       }
     };
 

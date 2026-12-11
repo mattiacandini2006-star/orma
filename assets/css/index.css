@@ -2100,6 +2100,9 @@ body:has(.orma-archive-menu) .site-footer::before {
 }
 
 .orma-pdf-viewer__arrow {
+  --cta-wght: 400;
+  --cta-bg: var(--color-black);
+  --cta-color: var(--color-white);
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
@@ -2111,11 +2114,11 @@ body:has(.orma-archive-menu) .site-footer::before {
   padding: 0;
   width: 40px;
   height: 40px;
-  background-color: var(--color-black);
-  color: var(--color-white);
+  background-color: var(--cta-bg);
+  color: var(--cta-color);
   font-family: var(--font-body);
-  font-weight: 400;
-  font-variation-settings: 'wght' 400;
+  font-weight: var(--cta-wght);
+  font-variation-settings: 'wght' var(--cta-wght);
   font-size: 15px;
   line-height: 1;
   display: inline-flex;
@@ -2123,7 +2126,11 @@ body:has(.orma-archive-menu) .site-footer::before {
   justify-content: center;
   cursor: pointer;
   user-select: none;
-  transition: opacity 0.2s ease;
+  transition:
+    --cta-wght 0.48s cubic-bezier(0.25, 0.1, 0.25, 1),
+    background-color 0.35s cubic-bezier(0.25, 0.1, 0.25, 1),
+    color 0.35s cubic-bezier(0.25, 0.1, 0.25, 1),
+    opacity 0.2s ease;
 }
 
 .orma-pdf-viewer__arrow--prev {
@@ -2135,8 +2142,9 @@ body:has(.orma-archive-menu) .site-footer::before {
 }
 
 .orma-pdf-viewer__arrow:hover:not(:disabled),
-.orma-pdf-viewer__arrow:focus-visible:not(:disabled) {
-  opacity: 0.8;
+.orma-pdf-viewer__arrow:focus-visible:not(:disabled),
+.orma-pdf-viewer__arrow:active:not(:disabled) {
+  --cta-wght: 900;
   outline: none;
 }
 
