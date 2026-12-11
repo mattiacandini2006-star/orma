@@ -69,6 +69,17 @@
     let rafId1 = null;
     let rafId2 = null;
 
+    const resetCanvasInlineLayout = () => {
+      canvas.style.transition = '';
+      canvas.style.transform = '';
+      canvas.style.width = '';
+      canvas.style.height = '';
+      canvas.style.left = '';
+      canvas.style.top = '';
+      canvas.style.right = '';
+      canvas.style.bottom = '';
+    };
+
     const clearSlideArtifacts = () => {
       if (rafId1) {
         window.cancelAnimationFrame(rafId1);
@@ -86,35 +97,54 @@
         activeGhost.parentNode.removeChild(activeGhost);
       }
       activeGhost = null;
-      canvas.style.transition = '';
-      canvas.style.transform = '';
+      resetCanvasInlineLayout();
     };
 
-    const syncStageSize = () => {
-      const frameW = viewer.clientWidth;
-      const frameH = viewer.clientHeight;
-      if (!frameW || !frameH || !aspectRatio || !Number.isFinite(aspectRatio) || aspectRatio <= 0) {
+    const computeFitSize = (ar) => {
+      const frameW = viewer.clientWidth || 600;
+      const frameH = viewer.clientHeight || 600;
+      if (!ar || !Number.isFinite(ar) || ar <= 0) {
+        return { width: Math.round(frameW), height: Math.round(frameH) };
+      }
+
+      if (ar >= frameW / frameH) {
+        return {
+          width: Math.max(1, Math.round(frameW)),
+          height: Math.max(1, Math.round(frameW / ar)),
+        };
+      }
+      return {
+        width: Math.max(1, Math.round(frameH * ar)),
+        height: Math.max(1, Math.round(frameH)),
+      };
+    };
+
+    const applyStageSize = (width, height, animate = false) => {
+      if (!animate) {
+        stage.style.transition = 'none';
+      } else {
+        stage.style.transition = '';
+      }
+      stage.style.width = `${width}px`;
+      stage.style.height = `${height}px`;
+      if (!animate) {
+        void stage.offsetWidth;
+        stage.style.transition = '';
+      }
+    };
+
+    const syncStageSize = (animate = false) => {
+      if (!aspectRatio || !Number.isFinite(aspectRatio) || aspectRatio <= 0) {
         return;
       }
-
-      let targetW;
-      let targetH;
-      if (aspectRatio >= frameW / frameH) {
-        targetW = frameW;
-        targetH = frameW / aspectRatio;
-      } else {
-        targetH = frameH;
-        targetW = frameH * aspectRatio;
-      }
-
-      stage.style.width = `${Math.max(1, Math.round(targetW))}px`;
-      stage.style.height = `${Math.max(1, Math.round(targetH))}px`;
+      const { width, height } = computeFitSize(aspectRatio);
+      applyStageSize(width, height, animate);
     };
 
     const syncCoverAspectRatio = () => {
       if (coverImg && coverImg.naturalWidth > 0 && coverImg.naturalHeight > 0) {
         aspectRatio = coverImg.naturalWidth / coverImg.naturalHeight;
-        syncStageSize();
+        syncStageSize(false);
       }
     };
 
@@ -229,6 +259,8 @@
       updateButtons();
 
       const shouldAnimate = direction !== 0;
+      const prevStageW = stage.clientWidth || viewer.clientWidth || 600;
+      const prevStageH = stage.clientHeight || viewer.clientHeight || 600;
       const ghost = shouldAnimate ? createOutgoingGhost() : null;
 
       pdfDoc
@@ -236,14 +268,11 @@
         .then((page) => {
           const baseViewport = page.getViewport({ scale: 1 });
           const nextAspectRatio = baseViewport.width / baseViewport.height;
-          if (!aspectRatio) {
-            aspectRatio = nextAspectRatio;
-            syncStageSize();
-          }
-
-          const stageW = stage.clientWidth || viewer.clientWidth || 600;
-          const stageH = stage.clientHeight || viewer.clientHeight || 600;
-          const fitScale = Math.min(stageW / baseViewport.width, stageH / baseViewport.height);
+          const targetSize = computeFitSize(nextAspectRatio);
+          const fitScale = Math.min(
+            targetSize.width / baseViewport.width,
+            targetSize.height / baseViewport.height
+          );
           const dpr = Math.min(window.devicePixelRatio || 1, 2);
           const renderScale = Math.max(0.5, fitScale * dpr);
           const viewport = page.getViewport({ scale: renderScale });
@@ -265,12 +294,18 @@
             viewport,
           });
 
-          return activeRenderTask.promise.then(() => ({ offscreen, nextAspectRatio }));
+          return activeRenderTask.promise.then(() => ({
+            offscreen,
+            nextAspectRatio,
+            targetSize,
+          }));
         })
-        .then(({ offscreen, nextAspectRatio }) => {
+        .then(({ offscreen, nextAspectRatio, targetSize }) => {
           activeRenderTask = null;
           isRendering = false;
           clearSlideArtifacts();
+
+          aspectRatio = nextAspectRatio;
 
           canvas.width = offscreen.width;
           canvas.height = offscreen.height;
@@ -287,42 +322,50 @@
           }
           canvas.hidden = false;
 
-          const finishSlide = () => {
-            clearSlideArtifacts();
-            if (Math.abs((aspectRatio || 0) - nextAspectRatio) > 0.01) {
-              aspectRatio = nextAspectRatio;
-              syncStageSize();
-            }
-          };
-
           if (shouldAnimate && ghost) {
-            const incomingFrom = direction > 0 ? '100%' : '-100%';
-            const outgoingTo = direction > 0 ? '-100%' : '100%';
+            const slideDist = Math.max(prevStageW, targetSize.width);
+            const incomingOffset = direction > 0 ? slideDist : -slideDist;
+            const outgoingOffset = direction > 0 ? -slideDist : slideDist;
 
+            // Fissa le dimensioni reali di pagina uscente ed entrante così nessuna si rimpicciolisce o deforma
             ghost.style.transition = 'none';
-            ghost.style.transform = 'translateX(0)';
+            ghost.style.left = '50%';
+            ghost.style.top = '50%';
+            ghost.style.right = 'auto';
+            ghost.style.bottom = 'auto';
+            ghost.style.width = `${prevStageW}px`;
+            ghost.style.height = `${prevStageH}px`;
+            ghost.style.transform = 'translate(-50%, -50%) translateX(0px)';
             media.appendChild(ghost);
             activeGhost = ghost;
 
             canvas.style.transition = 'none';
-            canvas.style.transform = `translateX(${incomingFrom})`;
+            canvas.style.left = '50%';
+            canvas.style.top = '50%';
+            canvas.style.right = 'auto';
+            canvas.style.bottom = 'auto';
+            canvas.style.width = `${targetSize.width}px`;
+            canvas.style.height = `${targetSize.height}px`;
+            canvas.style.transform = `translate(-50%, -50%) translateX(${incomingOffset}px)`;
 
             rafId1 = window.requestAnimationFrame(() => {
               rafId1 = null;
               rafId2 = window.requestAnimationFrame(() => {
                 rafId2 = null;
                 const transitionValue = `transform ${SLIDE_DURATION_MS}ms ${SLIDE_EASING}`;
+                applyStageSize(targetSize.width, targetSize.height, true);
                 ghost.style.transition = transitionValue;
                 canvas.style.transition = transitionValue;
-                ghost.style.transform = `translateX(${outgoingTo})`;
-                canvas.style.transform = 'translateX(0)';
+                ghost.style.transform = `translate(-50%, -50%) translateX(${outgoingOffset}px)`;
+                canvas.style.transform = 'translate(-50%, -50%) translateX(0px)';
 
-                slideTimer = window.setTimeout(finishSlide, SLIDE_DURATION_MS + 40);
+                slideTimer = window.setTimeout(() => {
+                  clearSlideArtifacts();
+                }, SLIDE_DURATION_MS + 40);
               });
             });
           } else {
-            aspectRatio = nextAspectRatio;
-            syncStageSize();
+            applyStageSize(targetSize.width, targetSize.height, false);
           }
 
           if (pendingRequest !== null && pendingRequest.pageNum !== currentPage) {
@@ -397,14 +440,14 @@
 
     if (typeof ResizeObserver !== 'undefined') {
       const observer = new ResizeObserver(() => {
-        syncStageSize();
+        syncStageSize(false);
         if (pdfDoc && !canvas.hidden && !isRendering) {
           renderPage(currentPage, 0);
         }
       });
       observer.observe(viewer);
     } else {
-      window.addEventListener('resize', syncStageSize);
+      window.addEventListener('resize', () => syncStageSize(false));
     }
 
     // Carica subito i metadati del PDF appena entra vicino al viewport per sapere il numero di pagine
@@ -423,7 +466,7 @@
       ensureLoaded();
     }
 
-    syncStageSize();
+    syncStageSize(false);
     updateButtons();
   };
 
