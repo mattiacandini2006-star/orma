@@ -1270,15 +1270,7 @@ h3,
 }
 
 .orma-archive-tile {
-  position: relative;
-  z-index: 1;
   color: inherit;
-}
-
-.orma-archive-tile:hover,
-.orma-archive-tile:focus-visible {
-  z-index: 10;
-  outline: none;
 }
 
 .orma-archive-upload-tile .orma-image__frame {
@@ -1305,38 +1297,15 @@ h3,
 }
 
 .orma-archive-tile__media {
-  position: relative;
   width: 100%;
   aspect-ratio: 1 / 1;
-  overflow: visible;
+  overflow: hidden;
   background-color: transparent;
   border: 0;
-  margin-bottom: 12px;
-}
-
-.orma-archive-tile__media-box {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  background-color: var(--color-white);
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 2;
-  transition:
-    left 0.34s cubic-bezier(0.25, 0.1, 0.25, 1),
-    width 0.34s cubic-bezier(0.25, 0.1, 0.25, 1),
-    height 0.34s cubic-bezier(0.25, 0.1, 0.25, 1);
-}
-
-.orma-archive-tile:hover .orma-archive-tile__media-box,
-.orma-archive-tile:focus-visible .orma-archive-tile__media-box {
-  left: calc(-1 * var(--grid-gutter));
-  width: calc(100% + (2 * var(--grid-gutter)));
-  height: calc(100% + (2 * var(--grid-gutter)));
+  margin-bottom: 12px;
 }
 
 .orma-archive-tile__media img {
@@ -1348,17 +1317,9 @@ h3,
 }
 
 .orma-archive-tile__meta {
-  position: relative;
-  z-index: 1;
   display: flex;
   flex-direction: column;
   gap: 4px;
-  transition: opacity 0.22s ease;
-}
-
-.orma-archive-tile:hover .orma-archive-tile__meta,
-.orma-archive-tile:focus-visible .orma-archive-tile__meta {
-  opacity: 0;
 }
 
 .orma-archive-tile__title,
