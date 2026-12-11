@@ -236,6 +236,83 @@ Kirby::plugin('orma/blocks', [
 			},
 		],
 		[
+			'pattern' => 'orma-drive-pdf/(:any).pdf',
+			'method'  => 'GET|HEAD',
+			'action'  => function (string $driveId) {
+				$pdfPath = OrmaArchiveSheet::getDrivePdf($driveId);
+				if ($pdfPath === null || !is_file($pdfPath)) {
+					return new Response('PDF not available', 'text/plain', 404);
+				}
+
+				$fileSize = (int)filesize($pdfPath);
+				if ($fileSize <= 0) {
+					return new Response('PDF not available', 'text/plain', 404);
+				}
+
+				$start = 0;
+				$end = $fileSize - 1;
+				$status = 200;
+				$rangeHeader = (string)($_SERVER['HTTP_RANGE'] ?? '');
+
+				if ($rangeHeader !== '' && preg_match('/bytes=(\d*)-(\d*)/i', $rangeHeader, $matches)) {
+					$reqStart = $matches[1];
+					$reqEnd = $matches[2];
+					if ($reqStart === '' && $reqEnd !== '') {
+						$suffixLength = (int)$reqEnd;
+						$start = max(0, $fileSize - $suffixLength);
+					} else {
+						$start = $reqStart !== '' ? (int)$reqStart : 0;
+						$end = $reqEnd !== '' ? min((int)$reqEnd, $fileSize - 1) : ($fileSize - 1);
+					}
+
+					if ($start > $end || $start >= $fileSize) {
+						return new Response('', 'text/plain', 416, [
+							'Content-Range' => 'bytes */' . $fileSize,
+						]);
+					}
+
+					$status = 206;
+				}
+
+				$length = $end - $start + 1;
+				while (ob_get_level() > 0) {
+					ob_end_clean();
+				}
+
+				http_response_code($status);
+				header('Content-Type: application/pdf');
+				header('Accept-Ranges: bytes');
+				header('Content-Length: ' . $length);
+				header('Cache-Control: public, max-age=2592000');
+				if ($status === 206) {
+					header('Content-Range: bytes ' . $start . '-' . $end . '/' . $fileSize);
+				}
+
+				if (strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET')) === 'HEAD') {
+					exit;
+				}
+
+				$fp = @fopen($pdfPath, 'rb');
+				if ($fp !== false) {
+					if ($start > 0) {
+						fseek($fp, $start);
+					}
+					$remaining = $length;
+					while ($remaining > 0 && !feof($fp)) {
+						$chunk = fread($fp, min(65536, $remaining));
+						if ($chunk === false || $chunk === '') {
+							break;
+						}
+						echo $chunk;
+						flush();
+						$remaining -= strlen($chunk);
+					}
+					fclose($fp);
+				}
+				exit;
+			},
+		],
+		[
 			'pattern' => 'orma-pdf-cover/(:any).jpg',
 			'method'  => 'GET|HEAD',
 			'action'  => function (string $driveId) {

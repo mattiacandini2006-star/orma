@@ -7,6 +7,7 @@
   <?= css('assets/css/index.css') ?>
   <?= js('assets/js/header-nav.js', ['defer' => true]) ?>
   <?= js('assets/js/video-player.js', ['defer' => true]) ?>
+  <?= js('assets/js/pdf-viewer.js', ['defer' => true]) ?>
 </head>
 <body>
   <?php snippet('header') ?>
@@ -49,10 +50,13 @@
       $seenPdfUrls[$previewUrl] = true;
       $driveId = trim((string)($att['drive_id'] ?? ''));
       $coverUrl = '';
+      $pdfStreamUrl = '';
       if ($driveId !== '') {
         $coverUrl = url('orma-pdf-cover/' . rawurlencode($driveId) . '.jpg');
+        $pdfStreamUrl = url('orma-drive-pdf/' . rawurlencode($driveId) . '.pdf');
       } else {
         $coverUrl = trim((string)($att['url'] ?? $att['thumb'] ?? ''));
+        $pdfStreamUrl = trim((string)($att['download_url'] ?? '')) ?: $previewUrl;
       }
       $pdfAttachments[] = [
         'name'         => trim((string)($att['name'] ?? '')) ?: 'Allegato PDF',
@@ -60,6 +64,7 @@
         'view_url'     => trim((string)($att['view_url'] ?? '')) ?: $previewUrl,
         'download_url' => trim((string)($att['download_url'] ?? '')) ?: $previewUrl,
         'cover_url'    => $coverUrl,
+        'pdf_url'      => $pdfStreamUrl,
       ];
     }
 
@@ -75,6 +80,7 @@
         'view_url'     => $url,
         'download_url' => $url,
         'cover_url'    => url('orma-pdf-cover-local/' . $page->id() . '/' . rawurlencode($pdfFile->filename()) . '.jpg'),
+        'pdf_url'      => $url,
       ];
     }
   ?>
@@ -291,29 +297,50 @@
             <?php foreach ($pdfAttachments as $att): ?>
               <div class="orma-column" style="--span: 6">
                 <figure class="orma-project__figure orma-project__figure--pdf">
-                  <a
-                    class="orma-project__frame orma-project__pdf-link"
-                    href="<?= esc($att['view_url'], 'attr') ?>"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="<?= esc('Apri PDF: ' . $att['name'], 'attr') ?>"
-                    title="<?= esc($att['name'], 'attr') ?>"
+                  <div
+                    class="orma-project__frame orma-pdf-viewer"
+                    data-orma-pdf-viewer
+                    data-pdf-url="<?= esc((string)($att['pdf_url'] ?? ''), 'attr') ?>"
                   >
-                    <?php if (!empty($att['cover_url'])): ?>
-                      <img
-                        class="orma-project__image orma-project__pdf-cover"
-                        src="<?= esc($att['cover_url'], 'attr') ?>"
-                        alt="<?= esc($att['name'], 'attr') ?>"
-                        loading="lazy"
-                        referrerpolicy="no-referrer"
+                    <button
+                      type="button"
+                      class="orma-pdf-viewer__arrow orma-pdf-viewer__arrow--prev"
+                      data-pdf-prev
+                      aria-label="Pagina precedente"
+                    >&gt;</button>
+                    <div class="orma-pdf-viewer__stage">
+                      <a
+                        class="orma-pdf-viewer__link orma-project__pdf-link"
+                        href="<?= esc($att['view_url'], 'attr') ?>"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="<?= esc('Apri PDF: ' . $att['name'], 'attr') ?>"
+                        title="<?= esc($att['name'], 'attr') ?>"
                       >
-                    <?php else: ?>
-                      <span class="orma-project__pdf-fallback">
-                        <span class="orma-project__pdf-fallback-badge">PDF</span>
-                        <span class="orma-project__pdf-fallback-name"><?= esc($att['name']) ?></span>
-                      </span>
-                    <?php endif ?>
-                  </a>
+                        <?php if (!empty($att['cover_url'])): ?>
+                          <img
+                            class="orma-project__image orma-project__pdf-cover orma-pdf-viewer__cover"
+                            src="<?= esc($att['cover_url'], 'attr') ?>"
+                            alt="<?= esc($att['name'], 'attr') ?>"
+                            loading="lazy"
+                            referrerpolicy="no-referrer"
+                          >
+                        <?php else: ?>
+                          <span class="orma-project__pdf-fallback">
+                            <span class="orma-project__pdf-fallback-badge">PDF</span>
+                            <span class="orma-project__pdf-fallback-name"><?= esc($att['name']) ?></span>
+                          </span>
+                        <?php endif ?>
+                        <canvas class="orma-pdf-viewer__canvas" hidden></canvas>
+                      </a>
+                    </div>
+                    <button
+                      type="button"
+                      class="orma-pdf-viewer__arrow orma-pdf-viewer__arrow--next"
+                      data-pdf-next
+                      aria-label="Pagina successiva"
+                    >&lt;</button>
+                  </div>
                 </figure>
               </div>
             <?php endforeach ?>

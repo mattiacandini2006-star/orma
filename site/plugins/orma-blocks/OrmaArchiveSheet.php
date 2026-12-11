@@ -1420,6 +1420,59 @@ class OrmaArchiveSheet
 	}
 
 	/**
+	 * Scarica e mette in cache un PDF da Google Drive per la lettura sfogliabile nella scheda progetto.
+	 */
+	public static function getDrivePdf(string $driveId): ?string
+	{
+		if (!preg_match('/^[a-zA-Z0-9_-]{10,100}$/', $driveId)) {
+			return null;
+		}
+
+		$cacheDir = self::drivePdfCacheDir();
+		$cachePath = $cacheDir . '/' . $driveId . '.pdf';
+
+		if (is_file($cachePath) && filesize($cachePath) > 0) {
+			return $cachePath;
+		}
+
+		if (!is_dir($cacheDir)) {
+			@mkdir($cacheDir, 0775, true);
+		}
+
+		$tmpPdf = $cacheDir . '/.tmp-' . $driveId . '-' . uniqid('', true) . '.pdf';
+
+		try {
+			$downloadUrl = 'https://drive.google.com/uc?export=download&id=' . rawurlencode($driveId);
+			if (!self::downloadPdfFile($downloadUrl, $tmpPdf)) {
+				return null;
+			}
+
+			if (!is_file($tmpPdf) || filesize($tmpPdf) < 16) {
+				return null;
+			}
+
+			if (!@rename($tmpPdf, $cachePath)) {
+				@copy($tmpPdf, $cachePath);
+			}
+
+			return (is_file($cachePath) && filesize($cachePath) > 0) ? $cachePath : null;
+		} finally {
+			if (is_file($tmpPdf)) {
+				@unlink($tmpPdf);
+			}
+		}
+	}
+
+	private static function drivePdfCacheDir(): string
+	{
+		$root = function_exists('kirby')
+			? kirby()->root('cache')
+			: dirname(__DIR__, 2) . '/cache';
+
+		return rtrim($root, '/') . '/orma-drive-pdfs';
+	}
+
+	/**
 	 * Scarica un PDF da Google Drive e genera (con cache su disco) la copertina JPEG della prima pagina.
 	 */
 	public static function getDrivePdfCover(string $driveId): ?string
