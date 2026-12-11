@@ -1208,19 +1208,25 @@ h3,
 }
 
 /* Risma Event Detail Page */
+.site-main[data-parent='risma'] .orma-page-opening {
+  height: auto;
+  min-height: 400px;
+  padding: calc(var(--header-height) + 140px) var(--page-padding) 95px;
+}
+
 .site-main[data-parent='risma'] .orma-section:has(.orma-page-opening) + .orma-section:has(.orma-large-text, .orma-text) {
-  padding-top: 80px;
+  padding-top: 0;
   padding-bottom: 0;
 }
 
 .site-main[data-parent='risma'] .orma-section:has(.orma-page-opening) + .orma-section .orma-text,
 .site-main[data-parent='risma'] .orma-section:has(.orma-page-opening) + .orma-section .orma-large-text {
-  font-size: 36px;
+  font-size: 32px;
   line-height: 1.25;
 }
 
 .site-main[data-parent='risma'] .orma-section:has(.orma-image, .orma-gallery) {
-  padding-top: 80px;
+  padding-top: 140px;
   padding-bottom: 0;
 }
 
