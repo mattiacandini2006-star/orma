@@ -86,7 +86,12 @@
           <div class="orma-project__opening-group">
             <h1 class="orma-page-opening__title"><?= $page->title()->esc() ?></h1>
             <?php if ($page->students()->isNotEmpty()): ?>
-              <p class="orma-project__students"><?= $page->students()->esc() ?></p>
+              <?php
+                $studentsDisplay = class_exists('OrmaArchiveSheet')
+                  ? OrmaArchiveSheet::normalizeStudents((string)$page->students()->value())
+                  : (string)$page->students()->value();
+              ?>
+              <p class="orma-project__students"><?= esc($studentsDisplay) ?></p>
             <?php endif ?>
           </div>
         </div>

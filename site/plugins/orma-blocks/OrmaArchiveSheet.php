@@ -477,7 +477,7 @@ class OrmaArchiveSheet
 			$row            = $entry['row'];
 			$title          = $entry['title'];
 			$timestamp      = self::readFirst($row, $colMap['timestamp']);
-			$students       = self::readFirst($row, $colMap['students']);
+			$students       = self::normalizeStudents(self::readFirst($row, $colMap['students']));
 			$email          = self::readFirst($row, $colMap['email']);
 			$aa             = self::readFirst($row, $colMap['aa']);
 			$sezione        = mb_strtoupper(self::readFirst($row, $colMap['sezione']), 'UTF-8');
@@ -671,6 +671,65 @@ class OrmaArchiveSheet
 			'TERZO ANNO' => 'Terzo',
 		];
 		return $map[$upper] ?? trim($raw);
+	}
+
+	/**
+	 * Normalizza l'elenco studenti separando sempre i vari "Nome Cognome" con la virgola (", ").
+	 * Gestisce virgole, punti e virgola, a capo, slash, trattini, "&", congiunzioni ("e"/"ed")
+	 * e anche nomi multipli separati solo da spazi (es. "Arjuna Vannucci Lucia Traversi").
+	 */
+	public static function normalizeStudents(string $raw): string
+	{
+		$raw = trim($raw);
+		if ($raw === '') {
+			return '';
+		}
+
+		// Normalizza separatori espliciti (a capo, ;, /, |, &, " - ", " – ", " — ", " e ", " ed ")
+		$normalized = str_replace(["\r\n", "\r"], "\n", $raw);
+		$normalized = preg_replace('/[;\n\/|&]+/u', ',', $normalized) ?? $normalized;
+		$normalized = preg_replace('/\s+[-–—]\s+/u', ',', $normalized) ?? $normalized;
+		$normalized = preg_replace('/\s+(?:e|ed)\s+/iu', ',', $normalized) ?? $normalized;
+
+		$segments = preg_split('/\s*,\s*/u', $normalized) ?: [];
+		$particles = [
+			'de', 'del', 'della', 'delle', 'dello', 'dei', 'degli',
+			'di', 'da', 'dal', 'dalla', 'dalle', 'dallo', 'dai', 'dagli',
+			'la', 'le', 'lo', 'li', 'van', 'von', 'san', 'santa', "sant'", "d'", "de'",
+		];
+
+		$people = [];
+		foreach ($segments as $segment) {
+			$segment = trim(preg_replace('/\s+/u', ' ', $segment) ?? $segment);
+			if ($segment === '') {
+				continue;
+			}
+
+			$words = preg_split('/\s+/u', $segment) ?: [];
+			$units = [];
+			$count = count($words);
+			for ($i = 0; $i < $count; $i++) {
+				$word = $words[$i];
+				$lower = mb_strtolower($word, 'UTF-8');
+				if (in_array($lower, $particles, true) && $i + 1 < $count) {
+					$units[] = $word . ' ' . $words[$i + 1];
+					$i++;
+				} else {
+					$units[] = $word;
+				}
+			}
+
+			$unitCount = count($units);
+			if ($unitCount >= 4 && $unitCount % 2 === 0) {
+				for ($i = 0; $i < $unitCount; $i += 2) {
+					$people[] = $units[$i] . ' ' . $units[$i + 1];
+				}
+			} else {
+				$people[] = $segment;
+			}
+		}
+
+		return implode(', ', $people);
 	}
 
 	private static function normalizeAaKey(string $aa): string

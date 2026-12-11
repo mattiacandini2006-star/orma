@@ -102,7 +102,12 @@ if ($formUrl !== '' || ($items && $items->isNotEmpty())):
         <div class="orma-archive-tile__meta">
           <div class="orma-archive-tile__title"><?= $item->title()->esc() ?></div>
           <?php if ($item->students()->isNotEmpty()): ?>
-            <div class="orma-archive-tile__students"><?= $item->students()->esc() ?></div>
+            <?php
+              $studentsDisplay = class_exists('OrmaArchiveSheet')
+                ? OrmaArchiveSheet::normalizeStudents((string)$item->students()->value())
+                : (string)$item->students()->value();
+            ?>
+            <div class="orma-archive-tile__students"><?= esc($studentsDisplay) ?></div>
           <?php endif ?>
         </div>
       </a>
