@@ -82,8 +82,7 @@
       const playing = !video.paused && !video.ended;
       player.classList.toggle('is-playing', playing);
       if (playBtn) {
-        playBtn.textContent = playing ? 'STOP' : 'RIPRODUCI';
-        playBtn.setAttribute('aria-label', playing ? 'Stop' : 'Riproduci');
+        playBtn.setAttribute('aria-label', playing ? 'Metti in pausa' : 'Riproduci');
       }
     };
 

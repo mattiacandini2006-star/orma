@@ -2010,10 +2010,22 @@ body:has(.orma-archive-menu) .site-footer::before {
   transition: stroke-width 0.48s cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
-.orma-video-player__fullscreen:hover .orma-video-player__icon path,
-.orma-video-player__fullscreen:focus-visible .orma-video-player__icon path,
-.orma-video-player__fullscreen:active .orma-video-player__icon path {
+.orma-video-player__btn:hover .orma-video-player__icon path,
+.orma-video-player__btn:focus-visible .orma-video-player__icon path,
+.orma-video-player__btn:active .orma-video-player__icon path {
   stroke-width: 2.6;
+}
+
+.orma-video-player__icon--pause {
+  display: none;
+}
+
+.orma-video-player.is-playing .orma-video-player__icon--play {
+  display: none;
+}
+
+.orma-video-player.is-playing .orma-video-player__icon--pause {
+  display: block;
 }
 
 .orma-video-player__icon--collapse {
@@ -2059,7 +2071,7 @@ body:has(.orma-archive-menu) .site-footer::before {
 .orma-video-player__progress:focus-visible .orma-video-player__progress-track,
 .orma-video-player__progress.is-scrubbing .orma-video-player__progress-track {
   height: 3px;
-  background-color: var(--video-progress-accent, var(--color-white));
+  background-color: rgba(255, 255, 255, 0.25);
 }
 
 .orma-video-player__progress-fill {

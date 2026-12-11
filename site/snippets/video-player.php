@@ -36,7 +36,30 @@
       class="orma-video-player__btn orma-video-player__play"
       data-video-play
       aria-label="Riproduci"
-    >RIPRODUCI</button>
+    >
+      <svg
+        class="orma-video-player__icon orma-video-player__icon--play"
+        viewBox="0 0 15 15"
+        width="14"
+        height="14"
+        fill="none"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M3 1.5L13 7.5L3 13.5Z" stroke="currentColor" stroke-linecap="square" stroke-linejoin="miter" />
+      </svg>
+      <svg
+        class="orma-video-player__icon orma-video-player__icon--pause"
+        viewBox="0 0 15 15"
+        width="14"
+        height="14"
+        fill="none"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M4 1.5V13.5M11 1.5V13.5" stroke="currentColor" stroke-linecap="square" stroke-linejoin="miter" />
+      </svg>
+    </button>
     <span class="orma-video-player__time" data-video-time>0:00 / 0:00</span>
     <button
       type="button"
