@@ -1,7 +1,7 @@
 (() => {
   const PDFJS_CDN = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
   const PDFJS_WORKER_CDN = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
-  const SLIDE_DURATION_MS = 340;
+  const SLIDE_DURATION_MS = 360;
   const SLIDE_EASING = 'cubic-bezier(0.25, 0.1, 0.25, 1)';
 
   let pdfjsPromise = null;
@@ -66,8 +66,18 @@
     let activeRenderTask = null;
     let activeGhost = null;
     let slideTimer = null;
+    let rafId1 = null;
+    let rafId2 = null;
 
     const clearSlideArtifacts = () => {
+      if (rafId1) {
+        window.cancelAnimationFrame(rafId1);
+        rafId1 = null;
+      }
+      if (rafId2) {
+        window.cancelAnimationFrame(rafId2);
+        rafId2 = null;
+      }
       if (slideTimer) {
         window.clearTimeout(slideTimer);
         slideTimer = null;
@@ -122,19 +132,27 @@
       delete btn.dataset.ctaColor;
     };
 
+    const setArrowVisible = (btn, visible) => {
+      if (!btn) return;
+      btn.classList.toggle('is-hidden', !visible);
+      btn.disabled = !visible;
+      btn.setAttribute('aria-hidden', visible ? 'false' : 'true');
+      btn.setAttribute('aria-disabled', visible ? 'false' : 'true');
+      btn.tabIndex = visible ? 0 : -1;
+      if (!visible) {
+        clearButtonCtaState(btn);
+      }
+    };
+
     const updateButtons = () => {
-      if (prevBtn) {
-        const disabled = currentPage <= 1;
-        prevBtn.disabled = disabled;
-        prevBtn.setAttribute('aria-disabled', disabled ? 'true' : 'false');
-        if (disabled) clearButtonCtaState(prevBtn);
+      if (!pdfDoc || numPages <= 1) {
+        setArrowVisible(prevBtn, false);
+        setArrowVisible(nextBtn, false);
+        return;
       }
-      if (nextBtn) {
-        const disabled = numPages > 0 && currentPage >= numPages;
-        nextBtn.disabled = disabled;
-        nextBtn.setAttribute('aria-disabled', disabled ? 'true' : 'false');
-        if (disabled) clearButtonCtaState(nextBtn);
-      }
+
+      setArrowVisible(prevBtn, currentPage > 1);
+      setArrowVisible(nextBtn, currentPage < numPages);
     };
 
     const ensureLoaded = () => {
@@ -145,12 +163,11 @@
         return docPromise;
       }
 
-      viewer.classList.add('is-loading');
       docPromise = loadPdfJs()
         .then((pdfjsLib) => {
           const loadingTask = pdfjsLib.getDocument({
             url: pdfUrl,
-            disableAutoFetch: false,
+            disableAutoFetch: true,
             disableStream: false,
           });
           return loadingTask.promise;
@@ -158,14 +175,12 @@
         .then((doc) => {
           pdfDoc = doc;
           numPages = doc.numPages || 1;
-          viewer.classList.remove('is-loading');
           viewer.classList.toggle('is-single-page', numPages <= 1);
           updateButtons();
           return doc;
         })
         .catch(() => {
           docPromise = null;
-          viewer.classList.remove('is-loading');
           return null;
         });
 
@@ -220,8 +235,11 @@
         .getPage(target)
         .then((page) => {
           const baseViewport = page.getViewport({ scale: 1 });
-          aspectRatio = baseViewport.width / baseViewport.height;
-          syncStageSize();
+          const nextAspectRatio = baseViewport.width / baseViewport.height;
+          if (!aspectRatio) {
+            aspectRatio = nextAspectRatio;
+            syncStageSize();
+          }
 
           const stageW = stage.clientWidth || viewer.clientWidth || 600;
           const stageH = stage.clientHeight || viewer.clientHeight || 600;
@@ -247,9 +265,9 @@
             viewport,
           });
 
-          return activeRenderTask.promise.then(() => offscreen);
+          return activeRenderTask.promise.then(() => ({ offscreen, nextAspectRatio }));
         })
-        .then((offscreen) => {
+        .then(({ offscreen, nextAspectRatio }) => {
           activeRenderTask = null;
           isRendering = false;
           clearSlideArtifacts();
@@ -269,6 +287,14 @@
           }
           canvas.hidden = false;
 
+          const finishSlide = () => {
+            clearSlideArtifacts();
+            if (Math.abs((aspectRatio || 0) - nextAspectRatio) > 0.01) {
+              aspectRatio = nextAspectRatio;
+              syncStageSize();
+            }
+          };
+
           if (shouldAnimate && ghost) {
             const incomingFrom = direction > 0 ? '100%' : '-100%';
             const outgoingTo = direction > 0 ? '-100%' : '100%';
@@ -281,18 +307,22 @@
             canvas.style.transition = 'none';
             canvas.style.transform = `translateX(${incomingFrom})`;
 
-            // Forza il reflow prima di avviare la transizione di scorrimento
-            void canvas.offsetWidth;
+            rafId1 = window.requestAnimationFrame(() => {
+              rafId1 = null;
+              rafId2 = window.requestAnimationFrame(() => {
+                rafId2 = null;
+                const transitionValue = `transform ${SLIDE_DURATION_MS}ms ${SLIDE_EASING}`;
+                ghost.style.transition = transitionValue;
+                canvas.style.transition = transitionValue;
+                ghost.style.transform = `translateX(${outgoingTo})`;
+                canvas.style.transform = 'translateX(0)';
 
-            const transitionValue = `transform ${SLIDE_DURATION_MS}ms ${SLIDE_EASING}`;
-            ghost.style.transition = transitionValue;
-            canvas.style.transition = transitionValue;
-            ghost.style.transform = `translateX(${outgoingTo})`;
-            canvas.style.transform = 'translateX(0)';
-
-            slideTimer = window.setTimeout(() => {
-              clearSlideArtifacts();
-            }, SLIDE_DURATION_MS + 40);
+                slideTimer = window.setTimeout(finishSlide, SLIDE_DURATION_MS + 40);
+              });
+            });
+          } else {
+            aspectRatio = nextAspectRatio;
+            syncStageSize();
           }
 
           if (pendingRequest !== null && pendingRequest.pageNum !== currentPage) {
@@ -318,7 +348,7 @@
 
     const goToDelta = (delta) => {
       ensureLoaded().then((doc) => {
-        if (!doc) return;
+        if (!doc || numPages <= 1) return;
         const target = Math.min(numPages, Math.max(1, currentPage + delta));
         if (target !== currentPage || canvas.hidden) {
           const dir = target > currentPage ? 1 : (target < currentPage ? -1 : delta);
@@ -331,6 +361,7 @@
       prevBtn.addEventListener('click', (event) => {
         event.preventDefault();
         event.stopPropagation();
+        if (prevBtn.disabled) return;
         goToDelta(-1);
       });
     }
@@ -339,11 +370,9 @@
       nextBtn.addEventListener('click', (event) => {
         event.preventDefault();
         event.stopPropagation();
+        if (nextBtn.disabled) return;
         goToDelta(1);
       });
-      nextBtn.addEventListener('pointerenter', () => {
-        ensureLoaded();
-      }, { once: true });
     }
 
     // Supporto swipe touch sinistra/destra sul PDF
@@ -376,6 +405,22 @@
       observer.observe(viewer);
     } else {
       window.addEventListener('resize', syncStageSize);
+    }
+
+    // Carica subito i metadati del PDF appena entra vicino al viewport per sapere il numero di pagine
+    if (typeof IntersectionObserver !== 'undefined') {
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            io.disconnect();
+            ensureLoaded();
+          }
+        },
+        { rootMargin: '300px' }
+      );
+      io.observe(viewer);
+    } else {
+      ensureLoaded();
     }
 
     syncStageSize();

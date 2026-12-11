@@ -330,15 +330,21 @@
                       >APRI</a>
                       <button
                         type="button"
-                        class="orma-pdf-viewer__arrow orma-pdf-viewer__arrow--prev"
+                        class="orma-pdf-viewer__arrow orma-pdf-viewer__arrow--prev is-hidden"
                         data-pdf-prev
                         aria-label="Pagina precedente"
+                        aria-hidden="true"
+                        tabindex="-1"
+                        disabled
                       >&lt;</button>
                       <button
                         type="button"
-                        class="orma-pdf-viewer__arrow orma-pdf-viewer__arrow--next"
+                        class="orma-pdf-viewer__arrow orma-pdf-viewer__arrow--next is-hidden"
                         data-pdf-next
                         aria-label="Pagina successiva"
+                        aria-hidden="true"
+                        tabindex="-1"
+                        disabled
                       >&gt;</button>
                     </div>
                   </div>
