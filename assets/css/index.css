@@ -1150,21 +1150,59 @@ h3,
 }
 
 .orma-event--future {
-  padding: 16px 0;
+  padding: 36px 0;
+  align-items: start;
 }
 
-.orma-event__future-row {
-  grid-column: 1 / -1;
+.orma-event__future-viewport {
+  grid-column: 1 / span 11;
+  overflow: hidden;
+  min-width: 0;
+  align-self: center;
+}
+
+.orma-event__future-track {
   display: flex;
-  justify-content: space-between;
+  width: max-content;
+  will-change: transform;
+  animation: orma-future-marquee 18s linear infinite;
+}
+
+.orma-event--future:hover .orma-event__future-track,
+.orma-event--future:focus-visible .orma-event__future-track {
+  animation-play-state: paused;
+}
+
+.orma-event__future-group {
+  display: flex;
   align-items: baseline;
-  gap: var(--grid-gutter);
+  flex-shrink: 0;
+}
+
+.orma-event__future-title {
+  padding-right: clamp(2rem, 4vw, 56px);
   font-family: var(--font-body);
-  font-size: clamp(1.75rem, 3.8vw, 52px);
+  font-size: clamp(2.75rem, 6.4vw, 92px);
   line-height: 0.95;
   font-weight: 900;
   font-variation-settings: 'wght' 900;
   text-transform: uppercase;
+  white-space: nowrap;
+}
+
+@keyframes orma-future-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orma-event__future-track {
+    animation: none;
+  }
 }
 
 /* Risma Event Detail Page */
@@ -2847,9 +2885,16 @@ html.is-pdf-modal-open body {
     grid-column: 1 / -1;
   }
 
-  .orma-event__future-row {
-    font-size: clamp(1.4rem, 6.5vw, 2.25rem);
-    flex-wrap: wrap;
+  .orma-event--future {
+    padding: 24px 0;
+  }
+
+  .orma-event__future-viewport {
+    grid-column: 1 / span 9;
+  }
+
+  .orma-event__future-title {
+    font-size: clamp(1.75rem, 8vw, 2.75rem);
   }
 
   .site-main[data-parent='risma'] .orma-section:has(.orma-page-opening) + .orma-section:has(.orma-large-text, .orma-text),
