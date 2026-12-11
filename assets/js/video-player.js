@@ -43,6 +43,30 @@
     let aspectRatio = null;
     let isCompact = false;
     let isScrubbing = false;
+    let progressRafId = null;
+    let lastTimeLabel = '';
+
+    const stopProgressLoop = () => {
+      if (progressRafId !== null) {
+        window.cancelAnimationFrame(progressRafId);
+        progressRafId = null;
+      }
+    };
+
+    const tickProgress = () => {
+      progressRafId = null;
+      if (!player.isConnected || video.paused || video.ended) {
+        syncTimeAndProgress();
+        return;
+      }
+      syncTimeAndProgress();
+      progressRafId = window.requestAnimationFrame(tickProgress);
+    };
+
+    const startProgressLoop = () => {
+      if (progressRafId !== null) return;
+      progressRafId = window.requestAnimationFrame(tickProgress);
+    };
 
     const applyProgressAccent = () => {
       if (!progressEl) return;
@@ -72,9 +96,13 @@
         progressEl.setAttribute('aria-valuenow', String(Math.round(pct)));
       }
       if (timeEl) {
-        timeEl.textContent = isCompact
+        const nextLabel = isCompact
           ? formatTime(current)
           : `${formatTime(current)} / ${formatTime(duration)}`;
+        if (nextLabel !== lastTimeLabel) {
+          lastTimeLabel = nextLabel;
+          timeEl.textContent = nextLabel;
+        }
       }
     };
 
@@ -83,6 +111,12 @@
       player.classList.toggle('is-playing', playing);
       if (playBtn) {
         playBtn.setAttribute('aria-label', playing ? 'Metti in pausa' : 'Riproduci');
+      }
+      if (playing) {
+        startProgressLoop();
+      } else {
+        stopProgressLoop();
+        syncTimeAndProgress();
       }
     };
 

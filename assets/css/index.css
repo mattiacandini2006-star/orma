@@ -1938,6 +1938,7 @@ body:has(.orma-archive-menu) .site-footer::before {
 
 .orma-video-player__controls {
   position: relative;
+  margin-top: -1px;
   width: 100%;
   height: var(--cta-height);
   flex: 0 0 var(--cta-height);
@@ -2057,21 +2058,19 @@ body:has(.orma-archive-menu) .site-footer::before {
 
 .orma-video-player__progress-track {
   position: absolute;
-  top: 6px;
+  top: 5px;
   left: 0;
   right: 0;
   height: 2px;
   background-color: transparent;
-  transition:
-    height 0.2s ease,
-    background-color 0.35s cubic-bezier(0.25, 0.1, 0.25, 1);
+  transition: height 0.2s ease;
 }
 
 .orma-video-player__progress:hover .orma-video-player__progress-track,
 .orma-video-player__progress:focus-visible .orma-video-player__progress-track,
 .orma-video-player__progress.is-scrubbing .orma-video-player__progress-track {
   height: 3px;
-  background-color: rgba(255, 255, 255, 0.25);
+  background-color: transparent;
 }
 
 .orma-video-player__progress-fill {
