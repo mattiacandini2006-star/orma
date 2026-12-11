@@ -9,6 +9,7 @@
   <?= js('assets/js/books.js', ['defer' => true]) ?>
   <?= js('assets/js/video-player.js', ['defer' => true]) ?>
   <?= js('assets/js/pdf-viewer.js', ['defer' => true]) ?>
+  <?= js('assets/js/event-slider.js', ['defer' => true]) ?>
 </head>
 <body>
   <?php snippet('header') ?>
