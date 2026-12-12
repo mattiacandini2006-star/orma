@@ -125,8 +125,8 @@
       }
       stage.style.width = `${width}px`;
       stage.style.height = '100%';
-      stage.style.setProperty('--pdf-frame-w', `${width}px`);
-      stage.style.setProperty('--pdf-frame-h', `${height}px`);
+      viewer.style.setProperty('--pdf-frame-w', `${width}px`);
+      viewer.style.setProperty('--pdf-frame-h', `${height}px`);
       if (!animate) {
         void stage.offsetWidth;
         stage.style.transition = '';
