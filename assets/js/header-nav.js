@@ -47,16 +47,61 @@
     el.style.removeProperty(cssVar);
   }
 
-  function applyArchiveTileHoverColor(tile) {
-    const color = pickCtaColor(tile.dataset.tileLastColor);
+  function applyArchiveTileHoverColor(tile, avoidColors = []) {
+    const forbidden = new Set(avoidColors.filter(Boolean));
+    if (tile.dataset.tileLastColor) {
+      forbidden.add(tile.dataset.tileLastColor);
+    }
+    let pool = CTA_COLORS.filter((c) => !forbidden.has(c));
+    if (pool.length === 0) {
+      pool = tile.dataset.tileLastColor
+        ? CTA_COLORS.filter((c) => c !== tile.dataset.tileLastColor)
+        : CTA_COLORS;
+    }
+    const color = pool[Math.floor(Math.random() * pool.length)];
     tile.dataset.tileLastColor = color;
     tile.style.setProperty('--tile-hover-bg', color);
     tile.style.setProperty('--tile-hover-color', color === '#FFE733' ? '#333333' : '#ffffff');
   }
 
-  function clearArchiveTileHoverColor(tile) {
-    tile.style.removeProperty('--tile-hover-color');
+  function clearArchiveTileHoverColor() {
+    // I riquadri restano sempre colorati con il proprio colore casuale
   }
+
+  function initArchiveTileColors() {
+    const grids = document.querySelectorAll('.orma-archive-grid');
+    grids.forEach((grid) => {
+      const tiles = Array.from(grid.querySelectorAll('.orma-archive-tile'));
+      if (!tiles.length) return;
+      const cols = window.innerWidth <= 1100 ? 2 : 6;
+      const offset = grid.querySelector('.orma-archive-upload-tile') ? 1 : 0;
+      const assigned = [];
+      tiles.forEach((tile, idx) => {
+        if (tile.dataset.tileInit === '1') {
+          assigned[idx] = tile.dataset.tileLastColor || null;
+          return;
+        }
+        const gridIndex = idx + offset;
+        const avoid = [];
+        if (gridIndex % cols !== 0 && idx > 0) {
+          avoid.push(assigned[idx - 1]);
+        }
+        if (idx >= cols) {
+          avoid.push(assigned[idx - cols]);
+        }
+        applyArchiveTileHoverColor(tile, avoid);
+        tile.dataset.tileInit = '1';
+        assigned[idx] = tile.dataset.tileLastColor;
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initArchiveTileColors);
+  } else {
+    initArchiveTileColors();
+  }
+  window.addEventListener('orma:navigate', initArchiveTileColors);
 
   document.addEventListener('pointerover', (event) => {
     const btn = event.target.closest(CTA_SELECTOR);
