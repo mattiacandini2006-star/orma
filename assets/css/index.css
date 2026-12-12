@@ -2376,7 +2376,11 @@ body:has(.orma-archive-menu) .site-footer::before {
   max-width: none;
   max-height: none;
   box-shadow: none;
-  background-color: #000000;
+  background-color: var(--color-black);
+}
+
+.orma-video-player::backdrop {
+  background-color: var(--color-black);
 }
 
 .orma-video-player:fullscreen .orma-project__video,
