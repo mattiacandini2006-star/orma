@@ -1417,32 +1417,31 @@ h3,
 
 .orma-archive-tile,
 .orma-archive-upload-tile {
+  position: relative;
+  z-index: 1;
   grid-column: span 2;
   display: flex;
   flex-direction: column;
   text-decoration: none;
 }
 
-.orma-archive-tile {
-  position: relative;
-  z-index: 1;
-  color: inherit;
-}
-
-.orma-archive-tile::before {
+.orma-archive-tile::before,
+.orma-archive-upload-tile::before {
   content: '';
   position: absolute;
   top: -10px;
-  right: -10px;
-  bottom: -30px;
+  right: -11px;
+  bottom: -31px;
   left: -10px;
-  background-color: var(--tile-hover-bg, transparent);
-  opacity: 0;
+  border: 1px solid var(--color-black);
+  background-color: transparent;
   pointer-events: none;
   z-index: 0;
-  transition:
-    opacity 0.28s cubic-bezier(0.25, 0.1, 0.25, 1),
-    background-color 0.28s cubic-bezier(0.25, 0.1, 0.25, 1);
+  transition: background-color 0.28s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+.orma-archive-tile {
+  color: inherit;
 }
 
 .orma-archive-tile:hover,
@@ -1453,7 +1452,12 @@ h3,
 
 .orma-archive-tile:hover::before,
 .orma-archive-tile:focus-visible::before {
-  opacity: 1;
+  background-color: var(--tile-hover-bg, transparent);
+}
+
+.orma-archive-upload-tile .orma-image__upload-link {
+  position: relative;
+  z-index: 1;
 }
 
 .orma-archive-upload-tile .orma-image__frame {
