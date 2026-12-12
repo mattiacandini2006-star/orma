@@ -2103,8 +2103,16 @@ body:has(.orma-archive-menu) .site-footer::before {
   padding-bottom: 0;
 }
 
+.orma-project__media .orma-grid {
+  align-items: center;
+}
+
 .orma-project__figure {
   margin: 0;
+}
+
+.orma-project__figure--pdf {
+  container-type: inline-size;
 }
 
 .orma-project__frame {
@@ -2375,7 +2383,8 @@ body:has(.orma-archive-menu) .site-footer::before {
   align-items: center;
   justify-content: center;
   width: 100%;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: auto;
+  height: calc((500cqi - var(--grid-gutter)) / 6);
 }
 
 .orma-pdf-viewer::before {
@@ -2877,6 +2886,11 @@ html.is-pdf-modal-open body {
 
   .orma-project__students {
     font-size: clamp(1.25rem, 6vw, 2rem);
+  }
+
+  .orma-pdf-viewer {
+    height: auto;
+    aspect-ratio: 6 / 5;
   }
 
   .orma-column,
