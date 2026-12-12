@@ -2218,6 +2218,7 @@ body:has(.orma-archive-menu) .site-footer::before {
 .orma-video-player__btn:focus-visible,
 .orma-video-player__btn:active {
   --video-ctrl-wght: 900;
+  color: var(--media-glow-color, var(--color-white));
   outline: none;
 }
 
@@ -2322,7 +2323,7 @@ body:has(.orma-archive-menu) .site-footer::before {
 .orma-video-player__progress:hover .orma-video-player__progress-fill,
 .orma-video-player__progress:focus-visible .orma-video-player__progress-fill,
 .orma-video-player__progress.is-scrubbing .orma-video-player__progress-fill {
-  background-color: var(--video-progress-accent, var(--color-white));
+  background-color: var(--media-glow-color, var(--color-white));
 }
 
 .orma-video-player__progress-thumb {
@@ -2332,7 +2333,7 @@ body:has(.orma-archive-menu) .site-footer::before {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background-color: var(--video-progress-accent, var(--color-white));
+  background-color: var(--media-glow-color, var(--color-white));
   transform: translate(calc(-1 * var(--video-progress, 0%)), -50%) scale(0);
   opacity: 0;
   pointer-events: none;

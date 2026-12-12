@@ -105,11 +105,6 @@
       applyTextAccentColor(projectFilterLink, '--project-filter-color');
     }
 
-    const videoBtn = event.target.closest('.orma-video-player__btn');
-    if (videoBtn && (!event.relatedTarget || !videoBtn.contains(event.relatedTarget))) {
-      applyTextAccentColor(videoBtn, '--video-ctrl-color');
-    }
-
     const archiveTile = event.target.closest('.orma-archive-tile, .orma-archive-upload-tile');
     if (archiveTile && (!event.relatedTarget || !archiveTile.contains(event.relatedTarget))) {
       applyArchiveTileHoverColor(archiveTile);
@@ -160,11 +155,6 @@
       clearTextAccentColor(projectFilterLink, '--project-filter-color');
     }
 
-    const videoBtn = event.target.closest('.orma-video-player__btn');
-    if (videoBtn && (!event.relatedTarget || !videoBtn.contains(event.relatedTarget))) {
-      clearTextAccentColor(videoBtn, '--video-ctrl-color');
-    }
-
     const archiveTile = event.target.closest('.orma-archive-tile, .orma-archive-upload-tile');
     if (archiveTile && (!event.relatedTarget || !archiveTile.contains(event.relatedTarget))) {
       clearArchiveTileHoverColor(archiveTile);
@@ -205,11 +195,6 @@
     document.querySelectorAll('.orma-project__filter-link').forEach((el) => {
       if (!el.matches(':hover')) {
         clearTextAccentColor(el, '--project-filter-color');
-      }
-    });
-    document.querySelectorAll('.orma-video-player__btn').forEach((el) => {
-      if (!el.matches(':hover')) {
-        clearTextAccentColor(el, '--video-ctrl-color');
       }
     });
     document.querySelectorAll('.orma-archive-tile, .orma-archive-upload-tile').forEach((el) => {
@@ -263,11 +248,6 @@
       applyTextAccentColor(projectFilterLink, '--project-filter-color');
     }
 
-    const videoBtn = event.target.closest('.orma-video-player__btn');
-    if (videoBtn && videoBtn.matches(':focus-visible')) {
-      applyTextAccentColor(videoBtn, '--video-ctrl-color');
-    }
-
     const archiveTile = event.target.closest('.orma-archive-tile, .orma-archive-upload-tile');
     if (archiveTile && event.target.matches(':focus-visible')) {
       applyArchiveTileHoverColor(archiveTile);
@@ -308,11 +288,6 @@
     const projectFilterLink = event.target.closest('.orma-project__filter-link');
     if (projectFilterLink && !projectFilterLink.matches(':hover')) {
       clearTextAccentColor(projectFilterLink, '--project-filter-color');
-    }
-
-    const videoBtn = event.target.closest('.orma-video-player__btn');
-    if (videoBtn && !videoBtn.matches(':hover')) {
-      clearTextAccentColor(videoBtn, '--video-ctrl-color');
     }
 
     const archiveTile = event.target.closest('.orma-archive-tile, .orma-archive-upload-tile');

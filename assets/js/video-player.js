@@ -221,32 +221,9 @@
     video.addEventListener('click', togglePlay);
 
     if (progressEl) {
-      progressEl.addEventListener('pointerenter', () => {
-        applyProgressAccent();
-      });
-
-      progressEl.addEventListener('pointerleave', () => {
-        if (!isScrubbing && !progressEl.matches(':focus-visible')) {
-          clearProgressAccent();
-        }
-      });
-
-      progressEl.addEventListener('focus', () => {
-        if (progressEl.matches(':focus-visible')) {
-          applyProgressAccent();
-        }
-      });
-
-      progressEl.addEventListener('blur', () => {
-        if (!isScrubbing && !progressEl.matches(':hover')) {
-          clearProgressAccent();
-        }
-      });
-
       progressEl.addEventListener('pointerdown', (event) => {
         isScrubbing = true;
         progressEl.classList.add('is-scrubbing');
-        applyProgressAccent();
         if (progressEl.setPointerCapture) {
           try {
             progressEl.setPointerCapture(event.pointerId);
@@ -268,9 +245,6 @@
           try {
             progressEl.releasePointerCapture(event.pointerId);
           } catch (_) {}
-        }
-        if (!progressEl.matches(':hover') && !progressEl.matches(':focus-visible')) {
-          clearProgressAccent();
         }
       };
 
