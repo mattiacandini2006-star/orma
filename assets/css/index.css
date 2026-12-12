@@ -62,12 +62,6 @@
   initial-value: 400;
 }
 
-@property --archive-tile-wght {
-  syntax: '<number>';
-  inherits: true;
-  initial-value: 400;
-}
-
 @property --video-ctrl-wght {
   syntax: '<number>';
   inherits: true;
@@ -1414,10 +1408,6 @@ h3,
 }
 
 /* Archive Grid Block (12-column grid: 6 tiles x 2 columns, square 1:1) */
-.orma-section:has(.orma-archive-grid) {
-  overflow-x: clip;
-}
-
 .orma-archive-grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -1427,16 +1417,19 @@ h3,
 
 .orma-archive-tile,
 .orma-archive-upload-tile {
-  position: relative;
-  z-index: 1;
   grid-column: span 2;
   display: flex;
   flex-direction: column;
   text-decoration: none;
 }
 
-.orma-archive-tile::before,
-.orma-archive-upload-tile::before {
+.orma-archive-tile {
+  position: relative;
+  z-index: 1;
+  color: inherit;
+}
+
+.orma-archive-tile::before {
   content: '';
   position: absolute;
   top: -10px;
@@ -1444,37 +1437,23 @@ h3,
   bottom: -30px;
   left: -10px;
   background-color: var(--tile-hover-bg, transparent);
+  opacity: 0;
   pointer-events: none;
   z-index: 0;
-}
-
-.orma-archive-tile.is-row-start::before,
-.orma-archive-upload-tile.is-row-start::before {
-  left: calc(-1 * var(--page-padding));
-}
-
-.orma-archive-tile.is-row-end::before,
-.orma-archive-upload-tile.is-row-end::before {
-  right: calc(-1 * var(--page-padding));
-}
-
-.orma-archive-upload-tile {
-  color: var(--tile-hover-color, var(--color-black));
-}
-
-.orma-archive-upload-tile .orma-image__upload-link {
-  position: relative;
-  z-index: 1;
-}
-
-.orma-archive-tile {
-  color: inherit;
+  transition:
+    opacity 0.28s cubic-bezier(0.25, 0.1, 0.25, 1),
+    background-color 0.28s cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
 .orma-archive-tile:hover,
 .orma-archive-tile:focus-visible {
   z-index: 2;
   outline: none;
+}
+
+.orma-archive-tile:hover::before,
+.orma-archive-tile:focus-visible::before {
+  opacity: 1;
 }
 
 .orma-archive-upload-tile .orma-image__frame {
@@ -1523,29 +1502,20 @@ h3,
 }
 
 .orma-archive-tile__meta {
-  --archive-tile-wght: 400;
   position: relative;
   z-index: 1;
   display: flex;
   flex-direction: column;
   gap: 4px;
   color: var(--tile-hover-color, inherit);
-  transition:
-    --archive-tile-wght 0.48s cubic-bezier(0.25, 0.1, 0.25, 1),
-    color 0.28s cubic-bezier(0.25, 0.1, 0.25, 1);
-}
-
-.orma-archive-tile:hover .orma-archive-tile__meta,
-.orma-archive-tile:focus-visible .orma-archive-tile__meta,
-.orma-archive-tile:active .orma-archive-tile__meta {
-  --archive-tile-wght: 900;
+  transition: color 0.28s cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
 .orma-archive-tile__title,
 .orma-archive-tile__students {
   font-family: var(--font-body);
-  font-weight: var(--archive-tile-wght);
-  font-variation-settings: 'wght' var(--archive-tile-wght);
+  font-weight: 400;
+  font-variation-settings: 'wght' 400;
   font-size: 15px;
   line-height: 1.25;
 }

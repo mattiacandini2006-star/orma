@@ -47,34 +47,16 @@
     el.style.removeProperty(cssVar);
   }
 
-  function initArchiveTileColors() {
-    const grids = document.querySelectorAll('.orma-archive-grid');
-    grids.forEach((grid) => {
-      const cells = Array.from(
-        grid.querySelectorAll('.orma-archive-upload-tile, .orma-archive-tile')
-      ).filter((el) => !el.hidden);
-      if (!cells.length) return;
-      const cols = window.innerWidth <= 1100 ? 2 : 6;
-      cells.forEach((cell, idx) => {
-        const row = Math.floor(idx / cols);
-        const col = idx % cols;
-        const colorIndex = (((col - row) % 3) + 3) % 3;
-        const color = CTA_COLORS[colorIndex];
-        cell.style.setProperty('--tile-hover-bg', color);
-        cell.style.setProperty('--tile-hover-color', color === '#FFE733' ? '#333333' : '#ffffff');
-        cell.classList.toggle('is-row-start', col === 0);
-        cell.classList.toggle('is-row-end', col === cols - 1);
-      });
-    });
+  function applyArchiveTileHoverColor(tile) {
+    const color = pickCtaColor(tile.dataset.tileLastColor);
+    tile.dataset.tileLastColor = color;
+    tile.style.setProperty('--tile-hover-bg', color);
+    tile.style.setProperty('--tile-hover-color', color === '#FFE733' ? '#333333' : '#ffffff');
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initArchiveTileColors);
-  } else {
-    initArchiveTileColors();
+  function clearArchiveTileHoverColor(tile) {
+    tile.style.removeProperty('--tile-hover-color');
   }
-  window.addEventListener('orma:navigate', initArchiveTileColors);
-  window.addEventListener('resize', initArchiveTileColors);
 
   document.addEventListener('pointerover', (event) => {
     const btn = event.target.closest(CTA_SELECTOR);
@@ -93,11 +75,7 @@
     }
 
     const uploadCard = event.target.closest('.orma-image--upload');
-    if (
-      uploadCard &&
-      !uploadCard.classList.contains('orma-archive-upload-tile') &&
-      (!event.relatedTarget || !uploadCard.contains(event.relatedTarget))
-    ) {
+    if (uploadCard && (!event.relatedTarget || !uploadCard.contains(event.relatedTarget))) {
       applyTextAccentColor(uploadCard, '--upload-accent');
     }
 
@@ -119,6 +97,11 @@
     const videoBtn = event.target.closest('.orma-video-player__btn');
     if (videoBtn && (!event.relatedTarget || !videoBtn.contains(event.relatedTarget))) {
       applyTextAccentColor(videoBtn, '--video-ctrl-color');
+    }
+
+    const archiveTile = event.target.closest('.orma-archive-tile');
+    if (archiveTile && (!event.relatedTarget || !archiveTile.contains(event.relatedTarget))) {
+      applyArchiveTileHoverColor(archiveTile);
     }
   });
 
@@ -161,6 +144,11 @@
     const videoBtn = event.target.closest('.orma-video-player__btn');
     if (videoBtn && (!event.relatedTarget || !videoBtn.contains(event.relatedTarget))) {
       clearTextAccentColor(videoBtn, '--video-ctrl-color');
+    }
+
+    const archiveTile = event.target.closest('.orma-archive-tile');
+    if (archiveTile && (!event.relatedTarget || !archiveTile.contains(event.relatedTarget))) {
+      clearArchiveTileHoverColor(archiveTile);
     }
   });
 
@@ -205,6 +193,11 @@
         clearTextAccentColor(el, '--video-ctrl-color');
       }
     });
+    document.querySelectorAll('.orma-archive-tile').forEach((el) => {
+      if (!el.matches(':hover')) {
+        clearArchiveTileHoverColor(el);
+      }
+    });
   }
 
   window.addEventListener('blur', clearAllStaleAccents);
@@ -228,11 +221,7 @@
     }
 
     const uploadCard = event.target.closest('.orma-image--upload');
-    if (
-      uploadCard &&
-      !uploadCard.classList.contains('orma-archive-upload-tile') &&
-      event.target.matches(':focus-visible')
-    ) {
+    if (uploadCard && event.target.matches(':focus-visible')) {
       applyTextAccentColor(uploadCard, '--upload-accent');
     }
 
@@ -254,6 +243,11 @@
     const videoBtn = event.target.closest('.orma-video-player__btn');
     if (videoBtn && videoBtn.matches(':focus-visible')) {
       applyTextAccentColor(videoBtn, '--video-ctrl-color');
+    }
+
+    const archiveTile = event.target.closest('.orma-archive-tile');
+    if (archiveTile && archiveTile.matches(':focus-visible')) {
+      applyArchiveTileHoverColor(archiveTile);
     }
   });
 
@@ -296,6 +290,11 @@
     const videoBtn = event.target.closest('.orma-video-player__btn');
     if (videoBtn && !videoBtn.matches(':hover')) {
       clearTextAccentColor(videoBtn, '--video-ctrl-color');
+    }
+
+    const archiveTile = event.target.closest('.orma-archive-tile');
+    if (archiveTile && !archiveTile.matches(':hover')) {
+      clearArchiveTileHoverColor(archiveTile);
     }
   });
 
@@ -1121,8 +1120,6 @@
         emptyMsg.hidden = visibleCount > 0 || tiles.length === 0;
       }
     });
-
-    initArchiveTileColors();
 
     if (syncUrl) {
       try {
