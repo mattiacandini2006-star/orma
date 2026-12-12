@@ -1909,7 +1909,7 @@ body:has(.orma-archive-menu) .site-footer::before {
 .site-footer {
   position: relative;
   width: 100%;
-  min-height: 377px;
+  min-height: 188px;
   margin-top: 100px;
   background-color: var(--color-black);
   color: var(--color-white);
