@@ -75,7 +75,11 @@
     }
 
     const uploadCard = event.target.closest('.orma-image--upload');
-    if (uploadCard && (!event.relatedTarget || !uploadCard.contains(event.relatedTarget))) {
+    if (
+      uploadCard &&
+      !uploadCard.classList.contains('orma-archive-upload-tile') &&
+      (!event.relatedTarget || !uploadCard.contains(event.relatedTarget))
+    ) {
       applyTextAccentColor(uploadCard, '--upload-accent');
     }
 
@@ -99,7 +103,7 @@
       applyTextAccentColor(videoBtn, '--video-ctrl-color');
     }
 
-    const archiveTile = event.target.closest('.orma-archive-tile');
+    const archiveTile = event.target.closest('.orma-archive-tile, .orma-archive-upload-tile');
     if (archiveTile && (!event.relatedTarget || !archiveTile.contains(event.relatedTarget))) {
       applyArchiveTileHoverColor(archiveTile);
     }
@@ -146,7 +150,7 @@
       clearTextAccentColor(videoBtn, '--video-ctrl-color');
     }
 
-    const archiveTile = event.target.closest('.orma-archive-tile');
+    const archiveTile = event.target.closest('.orma-archive-tile, .orma-archive-upload-tile');
     if (archiveTile && (!event.relatedTarget || !archiveTile.contains(event.relatedTarget))) {
       clearArchiveTileHoverColor(archiveTile);
     }
@@ -193,7 +197,7 @@
         clearTextAccentColor(el, '--video-ctrl-color');
       }
     });
-    document.querySelectorAll('.orma-archive-tile').forEach((el) => {
+    document.querySelectorAll('.orma-archive-tile, .orma-archive-upload-tile').forEach((el) => {
       if (!el.matches(':hover')) {
         clearArchiveTileHoverColor(el);
       }
@@ -221,7 +225,11 @@
     }
 
     const uploadCard = event.target.closest('.orma-image--upload');
-    if (uploadCard && event.target.matches(':focus-visible')) {
+    if (
+      uploadCard &&
+      !uploadCard.classList.contains('orma-archive-upload-tile') &&
+      event.target.matches(':focus-visible')
+    ) {
       applyTextAccentColor(uploadCard, '--upload-accent');
     }
 
@@ -245,8 +253,8 @@
       applyTextAccentColor(videoBtn, '--video-ctrl-color');
     }
 
-    const archiveTile = event.target.closest('.orma-archive-tile');
-    if (archiveTile && archiveTile.matches(':focus-visible')) {
+    const archiveTile = event.target.closest('.orma-archive-tile, .orma-archive-upload-tile');
+    if (archiveTile && event.target.matches(':focus-visible')) {
       applyArchiveTileHoverColor(archiveTile);
     }
   });
@@ -292,7 +300,7 @@
       clearTextAccentColor(videoBtn, '--video-ctrl-color');
     }
 
-    const archiveTile = event.target.closest('.orma-archive-tile');
+    const archiveTile = event.target.closest('.orma-archive-tile, .orma-archive-upload-tile');
     if (archiveTile && !archiveTile.matches(':hover')) {
       clearArchiveTileHoverColor(archiveTile);
     }
