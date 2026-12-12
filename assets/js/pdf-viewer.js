@@ -117,7 +117,7 @@
       };
     };
 
-    const applyStageWidth = (width, animate = false) => {
+    const applyStageFrame = (width, height, animate = false) => {
       if (!animate) {
         stage.style.transition = 'none';
       } else {
@@ -125,6 +125,8 @@
       }
       stage.style.width = `${width}px`;
       stage.style.height = '100%';
+      stage.style.setProperty('--pdf-frame-w', `${width}px`);
+      stage.style.setProperty('--pdf-frame-h', `${height}px`);
       if (!animate) {
         void stage.offsetWidth;
         stage.style.transition = '';
@@ -135,8 +137,8 @@
       if (!aspectRatio || !Number.isFinite(aspectRatio) || aspectRatio <= 0) {
         return;
       }
-      const { width } = computeFitSize(aspectRatio);
-      applyStageWidth(width, animate);
+      const { width, height } = computeFitSize(aspectRatio);
+      applyStageFrame(width, height, animate);
     };
 
     const syncCoverAspectRatio = () => {
@@ -355,7 +357,7 @@
               rafId2 = window.requestAnimationFrame(() => {
                 rafId2 = null;
                 const transitionValue = `transform ${SLIDE_DURATION_MS}ms ${SLIDE_EASING}`;
-                applyStageWidth(targetSize.width, true);
+                applyStageFrame(targetSize.width, targetSize.height, true);
                 ghost.style.transition = transitionValue;
                 canvas.style.transition = transitionValue;
                 ghost.style.transform = `translate(-50%, -50%) translateX(${outgoingOffset}px)`;
@@ -367,7 +369,7 @@
               });
             });
           } else {
-            applyStageWidth(targetSize.width, false);
+            applyStageFrame(targetSize.width, targetSize.height, false);
           }
 
           if (pendingRequest !== null && pendingRequest.pageNum !== currentPage) {
