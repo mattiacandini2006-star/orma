@@ -1520,6 +1520,11 @@ h3,
   line-height: 1.25;
 }
 
+.orma-archive-tile__title {
+  font-weight: 700;
+  font-variation-settings: 'wght' 700;
+}
+
 /* Archive Sticky Bottom Menu */
 .site-main:has(.orma-archive-menu) {
   display: flex;
