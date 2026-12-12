@@ -1,6 +1,6 @@
 (() => {
   const CTA_COLORS = ['#3D4DF3', '#F84A25', '#FFE733'];
-  const CTA_SELECTOR = '.orma-button, .orma-pdf-viewer__arrow, .orma-pdf-viewer__open-cta';
+  const CTA_SELECTOR = '.orma-button';
   const ENABLE_CTA_OIL_STAIN = false;
   let activeController = null;
   let activeWipe = null;
@@ -58,6 +58,13 @@
     tile.style.removeProperty('--tile-hover-color');
   }
 
+  function applyProjectMediaGlowColor(target) {
+    const color = pickCtaColor(target.dataset.mediaGlowLastColor);
+    target.dataset.mediaGlowLastColor = color;
+    target.style.setProperty('--media-glow-color', color);
+    target.style.setProperty('--media-glow-ink', color === '#FFE733' ? '#333333' : '#ffffff');
+  }
+
   document.addEventListener('pointerover', (event) => {
     const btn = event.target.closest(CTA_SELECTOR);
     if (btn && !btn.disabled && (!event.relatedTarget || !btn.contains(event.relatedTarget))) {
@@ -106,6 +113,14 @@
     const archiveTile = event.target.closest('.orma-archive-tile, .orma-archive-upload-tile');
     if (archiveTile && (!event.relatedTarget || !archiveTile.contains(event.relatedTarget))) {
       applyArchiveTileHoverColor(archiveTile);
+    }
+
+    const projectMedia = event.target.closest('.orma-project__image, .orma-video-player, .orma-pdf-viewer__stage');
+    if (projectMedia && (!event.relatedTarget || !projectMedia.contains(event.relatedTarget))) {
+      const glowTarget = projectMedia.classList.contains('orma-pdf-viewer__stage')
+        ? projectMedia.closest('.orma-pdf-viewer') || projectMedia
+        : projectMedia;
+      applyProjectMediaGlowColor(glowTarget);
     }
   });
 
