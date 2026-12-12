@@ -72,8 +72,6 @@
     const resetCanvasInlineLayout = () => {
       canvas.style.transition = '';
       canvas.style.transform = '';
-      canvas.style.width = '';
-      canvas.style.height = '';
       canvas.style.left = '';
       canvas.style.top = '';
       canvas.style.right = '';
@@ -311,6 +309,8 @@
 
           canvas.width = offscreen.width;
           canvas.height = offscreen.height;
+          canvas.style.width = `${targetSize.width}px`;
+          canvas.style.height = `${targetSize.height}px`;
           const ctx = canvas.getContext('2d', { alpha: false });
           if (ctx) {
             ctx.drawImage(offscreen, 0, 0);
