@@ -2126,12 +2126,6 @@ body:has(.orma-archive-menu) .site-footer::before {
   max-width: 100%;
   max-height: 100%;
   display: block;
-  box-shadow: 0 0 0 10px transparent;
-  transition: box-shadow 0.35s cubic-bezier(0.25, 0.1, 0.25, 1);
-}
-
-.orma-project__image:hover {
-  box-shadow: 0 0 0 10px var(--media-glow-color, var(--color-black));
 }
 
 .orma-video-player {
@@ -2142,13 +2136,7 @@ body:has(.orma-archive-menu) .site-footer::before {
   max-width: 100%;
   max-height: 100%;
   width: auto;
-  box-shadow: 0 0 0 10px transparent;
   overflow: hidden;
-  transition: box-shadow 0.35s cubic-bezier(0.25, 0.1, 0.25, 1);
-}
-
-.orma-video-player:hover {
-  box-shadow: 0 0 0 10px var(--media-glow-color, var(--color-black));
 }
 
 .orma-project__video {
@@ -2398,7 +2386,7 @@ body:has(.orma-archive-menu) .site-footer::before {
   transform: translate(-50%, -50%);
   width: var(--pdf-frame-w, 100%);
   height: var(--pdf-frame-h, 100%);
-  box-shadow: 0 0 0 10px transparent;
+  box-shadow: 0 0 10px 10px transparent;
   pointer-events: none;
   z-index: 0;
   transition:
@@ -2408,7 +2396,7 @@ body:has(.orma-archive-menu) .site-footer::before {
 }
 
 .orma-pdf-viewer:has(.orma-pdf-viewer__stage:hover)::before {
-  box-shadow: 0 0 0 10px var(--media-glow-color, var(--color-black));
+  box-shadow: 0 0 10px 10px var(--media-glow-color, var(--color-black));
 }
 
 .orma-pdf-viewer__stage {
