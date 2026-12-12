@@ -2218,8 +2218,13 @@ body:has(.orma-archive-menu) .site-footer::before {
   outline: none;
 }
 
-.orma-video-player__fullscreen {
+.orma-video-player__download {
   margin-left: auto;
+  text-decoration: none;
+}
+
+.orma-video-player__fullscreen {
+  margin-left: 0;
 }
 
 .orma-video-player__icon {

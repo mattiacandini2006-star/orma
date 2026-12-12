@@ -2,6 +2,7 @@
   $videoSrc = trim((string)($src ?? ''));
   $videoMime = trim((string)($mime ?? 'video/mp4')) ?: 'video/mp4';
   $videoPoster = trim((string)($poster ?? ''));
+  $videoFilename = trim((string)($filename ?? ''));
   if ($videoSrc === '') {
     return;
   }
@@ -61,6 +62,25 @@
       </svg>
     </button>
     <span class="orma-video-player__time" data-video-time>0:00 / 0:00</span>
+    <a
+      class="orma-video-player__btn orma-video-player__download"
+      href="<?= esc($videoSrc, 'attr') ?>"
+      download="<?= esc($videoFilename, 'attr') ?>"
+      aria-label="Scarica video"
+      title="Scarica video"
+    >
+      <svg
+        class="orma-video-player__icon orma-video-player__icon--download"
+        viewBox="0 0 15 15"
+        width="14"
+        height="14"
+        fill="none"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M7.5 1.5V10.5M4 7L7.5 10.5L11 7M1.5 13.5H13.5" stroke="currentColor" stroke-linecap="square" stroke-linejoin="miter" />
+      </svg>
+    </a>
     <button
       type="button"
       class="orma-video-player__btn orma-video-player__fullscreen"

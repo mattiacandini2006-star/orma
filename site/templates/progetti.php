@@ -229,9 +229,10 @@
                     <div class="orma-project__frame">
                       <?php if ($isVideo && $videoUrl !== ''): ?>
                         <?php snippet('video-player', [
-                          'src'    => $videoUrl,
-                          'mime'   => (string)($entry['mime'] ?? 'video/mp4') ?: 'video/mp4',
-                          'poster' => $imgUrl,
+                          'src'      => $videoUrl,
+                          'mime'     => (string)($entry['mime'] ?? 'video/mp4') ?: 'video/mp4',
+                          'poster'   => $imgUrl,
+                          'filename' => $entryName,
                         ]) ?>
                       <?php else: ?>
                         <img
