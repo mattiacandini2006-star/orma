@@ -18,6 +18,35 @@ return [
 
   'routes' => [
     [
+      'pattern' => 'archivio/raccolta-stampata',
+      'method'  => 'GET',
+      'action'  => function () {
+        $kirby = kirby();
+        $site = $kirby->site();
+        $archivePage = $site->find('archivio');
+        $rawSlugs = trim((string)get('progetti', ''));
+        $slugs = array_values(array_unique(array_filter(array_map('trim', explode(',', $rawSlugs)))));
+
+        $selectedProjects = [];
+        if ($archivePage && !empty($slugs)) {
+          $children = $archivePage->children()->listed();
+          foreach ($slugs as $slug) {
+            if ($project = $children->findBy('slug', $slug)) {
+              $selectedProjects[] = $project;
+            }
+          }
+        }
+
+        $html = snippet('print-collection', [
+          'site'        => $site,
+          'archivePage' => $archivePage,
+          'projects'    => $selectedProjects,
+        ], true);
+
+        return new Response($html, 'text/html', 200);
+      },
+    ],
+    [
       'pattern' => 'orma-import/progetto',
       'method'  => 'POST',
       'action'  => function () {

@@ -106,7 +106,11 @@
     }
 
     const archiveTile = event.target.closest('.orma-archive-tile, .orma-archive-upload-tile');
-    if (archiveTile && (!event.relatedTarget || !archiveTile.contains(event.relatedTarget))) {
+    if (
+      archiveTile &&
+      !archiveTile.classList.contains('is-print-selected') &&
+      (!event.relatedTarget || !archiveTile.contains(event.relatedTarget))
+    ) {
       applyArchiveTileHoverColor(archiveTile);
     }
 
@@ -963,6 +967,136 @@
     }
   }
 
+  let printCollectionSelected = [];
+
+  function syncPrintCollectionUI() {
+    const toolbar = document.querySelector('[data-archive-toolbar]');
+    const grid = document.querySelector('.orma-archive-grid');
+    if (!toolbar || !grid) {
+      return;
+    }
+
+    const isActive = toolbar.classList.contains('is-print-mode');
+    const toggleBtn = toolbar.querySelector('[data-print-collection-toggle]');
+    const cancelBtn = toolbar.querySelector('[data-print-collection-cancel]');
+    const count = printCollectionSelected.length;
+
+    if (toggleBtn) {
+      toggleBtn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+      if (!isActive) {
+        toggleBtn.textContent = 'RACCOLTA STAMPATA';
+      } else if (count === 0) {
+        toggleBtn.textContent = 'SELEZIONA I PROGETTI';
+      } else {
+        toggleBtn.textContent = `STAMPA RACCOLTA (${count})`;
+      }
+    }
+
+    if (cancelBtn) {
+      cancelBtn.hidden = !isActive;
+    }
+
+    grid.querySelectorAll('.orma-archive-tile').forEach((tile) => {
+      const slug = tile.dataset.slug || '';
+      const idx = isActive && slug ? printCollectionSelected.indexOf(slug) : -1;
+      const media = tile.querySelector('.orma-archive-tile__media');
+      if (idx !== -1) {
+        tile.classList.add('is-print-selected');
+        if (media) {
+          media.dataset.printOrder = String(idx + 1).padStart(2, '0');
+        }
+      } else {
+        tile.classList.remove('is-print-selected');
+        tile.style.removeProperty('--tile-selected-bg');
+        tile.style.removeProperty('--tile-selected-color');
+        if (media) {
+          delete media.dataset.printOrder;
+        }
+      }
+    });
+  }
+
+  function exitPrintCollectionMode() {
+    printCollectionSelected = [];
+    const toolbar = document.querySelector('[data-archive-toolbar]');
+    const grid = document.querySelector('.orma-archive-grid');
+    if (toolbar) {
+      toolbar.classList.remove('is-print-mode');
+    }
+    if (grid) {
+      grid.classList.remove('is-print-mode');
+    }
+    syncPrintCollectionUI();
+  }
+
+  document.addEventListener('click', (event) => {
+    const toggleBtn = event.target.closest('[data-print-collection-toggle]');
+    if (toggleBtn) {
+      event.preventDefault();
+      const toolbar = document.querySelector('[data-archive-toolbar]');
+      const grid = document.querySelector('.orma-archive-grid');
+      if (!toolbar || !grid) return;
+
+      const isActive = toolbar.classList.contains('is-print-mode');
+      if (!isActive) {
+        printCollectionSelected = [];
+        toolbar.classList.add('is-print-mode');
+        grid.classList.add('is-print-mode');
+        syncPrintCollectionUI();
+        return;
+      }
+
+      if (printCollectionSelected.length > 0) {
+        const baseUrl = toggleBtn.dataset.printUrl || '/archivio/raccolta-stampata';
+        const targetUrl = `${baseUrl}?progetti=${encodeURIComponent(printCollectionSelected.join(','))}`;
+        window.open(targetUrl, '_blank', 'noopener');
+      }
+      exitPrintCollectionMode();
+      return;
+    }
+
+    const cancelBtn = event.target.closest('[data-print-collection-cancel]');
+    if (cancelBtn) {
+      event.preventDefault();
+      exitPrintCollectionMode();
+      return;
+    }
+
+    const tile = event.target.closest('.orma-archive-grid.is-print-mode .orma-archive-tile');
+    if (tile) {
+      event.preventDefault();
+      event.stopPropagation();
+      const slug = tile.dataset.slug || '';
+      if (!slug) return;
+      const existingIdx = printCollectionSelected.indexOf(slug);
+      if (existingIdx !== -1) {
+        printCollectionSelected.splice(existingIdx, 1);
+      } else {
+        const currentBg =
+          tile.style.getPropertyValue('--tile-hover-bg').trim() ||
+          pickCtaColor(tile.dataset.tileLastColor);
+        const currentInk = currentBg === '#FFE733' ? '#333333' : '#ffffff';
+        tile.style.setProperty('--tile-selected-bg', currentBg);
+        tile.style.setProperty('--tile-selected-color', currentInk);
+        printCollectionSelected.push(slug);
+      }
+      syncPrintCollectionUI();
+      return;
+    }
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      const toolbar = document.querySelector('[data-archive-toolbar].is-print-mode');
+      if (toolbar) {
+        event.preventDefault();
+        exitPrintCollectionMode();
+      }
+    }
+  });
+
+  window.addEventListener('orma:navigate', exitPrintCollectionMode);
+
   document.addEventListener('click', (event) => {
     if (
       event.defaultPrevented ||
@@ -977,6 +1111,10 @@
 
     const link = event.target.closest('a[href]');
     if (!link) {
+      return;
+    }
+
+    if (link.closest('.orma-archive-grid.is-print-mode')) {
       return;
     }
 

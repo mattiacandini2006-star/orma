@@ -18,11 +18,7 @@ $uploadIcon = $page->file('piu.svg')
 if ($formUrl !== '' || ($items && $items->isNotEmpty())):
 ?>
 <?php if ($page->uid() === 'archivio'): ?>
-  <?php
-    $libreriaPage = $site->find('libreria');
-    $libreriaUrl = $libreriaPage ? $libreriaPage->url() : url('libreria');
-  ?>
-  <div class="orma-archive-toolbar">
+  <div class="orma-archive-toolbar" data-archive-toolbar>
     <div class="orma-archive-search" role="search">
       <label class="orma-archive-search__field">
         <input
@@ -47,7 +43,24 @@ if ($formUrl !== '' || ($items && $items->isNotEmpty())):
         </svg>
       </button>
     </div>
-    <a class="orma-button orma-archive-toolbar__cta" href="<?= esc($libreriaUrl, 'attr') ?>">RACCOLTA STAMPATA</a>
+    <button
+      type="button"
+      class="orma-button orma-archive-toolbar__cta"
+      data-print-collection-toggle
+      data-print-url="<?= esc(url('archivio/raccolta-stampata'), 'attr') ?>"
+      aria-pressed="false"
+    >RACCOLTA STAMPATA</button>
+    <button
+      type="button"
+      class="orma-archive-toolbar__cancel"
+      data-print-collection-cancel
+      aria-label="Annulla selezione raccolta stampata"
+      hidden
+    >
+      <svg viewBox="0 0 15 15" width="12" height="12" fill="none" aria-hidden="true" focusable="false">
+        <path d="M2 2L13 13M13 2L2 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+      </svg>
+    </button>
   </div>
 <?php endif ?>
 <div class="orma-archive-grid" data-archive-grid>
@@ -111,6 +124,7 @@ if ($formUrl !== '' || ($items && $items->isNotEmpty())):
       <a
         class="orma-archive-tile"
         href="<?= $item->url() ?>"
+        data-slug="<?= esc($item->slug(), 'attr') ?>"
         data-aa="<?= esc($aa, 'attr') ?>"
         data-anno="<?= esc($anno, 'attr') ?>"
         data-sezione="<?= esc($sezione, 'attr') ?>"
