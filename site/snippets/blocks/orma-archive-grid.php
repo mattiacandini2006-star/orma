@@ -17,6 +17,44 @@ $uploadIcon = $page->file('piu.svg')
 
 if ($formUrl !== '' || ($items && $items->isNotEmpty())):
 ?>
+<?php if ($page->uid() === 'archivio'): ?>
+  <div class="orma-archive-search" role="search">
+    <label class="orma-archive-search__field">
+      <svg
+        class="orma-archive-search__icon"
+        viewBox="0 0 18 18"
+        width="16"
+        height="16"
+        fill="none"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <circle cx="7.2" cy="7.2" r="6.2" stroke="currentColor" stroke-width="1.4" />
+        <path d="M11.6 11.6L16.8 16.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" />
+      </svg>
+      <input
+        type="search"
+        class="orma-archive-search__input"
+        data-archive-search-input
+        placeholder="CERCA"
+        aria-label="Cerca nell'archivio"
+        autocomplete="off"
+        spellcheck="false"
+      >
+    </label>
+    <button
+      type="button"
+      class="orma-archive-search__clear"
+      data-archive-search-clear
+      aria-label="Cancella ricerca"
+      hidden
+    >
+      <svg viewBox="0 0 15 15" width="12" height="12" fill="none" aria-hidden="true" focusable="false">
+        <path d="M2 2L13 13M13 2L2 13" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" />
+      </svg>
+    </button>
+  </div>
+<?php endif ?>
 <div class="orma-archive-grid" data-archive-grid>
   <?php if ($formUrl !== ''): ?>
     <figure class="orma-image orma-image--upload orma-archive-upload-tile">

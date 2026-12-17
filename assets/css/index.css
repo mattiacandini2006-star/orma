@@ -1348,9 +1348,94 @@ h3,
   aspect-ratio: 1 / 1;
 }
 
-/* Archivio Upload Card */
+/* Archivio Search Bar & Upload Card */
 .site-main[data-page='archivio'] .orma-section:first-child {
-  padding-top: 250px;
+  padding-top: 122px;
+}
+
+.orma-archive-search {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+  margin-bottom: 80px;
+  border-bottom: 1px solid var(--color-black);
+  color: var(--color-black);
+}
+
+.orma-archive-search__field {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  cursor: text;
+}
+
+.orma-archive-search__icon {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  display: block;
+  color: var(--color-black);
+}
+
+.orma-archive-search__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--color-black);
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-variation-settings: 'wght' 400;
+  font-size: 15px;
+  line-height: 1.2;
+  outline: none;
+}
+
+.orma-archive-search__input::placeholder {
+  color: var(--color-black);
+  opacity: 1;
+  text-transform: uppercase;
+}
+
+.orma-archive-search__input::-webkit-search-cancel-button,
+.orma-archive-search__input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.orma-archive-search__clear {
+  flex: 0 0 auto;
+  appearance: none;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--color-black);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.2s ease;
+}
+
+.orma-archive-search__clear:hover,
+.orma-archive-search__clear:focus-visible {
+  opacity: 1;
+  outline: none;
+}
+
+.orma-archive-search__clear[hidden] {
+  display: none;
 }
 
 .orma-image--upload {

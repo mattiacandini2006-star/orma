@@ -1093,33 +1093,73 @@
     return candidates.includes(target);
   }
 
+  function normalizeArchiveSearchText(value) {
+    return String(value || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function getArchiveTileSearchText(tile) {
+    if (!tile) return '';
+    if (tile.dataset.searchIndex === undefined) {
+      const titleEl = tile.querySelector('.orma-archive-tile__title');
+      const studentsEl = tile.querySelector('.orma-archive-tile__students');
+      const parts = [
+        titleEl ? titleEl.textContent : '',
+        studentsEl ? studentsEl.textContent : '',
+        tile.dataset.aa || '',
+        tile.dataset.anno || '',
+        tile.dataset.sezione || '',
+        tile.dataset.corso || '',
+      ];
+      tile.dataset.searchIndex = normalizeArchiveSearchText(parts.join(' '));
+    }
+    return tile.dataset.searchIndex;
+  }
+
   function applyArchiveFilters(menu, { syncUrl = true } = {}) {
-    if (!menu) {
-      return;
+    const activeMenu = menu || document.querySelector('.orma-archive-menu');
+    const searchInput = document.querySelector('[data-archive-search-input]');
+    const searchClear = document.querySelector('[data-archive-search-clear]');
+    const rawQuery = searchInput ? searchInput.value : '';
+    const normQuery = normalizeArchiveSearchText(rawQuery);
+    const queryTokens = normQuery ? normQuery.split(' ') : [];
+
+    if (searchClear) {
+      searchClear.hidden = rawQuery.trim() === '';
     }
 
     const activeFilters = {};
-    ARCHIVE_FILTER_KEYS.forEach((key) => {
-      const trigger = menu.querySelector(
-        `.orma-archive-menu__bar .orma-archive-menu__item[data-filter="${key}"]`
-      );
-      const val = trigger && trigger.dataset.selectedValue ? trigger.dataset.selectedValue : '';
-      if (val) {
-        activeFilters[key] = val;
-      }
-    });
+    if (activeMenu) {
+      ARCHIVE_FILTER_KEYS.forEach((key) => {
+        const trigger = activeMenu.querySelector(
+          `.orma-archive-menu__bar .orma-archive-menu__item[data-filter="${key}"]`
+        );
+        const val = trigger && trigger.dataset.selectedValue ? trigger.dataset.selectedValue : '';
+        if (val) {
+          activeFilters[key] = val;
+        }
+      });
+    }
 
     const grids = document.querySelectorAll('.orma-archive-grid');
     grids.forEach((grid) => {
       let visibleCount = 0;
       const tiles = grid.querySelectorAll('.orma-archive-tile');
       tiles.forEach((tile) => {
-        const matches = ARCHIVE_FILTER_KEYS.every((key) => {
+        const matchesFilters = ARCHIVE_FILTER_KEYS.every((key) => {
           if (!activeFilters[key]) {
             return true;
           }
           return tileMatchesArchiveFilter(tile.dataset[key], activeFilters[key], key);
         });
+        const matchesSearch =
+          queryTokens.length === 0 ||
+          queryTokens.every((token) => getArchiveTileSearchText(tile).includes(token));
+        const matches = matchesFilters && matchesSearch;
         tile.hidden = !matches;
         if (matches) {
           visibleCount += 1;
@@ -1142,6 +1182,11 @@
             url.searchParams.delete(key);
           }
         });
+        if (rawQuery.trim()) {
+          url.searchParams.set('q', rawQuery.trim());
+        } else {
+          url.searchParams.delete('q');
+        }
         window.history.replaceState(window.history.state, '', url.toString());
       } catch (err) {
         // Ignore URL update errors
@@ -1153,42 +1198,78 @@
 
   function restoreArchiveFiltersFromUrl() {
     const menu = document.querySelector('.orma-archive-menu');
-    if (!menu) {
+    const searchInput = document.querySelector('[data-archive-search-input]');
+    if (!menu && !searchInput) {
       return;
     }
 
     const params = new URLSearchParams(window.location.search);
-    ARCHIVE_FILTER_KEYS.forEach((key) => {
-      const rawParam = params.get(key);
-      if (!rawParam) {
-        return;
-      }
-      const list = menu.querySelector(`.orma-archive-menu__sublist[data-submenu="${key}"]`);
-      const trigger = menu.querySelector(
-        `.orma-archive-menu__bar .orma-archive-menu__item[data-filter="${key}"]`
-      );
-      if (!list || !trigger) {
-        return;
-      }
-      const targetNorm = normalizeArchiveFilterValue(rawParam, key);
-      let matchedBtn = null;
-      list.querySelectorAll('.orma-archive-menu__item[data-option]').forEach((btn) => {
-        const isMatch = normalizeArchiveFilterValue(btn.dataset.option, key) === targetNorm;
-        btn.classList.toggle('is-selected', isMatch);
-        if (isMatch) {
-          matchedBtn = btn;
+    if (searchInput) {
+      const rawQuery = params.get('q') || '';
+      searchInput.value = rawQuery;
+    }
+
+    if (menu) {
+      ARCHIVE_FILTER_KEYS.forEach((key) => {
+        const rawParam = params.get(key);
+        if (!rawParam) {
+          return;
+        }
+        const list = menu.querySelector(`.orma-archive-menu__sublist[data-submenu="${key}"]`);
+        const trigger = menu.querySelector(
+          `.orma-archive-menu__bar .orma-archive-menu__item[data-filter="${key}"]`
+        );
+        if (!list || !trigger) {
+          return;
+        }
+        const targetNorm = normalizeArchiveFilterValue(rawParam, key);
+        let matchedBtn = null;
+        list.querySelectorAll('.orma-archive-menu__item[data-option]').forEach((btn) => {
+          const isMatch = normalizeArchiveFilterValue(btn.dataset.option, key) === targetNorm;
+          btn.classList.toggle('is-selected', isMatch);
+          if (isMatch) {
+            matchedBtn = btn;
+          }
+        });
+        if (matchedBtn) {
+          trigger.dataset.selectedValue = matchedBtn.dataset.option;
+          trigger.textContent = matchedBtn.dataset.option;
+          trigger.classList.add('is-selected');
         }
       });
-      if (matchedBtn) {
-        trigger.dataset.selectedValue = matchedBtn.dataset.option;
-        trigger.textContent = matchedBtn.dataset.option;
-        trigger.classList.add('is-selected');
-      }
-    });
 
-    syncCorsoByAnno(menu);
+      syncCorsoByAnno(menu);
+    }
+
     applyArchiveFilters(menu, { syncUrl: false });
   }
+
+  document.addEventListener('input', (event) => {
+    const searchInput = event.target.closest('[data-archive-search-input]');
+    if (!searchInput) return;
+    applyArchiveFilters(document.querySelector('.orma-archive-menu'));
+  });
+
+  document.addEventListener('keydown', (event) => {
+    const searchInput = event.target.closest('[data-archive-search-input]');
+    if (!searchInput) return;
+    if (event.key === 'Escape' && searchInput.value !== '') {
+      event.preventDefault();
+      searchInput.value = '';
+      applyArchiveFilters(document.querySelector('.orma-archive-menu'));
+    }
+  });
+
+  document.addEventListener('click', (event) => {
+    const clearBtn = event.target.closest('[data-archive-search-clear]');
+    if (!clearBtn) return;
+    const searchInput = document.querySelector('[data-archive-search-input]');
+    if (searchInput) {
+      searchInput.value = '';
+      searchInput.focus();
+      applyArchiveFilters(document.querySelector('.orma-archive-menu'));
+    }
+  });
 
   let cancelPendingSubmenuSwitch = null;
 
