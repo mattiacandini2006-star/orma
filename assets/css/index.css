@@ -1412,6 +1412,44 @@ h3,
   pointer-events: none;
 }
 
+.orma-archive-toolbar__actions {
+  position: relative;
+  z-index: 3;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.orma-archive-toolbar__cancel {
+  appearance: none;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--print-bar-ink, var(--color-white));
+  font-family: var(--font-body);
+  font-weight: 900;
+  font-variation-settings: 'wght' 900;
+  font-size: 15px;
+  line-height: 1;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.35s cubic-bezier(0.25, 0.1, 0.25, 1), opacity 0.25s ease;
+}
+
+.orma-archive-toolbar__cancel:hover,
+.orma-archive-toolbar__cancel:focus-visible {
+  outline: none;
+}
+
+.orma-archive-toolbar__cancel[hidden] {
+  display: none;
+}
+
 .orma-archive-toolbar__cta {
   --print-cta-wght: 400;
   position: relative;
@@ -1436,8 +1474,7 @@ h3,
   cursor: pointer;
   transition:
     --print-cta-wght 0.48s cubic-bezier(0.25, 0.1, 0.25, 1),
-    color 0.35s cubic-bezier(0.25, 0.1, 0.25, 1),
-    padding-right 0.35s cubic-bezier(0.25, 0.1, 0.25, 1);
+    color 0.35s cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
 .orma-archive-toolbar__cta:hover,
@@ -1460,7 +1497,7 @@ h3,
 .orma-archive-toolbar__selected {
   position: absolute;
   left: 0;
-  right: 220px;
+  right: 260px;
   top: calc(50% - 3px);
   transform: translateY(-50%);
   z-index: 2;
@@ -1696,25 +1733,22 @@ h3,
   color: var(--tile-selected-color, var(--color-white));
 }
 
-.orma-archive-tile.is-print-selected .orma-archive-tile__media::after {
+.orma-archive-tile.is-print-selected .orma-archive-tile__students {
+  padding-right: 28px;
+}
+
+.orma-archive-tile.is-print-selected .orma-archive-tile__meta::after {
   content: attr(data-print-order);
   position: absolute;
-  top: 0;
   right: 0;
-  z-index: 3;
-  min-width: 28px;
-  height: 28px;
-  padding: 0 6px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background-color: var(--tile-selected-bg, var(--color-black));
-  color: var(--tile-selected-color, var(--color-white));
+  bottom: 0;
   font-family: var(--font-body);
-  font-weight: 700;
-  font-variation-settings: 'wght' 700;
-  font-size: 12px;
-  line-height: 1;
+  font-weight: 400;
+  font-variation-settings: 'wght' 400;
+  font-size: 15px;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  color: inherit;
   pointer-events: none;
 }
 
@@ -3202,12 +3236,13 @@ html.is-pdf-modal-open body {
     width: 100%;
   }
 
-  .orma-archive-toolbar__cta {
+  .orma-archive-toolbar__cta,
+  .orma-archive-toolbar__cancel {
     font-size: 13px;
   }
 
   .orma-archive-toolbar__selected {
-    right: 170px;
+    right: 205px;
   }
 
   .orma-button-wrap {

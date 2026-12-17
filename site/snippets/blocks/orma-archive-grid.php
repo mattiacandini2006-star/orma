@@ -44,15 +44,24 @@ if ($formUrl !== '' || ($items && $items->isNotEmpty())):
       </button>
     </div>
     <div class="orma-archive-toolbar__selected" data-print-collection-list aria-live="polite"></div>
-    <button
-      type="button"
-      class="orma-archive-toolbar__cta"
-      data-print-collection-toggle
-      data-print-url="<?= esc(url('archivio/raccolta-stampata'), 'attr') ?>"
-      aria-pressed="false"
-    >
-      <span class="orma-archive-toolbar__label" data-print-collection-label>RACCOLTA STAMPATA</span>
-    </button>
+    <div class="orma-archive-toolbar__actions">
+      <button
+        type="button"
+        class="orma-archive-toolbar__cancel"
+        data-print-collection-cancel
+        aria-label="Annulla raccolta stampata"
+        hidden
+      >X</button>
+      <button
+        type="button"
+        class="orma-archive-toolbar__cta"
+        data-print-collection-toggle
+        data-print-url="<?= esc(url('archivio/raccolta-stampata'), 'attr') ?>"
+        aria-pressed="false"
+      >
+        <span class="orma-archive-toolbar__label" data-print-collection-label>RACCOLTA STAMPATA</span>
+      </button>
+    </div>
   </div>
 <?php endif ?>
 <div class="orma-archive-grid" data-archive-grid>

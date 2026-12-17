@@ -1073,12 +1073,17 @@
 
     const isActive = toolbar.classList.contains('is-print-mode');
     const toggleBtn = toolbar.querySelector('[data-print-collection-toggle]');
+    const cancelBtn = toolbar.querySelector('[data-print-collection-cancel]');
     const labelEl = toolbar.querySelector('[data-print-collection-label]');
     const listEl = toolbar.querySelector('[data-print-collection-list]');
     const count = printCollectionSelected.length;
 
     if (toggleBtn) {
       toggleBtn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+    }
+
+    if (cancelBtn) {
+      cancelBtn.hidden = !isActive;
     }
 
     if (labelEl) {
@@ -1122,18 +1127,18 @@
       const idx = isActive && slug
         ? printCollectionSelected.findIndex((entry) => entry.slug === slug)
         : -1;
-      const media = tile.querySelector('.orma-archive-tile__media');
+      const meta = tile.querySelector('.orma-archive-tile__meta');
       if (idx !== -1) {
         tile.classList.add('is-print-selected');
-        if (media) {
-          media.dataset.printOrder = String(idx + 1).padStart(2, '0');
+        if (meta) {
+          meta.dataset.printOrder = String(idx + 1).padStart(2, '0');
         }
       } else {
         tile.classList.remove('is-print-selected');
         tile.style.removeProperty('--tile-selected-bg');
         tile.style.removeProperty('--tile-selected-color');
-        if (media) {
-          delete media.dataset.printOrder;
+        if (meta) {
+          delete meta.dataset.printOrder;
         }
       }
     });
@@ -1184,6 +1189,13 @@
         const targetUrl = `${baseUrl}?progetti=${encodeURIComponent(slugs.join(','))}`;
         window.open(targetUrl, '_blank', 'noopener');
       }
+      exitPrintCollectionMode();
+      return;
+    }
+
+    const cancelBtn = event.target.closest('[data-print-collection-cancel]');
+    if (cancelBtn) {
+      event.preventDefault();
       exitPrintCollectionMode();
       return;
     }
