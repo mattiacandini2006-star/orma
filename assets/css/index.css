@@ -2410,13 +2410,17 @@ body:has(.orma-archive-menu) .site-footer::before {
   transform: translate(-50%, -50%);
   width: var(--pdf-frame-w, 100%);
   height: var(--pdf-frame-h, 100%);
-  box-shadow: 0 0 0 1px var(--color-black);
+  box-shadow: 0 0 0 1px transparent;
   pointer-events: none;
   z-index: 0;
   transition:
     width 0.36s cubic-bezier(0.25, 0.1, 0.25, 1),
     height 0.36s cubic-bezier(0.25, 0.1, 0.25, 1),
     box-shadow 0.35s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+.orma-pdf-viewer:has(.orma-pdf-viewer__stage:hover)::before {
+  box-shadow: 0 0 0 1px var(--color-black);
 }
 
 .orma-pdf-viewer:has(
@@ -2640,6 +2644,7 @@ body:has(.orma-archive-menu) .site-footer::before {
   justify-content: center;
   gap: 10px;
   padding: 24px;
+  border: 1px solid var(--color-black);
   background: var(--color-white);
   color: var(--color-black);
   text-align: center;
