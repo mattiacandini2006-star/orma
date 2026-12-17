@@ -998,9 +998,73 @@
     }
   }
 
+  const typewriterTimers = new WeakMap();
+
+  function clearTypewriterTimers(el) {
+    const timers = typewriterTimers.get(el);
+    if (timers) {
+      timers.forEach((id) => window.clearTimeout(id));
+      typewriterTimers.delete(el);
+    }
+  }
+
+  function typewriterSwap(el, nextText, { prop = 'textContent', charDelay = 42, pauseMs = 60 } = {}) {
+    if (!el) return;
+    clearTypewriterTimers(el);
+
+    const currentText = String(el[prop] || '');
+    const targetText = String(nextText || '');
+    if (currentText === targetText) {
+      return;
+    }
+
+    const prefersReducedMotion =
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) {
+      el[prop] = targetText;
+      return;
+    }
+
+    const timers = [];
+    const currentChars = Array.from(currentText);
+    const targetChars = Array.from(targetText);
+    let elapsed = 0;
+
+    for (let len = currentChars.length - 1; len >= 0; len -= 1) {
+      const slice = currentChars.slice(0, len).join('');
+      elapsed += charDelay;
+      timers.push(
+        window.setTimeout(() => {
+          if (el.isConnected) {
+            el[prop] = slice;
+          }
+        }, elapsed)
+      );
+    }
+
+    if (currentChars.length > 0 && targetChars.length > 0) {
+      elapsed += pauseMs;
+    }
+
+    for (let len = 1; len <= targetChars.length; len += 1) {
+      const slice = targetChars.slice(0, len).join('');
+      elapsed += charDelay;
+      timers.push(
+        window.setTimeout(() => {
+          if (el.isConnected) {
+            el[prop] = slice;
+          }
+        }, elapsed)
+      );
+    }
+
+    typewriterTimers.set(el, timers);
+  }
+
   let printCollectionSelected = [];
 
-  function syncPrintCollectionUI() {
+  function syncPrintCollectionUI({ animateLabel = true } = {}) {
     const toolbar = document.querySelector('[data-archive-toolbar]');
     const grid = document.querySelector('.orma-archive-grid');
     if (!toolbar || !grid) {
@@ -1018,12 +1082,18 @@
     }
 
     if (labelEl) {
-      if (!isActive) {
-        labelEl.textContent = 'RACCOLTA STAMPATA';
-      } else if (count === 0) {
-        labelEl.textContent = 'SELEZIONA I PROGETTI';
-      } else {
-        labelEl.textContent = 'STAMPA RACCOLTA';
+      let nextLabel = 'RACCOLTA STAMPATA';
+      if (isActive) {
+        nextLabel = count === 0 ? 'SELEZIONA I PROGETTI' : 'STAMPA RACCOLTA';
+      }
+      if (labelEl.dataset.targetLabel !== nextLabel) {
+        labelEl.dataset.targetLabel = nextLabel;
+        if (animateLabel) {
+          typewriterSwap(labelEl, nextLabel, { prop: 'textContent', charDelay: 38, pauseMs: 60 });
+        } else {
+          clearTypewriterTimers(labelEl);
+          labelEl.textContent = nextLabel;
+        }
       }
     }
 
@@ -1443,7 +1513,27 @@
   document.addEventListener('input', (event) => {
     const searchInput = event.target.closest('[data-archive-search-input]');
     if (!searchInput) return;
+    if (searchInput.value !== '') {
+      clearTypewriterTimers(searchInput);
+      searchInput.placeholder = '';
+    }
     applyArchiveFilters(document.querySelector('.orma-archive-menu'));
+  });
+
+  document.addEventListener('focusin', (event) => {
+    const searchInput = event.target.closest('[data-archive-search-input]');
+    if (!searchInput) return;
+    if (searchInput.value === '') {
+      typewriterSwap(searchInput, '', { prop: 'placeholder', charDelay: 60, pauseMs: 0 });
+    }
+  });
+
+  document.addEventListener('focusout', (event) => {
+    const searchInput = event.target.closest('[data-archive-search-input]');
+    if (!searchInput) return;
+    if (searchInput.value === '') {
+      typewriterSwap(searchInput, 'CERCA', { prop: 'placeholder', charDelay: 60, pauseMs: 0 });
+    }
   });
 
   document.addEventListener('keydown', (event) => {

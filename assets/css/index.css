@@ -1718,7 +1718,6 @@ h3,
 }
 
 .orma-archive-grid.is-print-mode .orma-archive-upload-tile {
-  opacity: 0.35;
   pointer-events: none;
 }
 
