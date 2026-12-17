@@ -20,18 +20,6 @@ if ($formUrl !== '' || ($items && $items->isNotEmpty())):
 <?php if ($page->uid() === 'archivio'): ?>
   <div class="orma-archive-search" role="search">
     <label class="orma-archive-search__field">
-      <svg
-        class="orma-archive-search__icon"
-        viewBox="0 0 18 18"
-        width="16"
-        height="16"
-        fill="none"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <circle cx="7.2" cy="7.2" r="6.2" stroke="currentColor" stroke-width="1.4" />
-        <path d="M11.6 11.6L16.8 16.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" />
-      </svg>
       <input
         type="search"
         class="orma-archive-search__input"
