@@ -2520,7 +2520,7 @@ body:has(.orma-archive-menu) .site-footer::before {
   opacity: 0;
   pointer-events: none;
   transition:
-    opacity 0.2s ease,
+    opacity 0.35s cubic-bezier(0.25, 0.1, 0.25, 1),
     --cta-wght 0.48s cubic-bezier(0.25, 0.1, 0.25, 1),
     background-color 0.35s cubic-bezier(0.25, 0.1, 0.25, 1),
     color 0.35s cubic-bezier(0.25, 0.1, 0.25, 1);
@@ -2569,12 +2569,21 @@ body:has(.orma-archive-menu) .site-footer::before {
   justify-content: center;
   cursor: pointer;
   user-select: none;
-  will-change: transform;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
   transition:
+    opacity 0.35s cubic-bezier(0.25, 0.1, 0.25, 1),
     transform 0.34s cubic-bezier(0.25, 0.1, 0.25, 1),
     --cta-wght 0.48s cubic-bezier(0.25, 0.1, 0.25, 1),
     background-color 0.35s cubic-bezier(0.25, 0.1, 0.25, 1),
     color 0.35s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+.orma-pdf-viewer__stage:hover .orma-pdf-viewer__arrow:not(.is-hidden):not(:disabled),
+.orma-pdf-viewer__arrow:not(.is-hidden):not(:disabled):focus-visible {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .orma-pdf-viewer__arrow--prev {
