@@ -978,27 +978,49 @@
 
     const isActive = toolbar.classList.contains('is-print-mode');
     const toggleBtn = toolbar.querySelector('[data-print-collection-toggle]');
-    const cancelBtn = toolbar.querySelector('[data-print-collection-cancel]');
+    const labelEl = toolbar.querySelector('[data-print-collection-label]');
+    const listEl = toolbar.querySelector('[data-print-collection-list]');
     const count = printCollectionSelected.length;
 
     if (toggleBtn) {
       toggleBtn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+    }
+
+    if (labelEl) {
       if (!isActive) {
-        toggleBtn.textContent = 'RACCOLTA STAMPATA';
+        labelEl.textContent = 'RACCOLTA STAMPATA';
       } else if (count === 0) {
-        toggleBtn.textContent = 'SELEZIONA I PROGETTI';
+        labelEl.textContent = 'SELEZIONA I PROGETTI';
       } else {
-        toggleBtn.textContent = `STAMPA RACCOLTA (${count})`;
+        labelEl.textContent = 'STAMPA RACCOLTA';
       }
     }
 
-    if (cancelBtn) {
-      cancelBtn.hidden = !isActive;
+    if (listEl) {
+      listEl.textContent = '';
+      if (isActive && count > 0) {
+        printCollectionSelected.forEach((item, idx) => {
+          if (idx > 0) {
+            const sep = document.createElement('span');
+            sep.className = 'orma-archive-toolbar__selected-sep';
+            sep.setAttribute('aria-hidden', 'true');
+            sep.textContent = '+';
+            listEl.appendChild(sep);
+          }
+          const name = document.createElement('span');
+          name.className = 'orma-archive-toolbar__selected-item';
+          name.textContent = item.title;
+          listEl.appendChild(name);
+        });
+        listEl.scrollLeft = listEl.scrollWidth;
+      }
     }
 
     grid.querySelectorAll('.orma-archive-tile').forEach((tile) => {
       const slug = tile.dataset.slug || '';
-      const idx = isActive && slug ? printCollectionSelected.indexOf(slug) : -1;
+      const idx = isActive && slug
+        ? printCollectionSelected.findIndex((entry) => entry.slug === slug)
+        : -1;
       const media = tile.querySelector('.orma-archive-tile__media');
       if (idx !== -1) {
         tile.classList.add('is-print-selected');
@@ -1048,16 +1070,10 @@
 
       if (printCollectionSelected.length > 0) {
         const baseUrl = toggleBtn.dataset.printUrl || '/archivio/raccolta-stampata';
-        const targetUrl = `${baseUrl}?progetti=${encodeURIComponent(printCollectionSelected.join(','))}`;
+        const slugs = printCollectionSelected.map((entry) => entry.slug);
+        const targetUrl = `${baseUrl}?progetti=${encodeURIComponent(slugs.join(','))}`;
         window.open(targetUrl, '_blank', 'noopener');
       }
-      exitPrintCollectionMode();
-      return;
-    }
-
-    const cancelBtn = event.target.closest('[data-print-collection-cancel]');
-    if (cancelBtn) {
-      event.preventDefault();
       exitPrintCollectionMode();
       return;
     }
@@ -1068,17 +1084,19 @@
       event.stopPropagation();
       const slug = tile.dataset.slug || '';
       if (!slug) return;
-      const existingIdx = printCollectionSelected.indexOf(slug);
+      const existingIdx = printCollectionSelected.findIndex((entry) => entry.slug === slug);
       if (existingIdx !== -1) {
         printCollectionSelected.splice(existingIdx, 1);
       } else {
+        const titleEl = tile.querySelector('.orma-archive-tile__title');
+        const title = (titleEl ? titleEl.textContent : slug).trim() || slug;
         const currentBg =
           tile.style.getPropertyValue('--tile-hover-bg').trim() ||
           pickCtaColor(tile.dataset.tileLastColor);
         const currentInk = currentBg === '#FFE733' ? '#333333' : '#ffffff';
         tile.style.setProperty('--tile-selected-bg', currentBg);
         tile.style.setProperty('--tile-selected-color', currentInk);
-        printCollectionSelected.push(slug);
+        printCollectionSelected.push({ slug, title });
       }
       syncPrintCollectionUI();
       return;

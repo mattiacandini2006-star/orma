@@ -49,17 +49,9 @@ if ($formUrl !== '' || ($items && $items->isNotEmpty())):
       data-print-collection-toggle
       data-print-url="<?= esc(url('archivio/raccolta-stampata'), 'attr') ?>"
       aria-pressed="false"
-    >RACCOLTA STAMPATA</button>
-    <button
-      type="button"
-      class="orma-archive-toolbar__cancel"
-      data-print-collection-cancel
-      aria-label="Annulla selezione raccolta stampata"
-      hidden
     >
-      <svg viewBox="0 0 15 15" width="12" height="12" fill="none" aria-hidden="true" focusable="false">
-        <path d="M2 2L13 13M13 2L2 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
-      </svg>
+      <span class="orma-archive-toolbar__selected" data-print-collection-list aria-live="polite"></span>
+      <span class="orma-archive-toolbar__label" data-print-collection-label>RACCOLTA STAMPATA</span>
     </button>
   </div>
 <?php endif ?>
