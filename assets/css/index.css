@@ -1393,10 +1393,6 @@ h3,
     background-color 0.35s cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
-.orma-archive-toolbar.is-print-mode {
-  border-bottom-color: transparent;
-}
-
 .orma-archive-toolbar.is-print-mode::before {
   transform: translateY(-50%) scaleX(1);
 }
@@ -1410,11 +1406,9 @@ h3,
   align-items: center;
   gap: 12px;
   color: var(--color-black);
-  transition: opacity 0.25s ease;
 }
 
 .orma-archive-toolbar.is-print-mode .orma-archive-search {
-  opacity: 0;
   pointer-events: none;
 }
 
