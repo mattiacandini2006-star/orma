@@ -1448,6 +1448,7 @@ h3,
 }
 
 .orma-archive-toolbar.is-print-mode .orma-archive-toolbar__cta {
+  --print-cta-wght: 900;
   color: var(--print-bar-ink, var(--color-white));
 }
 
