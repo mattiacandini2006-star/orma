@@ -105,6 +105,14 @@
       applyTextAccentColor(projectFilterLink, '--project-filter-color');
     }
 
+    const printCta = event.target.closest('.orma-archive-toolbar__cta');
+    if (printCta && (!event.relatedTarget || !printCta.contains(event.relatedTarget))) {
+      const toolbar = printCta.closest('[data-archive-toolbar]');
+      if (!toolbar || !toolbar.classList.contains('is-print-mode')) {
+        applyTextAccentColor(printCta, '--print-cta-color');
+      }
+    }
+
     const archiveTile = event.target.closest('.orma-archive-tile, .orma-archive-upload-tile');
     if (
       archiveTile &&
@@ -164,6 +172,11 @@
       clearTextAccentColor(projectFilterLink, '--project-filter-color');
     }
 
+    const printCta = event.target.closest('.orma-archive-toolbar__cta');
+    if (printCta && (!event.relatedTarget || !printCta.contains(event.relatedTarget))) {
+      clearTextAccentColor(printCta, '--print-cta-color');
+    }
+
     const archiveTile = event.target.closest('.orma-archive-tile, .orma-archive-upload-tile');
     if (archiveTile && (!event.relatedTarget || !archiveTile.contains(event.relatedTarget))) {
       clearArchiveTileHoverColor(archiveTile);
@@ -204,6 +217,11 @@
     document.querySelectorAll('.orma-project__filter-link').forEach((el) => {
       if (!el.matches(':hover')) {
         clearTextAccentColor(el, '--project-filter-color');
+      }
+    });
+    document.querySelectorAll('.orma-archive-toolbar__cta').forEach((el) => {
+      if (!el.matches(':hover')) {
+        clearTextAccentColor(el, '--print-cta-color');
       }
     });
     document.querySelectorAll('.orma-archive-tile, .orma-archive-upload-tile').forEach((el) => {
@@ -257,6 +275,14 @@
       applyTextAccentColor(projectFilterLink, '--project-filter-color');
     }
 
+    const printCta = event.target.closest('.orma-archive-toolbar__cta');
+    if (printCta && printCta.matches(':focus-visible')) {
+      const toolbar = printCta.closest('[data-archive-toolbar]');
+      if (!toolbar || !toolbar.classList.contains('is-print-mode')) {
+        applyTextAccentColor(printCta, '--print-cta-color');
+      }
+    }
+
     const archiveTile = event.target.closest('.orma-archive-tile, .orma-archive-upload-tile');
     if (archiveTile && event.target.matches(':focus-visible')) {
       applyArchiveTileHoverColor(archiveTile);
@@ -305,6 +331,11 @@
     const projectFilterLink = event.target.closest('.orma-project__filter-link');
     if (projectFilterLink && !projectFilterLink.matches(':hover')) {
       clearTextAccentColor(projectFilterLink, '--project-filter-color');
+    }
+
+    const printCta = event.target.closest('.orma-archive-toolbar__cta');
+    if (printCta && !printCta.matches(':hover')) {
+      clearTextAccentColor(printCta, '--print-cta-color');
     }
 
     const archiveTile = event.target.closest('.orma-archive-tile, .orma-archive-upload-tile');
@@ -1061,6 +1092,15 @@
 
       const isActive = toolbar.classList.contains('is-print-mode');
       if (!isActive) {
+        const barColor =
+          toggleBtn.style.getPropertyValue('--print-cta-color').trim() ||
+          toggleBtn.dataset.accentLastColor ||
+          pickCtaColor();
+        const barInk = barColor === '#FFE733' ? '#333333' : '#ffffff';
+        toolbar.style.setProperty('--print-bar-bg', barColor);
+        toolbar.style.setProperty('--print-bar-ink', barInk);
+        clearTextAccentColor(toggleBtn, '--print-cta-color');
+
         printCollectionSelected = [];
         toolbar.classList.add('is-print-mode');
         grid.classList.add('is-print-mode');

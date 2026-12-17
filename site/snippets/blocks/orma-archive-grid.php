@@ -43,14 +43,14 @@ if ($formUrl !== '' || ($items && $items->isNotEmpty())):
         </svg>
       </button>
     </div>
+    <div class="orma-archive-toolbar__selected" data-print-collection-list aria-live="polite"></div>
     <button
       type="button"
-      class="orma-button orma-archive-toolbar__cta"
+      class="orma-archive-toolbar__cta"
       data-print-collection-toggle
       data-print-url="<?= esc(url('archivio/raccolta-stampata'), 'attr') ?>"
       aria-pressed="false"
     >
-      <span class="orma-archive-toolbar__selected" data-print-collection-list aria-live="polite"></span>
       <span class="orma-archive-toolbar__label" data-print-collection-label>RACCOLTA STAMPATA</span>
     </button>
   </div>
