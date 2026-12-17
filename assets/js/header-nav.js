@@ -110,12 +110,17 @@
       applyArchiveTileHoverColor(archiveTile);
     }
 
-    const projectMedia = event.target.closest('.orma-project__image, .orma-video-player, .orma-pdf-viewer__stage');
+    const projectMedia = event.target.closest('.orma-project__image, .orma-video-player');
     if (projectMedia && (!event.relatedTarget || !projectMedia.contains(event.relatedTarget))) {
-      const glowTarget = projectMedia.classList.contains('orma-pdf-viewer__stage')
-        ? projectMedia.closest('.orma-pdf-viewer') || projectMedia
-        : projectMedia;
-      applyProjectMediaGlowColor(glowTarget);
+      applyProjectMediaGlowColor(projectMedia);
+    }
+
+    const pdfCta = event.target.closest('.orma-pdf-viewer__open-cta, .orma-pdf-viewer__arrow');
+    if (pdfCta && !pdfCta.disabled && (!event.relatedTarget || !pdfCta.contains(event.relatedTarget))) {
+      const pdfViewer = pdfCta.closest('.orma-pdf-viewer');
+      if (pdfViewer) {
+        applyProjectMediaGlowColor(pdfViewer);
+      }
     }
   });
 
@@ -251,6 +256,14 @@
     const archiveTile = event.target.closest('.orma-archive-tile, .orma-archive-upload-tile');
     if (archiveTile && event.target.matches(':focus-visible')) {
       applyArchiveTileHoverColor(archiveTile);
+    }
+
+    const pdfCta = event.target.closest('.orma-pdf-viewer__open-cta, .orma-pdf-viewer__arrow');
+    if (pdfCta && !pdfCta.disabled && pdfCta.matches(':focus-visible')) {
+      const pdfViewer = pdfCta.closest('.orma-pdf-viewer');
+      if (pdfViewer) {
+        applyProjectMediaGlowColor(pdfViewer);
+      }
     }
   });
 
