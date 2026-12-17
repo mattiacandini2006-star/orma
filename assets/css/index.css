@@ -1379,7 +1379,7 @@ h3,
 .orma-archive-toolbar::before {
   content: '';
   position: absolute;
-  top: 50%;
+  top: calc(50% - 3px);
   left: calc(var(--page-padding) * -1);
   right: calc(var(--page-padding) * -1);
   height: var(--cta-height);
@@ -1460,7 +1460,7 @@ h3,
   position: absolute;
   left: 0;
   right: 220px;
-  top: 50%;
+  top: calc(50% - 3px);
   transform: translateY(-50%);
   z-index: 2;
   display: flex;
