@@ -1350,7 +1350,7 @@ h3,
 
 /* Archivio Search Bar & Upload Card */
 .site-main[data-page='archivio'] .orma-section:first-child {
-  padding-top: 122px;
+  padding-top: 148px;
 }
 
 .orma-archive-search {
@@ -1358,8 +1358,8 @@ h3,
   display: flex;
   align-items: center;
   gap: 12px;
-  padding-bottom: 12px;
-  margin-bottom: 80px;
+  padding-bottom: 5px;
+  margin-bottom: 81px;
   border-bottom: 1px solid var(--color-black);
   color: var(--color-black);
 }
