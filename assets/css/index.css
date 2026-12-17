@@ -1380,8 +1380,8 @@ h3,
   content: '';
   position: absolute;
   top: 50%;
-  left: 0;
-  right: 0;
+  left: calc(var(--page-padding) * -1);
+  right: calc(var(--page-padding) * -1);
   height: var(--cta-height);
   background-color: var(--print-bar-bg, var(--color-black));
   transform: translateY(-50%) scaleX(0);
@@ -1455,7 +1455,6 @@ h3,
 
 .orma-archive-toolbar.is-print-mode .orma-archive-toolbar__cta {
   color: var(--print-bar-ink, var(--color-white));
-  padding-right: 14px;
 }
 
 .orma-archive-toolbar__label {
@@ -1465,7 +1464,7 @@ h3,
 
 .orma-archive-toolbar__selected {
   position: absolute;
-  left: 14px;
+  left: 0;
   right: 220px;
   top: 50%;
   transform: translateY(-50%);
