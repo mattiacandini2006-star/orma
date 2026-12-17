@@ -1354,7 +1354,7 @@ h3,
   padding-top: 250px;
 }
 
-.orma-archive-search {
+.orma-archive-toolbar {
   position: absolute;
   top: 148.5px;
   left: var(--page-padding);
@@ -1362,11 +1362,26 @@ h3,
   transform: translateY(-50%);
   z-index: 2;
   display: flex;
+  align-items: flex-end;
+  gap: var(--grid-gutter);
+}
+
+.orma-archive-search {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
   align-items: center;
   gap: 12px;
   padding-bottom: 5px;
   border-bottom: 1px solid var(--color-black);
   color: var(--color-black);
+}
+
+.orma-archive-toolbar__cta {
+  flex: 0 0 auto;
+  width: auto;
+  padding: 0 24px;
+  font-size: 15px;
 }
 
 .orma-archive-search__field {
@@ -3031,6 +3046,16 @@ html.is-pdf-modal-open body {
   .orma-project__attachment-cta,
   .orma-section--dark .orma-grid:has(> .orma-column:nth-child(2):last-child) .orma-button {
     width: 100%;
+  }
+
+  .orma-archive-toolbar {
+    gap: 16px;
+  }
+
+  .orma-archive-toolbar__cta {
+    width: auto;
+    padding: 0 14px;
+    font-size: 13px;
   }
 
   .orma-button-wrap {

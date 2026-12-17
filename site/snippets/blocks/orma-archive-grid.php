@@ -18,29 +18,36 @@ $uploadIcon = $page->file('piu.svg')
 if ($formUrl !== '' || ($items && $items->isNotEmpty())):
 ?>
 <?php if ($page->uid() === 'archivio'): ?>
-  <div class="orma-archive-search" role="search">
-    <label class="orma-archive-search__field">
-      <input
-        type="search"
-        class="orma-archive-search__input"
-        data-archive-search-input
-        placeholder="CERCA"
-        aria-label="Cerca nell'archivio"
-        autocomplete="off"
-        spellcheck="false"
+  <?php
+    $libreriaPage = $site->find('libreria');
+    $libreriaUrl = $libreriaPage ? $libreriaPage->url() : url('libreria');
+  ?>
+  <div class="orma-archive-toolbar">
+    <div class="orma-archive-search" role="search">
+      <label class="orma-archive-search__field">
+        <input
+          type="search"
+          class="orma-archive-search__input"
+          data-archive-search-input
+          placeholder="CERCA"
+          aria-label="Cerca nell'archivio"
+          autocomplete="off"
+          spellcheck="false"
+        >
+      </label>
+      <button
+        type="button"
+        class="orma-archive-search__clear"
+        data-archive-search-clear
+        aria-label="Cancella ricerca"
+        hidden
       >
-    </label>
-    <button
-      type="button"
-      class="orma-archive-search__clear"
-      data-archive-search-clear
-      aria-label="Cancella ricerca"
-      hidden
-    >
-      <svg viewBox="0 0 15 15" width="12" height="12" fill="none" aria-hidden="true" focusable="false">
-        <path d="M2 2L13 13M13 2L2 13" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" />
-      </svg>
-    </button>
+        <svg viewBox="0 0 15 15" width="12" height="12" fill="none" aria-hidden="true" focusable="false">
+          <path d="M2 2L13 13M13 2L2 13" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" />
+        </svg>
+      </button>
+    </div>
+    <a class="orma-button orma-archive-toolbar__cta" href="<?= esc($libreriaUrl, 'attr') ?>">RACCOLTA STAMPATA</a>
   </div>
 <?php endif ?>
 <div class="orma-archive-grid" data-archive-grid>
