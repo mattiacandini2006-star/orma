@@ -1852,7 +1852,7 @@ body.has-print-modal {
 .orma-print-modal__groups {
   display: flex;
   flex-direction: column;
-  gap: 40px;
+  gap: 20px;
 }
 
 .orma-print-modal__label {
@@ -1868,7 +1868,8 @@ body.has-print-modal {
 .orma-print-modal__chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 20px;
+  column-gap: 20px;
+  row-gap: 10px;
 }
 
 .orma-print-modal__chip {
