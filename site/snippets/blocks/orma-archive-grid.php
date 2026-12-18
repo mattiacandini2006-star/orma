@@ -43,6 +43,15 @@ if ($formUrl !== '' || ($items && $items->isNotEmpty())):
         </svg>
       </button>
     </div>
+    <div class="orma-archive-print-filters" data-print-filters hidden>
+      <div class="orma-archive-print-filters__list" data-print-filters-list aria-live="polite"></div>
+      <button
+        type="button"
+        class="orma-archive-print-filters__cancel"
+        data-print-collection-cancel
+        aria-label="Annulla stampa"
+      >X</button>
+    </div>
   </div>
 <?php endif ?>
 <div class="orma-archive-grid" data-archive-grid>
@@ -121,6 +130,7 @@ if ($formUrl !== '' || ($items && $items->isNotEmpty())):
         $anno = mb_strtoupper(trim((string)$item->anno()->value()), 'UTF-8');
         $sezione = mb_strtoupper(trim((string)$item->sezione()->value()), 'UTF-8');
         $corso = trim((string)$item->corso()->value());
+        $description = trim((string)preg_replace('/\s+/u', ' ', strip_tags((string)$item->description()->value())));
       ?>
       <a
         class="orma-archive-tile"
@@ -130,6 +140,7 @@ if ($formUrl !== '' || ($items && $items->isNotEmpty())):
         data-anno="<?= esc($anno, 'attr') ?>"
         data-sezione="<?= esc($sezione, 'attr') ?>"
         data-corso="<?= esc($corso, 'attr') ?>"
+        data-description="<?= esc($description, 'attr') ?>"
       >
         <div class="orma-archive-tile__media">
           <?php if ($sheetCoverUrl !== ''): ?>
