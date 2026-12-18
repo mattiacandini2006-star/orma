@@ -43,25 +43,6 @@ if ($formUrl !== '' || ($items && $items->isNotEmpty())):
         </svg>
       </button>
     </div>
-    <div class="orma-archive-toolbar__selected" data-print-collection-list aria-live="polite"></div>
-    <div class="orma-archive-toolbar__actions" data-print-collection-actions hidden>
-      <button
-        type="button"
-        class="orma-archive-toolbar__cancel"
-        data-print-collection-cancel
-        aria-label="Annulla raccolta stampata"
-        hidden
-      >X</button>
-      <button
-        type="button"
-        class="orma-archive-toolbar__cta"
-        data-print-collection-toggle
-        data-print-url="<?= esc(url('archivio/raccolta-stampata'), 'attr') ?>"
-        aria-pressed="false"
-      >
-        <span class="orma-archive-toolbar__label" data-print-collection-label></span>
-      </button>
-    </div>
   </div>
 <?php endif ?>
 <div class="orma-archive-grid" data-archive-grid>
@@ -100,6 +81,7 @@ if ($formUrl !== '' || ($items && $items->isNotEmpty())):
         type="button"
         class="orma-image__upload-link orma-archive-print-tile__btn"
         data-print-collection-start
+        data-print-url="<?= esc(url('archivio/raccolta-stampata'), 'attr') ?>"
         aria-label="STAMPA"
         aria-pressed="false"
       >

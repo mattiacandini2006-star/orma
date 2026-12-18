@@ -105,14 +105,6 @@
       applyTextAccentColor(projectFilterLink, '--project-filter-color');
     }
 
-    const printCta = event.target.closest('.orma-archive-toolbar__cta');
-    if (printCta && (!event.relatedTarget || !printCta.contains(event.relatedTarget))) {
-      const toolbar = printCta.closest('[data-archive-toolbar]');
-      if (!toolbar || !toolbar.classList.contains('is-print-mode')) {
-        applyTextAccentColor(printCta, '--print-cta-color');
-      }
-    }
-
     const archiveTile = event.target.closest('.orma-archive-tile, .orma-archive-upload-tile');
     if (
       archiveTile &&
@@ -172,11 +164,6 @@
       clearTextAccentColor(projectFilterLink, '--project-filter-color');
     }
 
-    const printCta = event.target.closest('.orma-archive-toolbar__cta');
-    if (printCta && (!event.relatedTarget || !printCta.contains(event.relatedTarget))) {
-      clearTextAccentColor(printCta, '--print-cta-color');
-    }
-
     const archiveTile = event.target.closest('.orma-archive-tile, .orma-archive-upload-tile');
     if (archiveTile && (!event.relatedTarget || !archiveTile.contains(event.relatedTarget))) {
       clearArchiveTileHoverColor(archiveTile);
@@ -217,11 +204,6 @@
     document.querySelectorAll('.orma-project__filter-link').forEach((el) => {
       if (!el.matches(':hover')) {
         clearTextAccentColor(el, '--project-filter-color');
-      }
-    });
-    document.querySelectorAll('.orma-archive-toolbar__cta').forEach((el) => {
-      if (!el.matches(':hover')) {
-        clearTextAccentColor(el, '--print-cta-color');
       }
     });
     document.querySelectorAll('.orma-archive-tile, .orma-archive-upload-tile').forEach((el) => {
@@ -275,14 +257,6 @@
       applyTextAccentColor(projectFilterLink, '--project-filter-color');
     }
 
-    const printCta = event.target.closest('.orma-archive-toolbar__cta');
-    if (printCta && printCta.matches(':focus-visible')) {
-      const toolbar = printCta.closest('[data-archive-toolbar]');
-      if (!toolbar || !toolbar.classList.contains('is-print-mode')) {
-        applyTextAccentColor(printCta, '--print-cta-color');
-      }
-    }
-
     const archiveTile = event.target.closest('.orma-archive-tile, .orma-archive-upload-tile');
     if (archiveTile && event.target.matches(':focus-visible')) {
       applyArchiveTileHoverColor(archiveTile);
@@ -331,11 +305,6 @@
     const projectFilterLink = event.target.closest('.orma-project__filter-link');
     if (projectFilterLink && !projectFilterLink.matches(':hover')) {
       clearTextAccentColor(projectFilterLink, '--project-filter-color');
-    }
-
-    const printCta = event.target.closest('.orma-archive-toolbar__cta');
-    if (printCta && !printCta.matches(':hover')) {
-      clearTextAccentColor(printCta, '--print-cta-color');
     }
 
     const archiveTile = event.target.closest('.orma-archive-tile, .orma-archive-upload-tile');
@@ -1064,75 +1033,17 @@
 
   let printCollectionSelected = [];
 
-  function syncPrintCollectionUI({ animateLabel = true } = {}) {
-    const toolbar = document.querySelector('[data-archive-toolbar]');
+  function syncPrintCollectionUI() {
     const grid = document.querySelector('.orma-archive-grid');
-    if (!toolbar || !grid) {
+    if (!grid) {
       return;
     }
 
-    const isActive = toolbar.classList.contains('is-print-mode');
-    const actionsEl = toolbar.querySelector('[data-print-collection-actions]');
+    const isActive = grid.classList.contains('is-print-mode');
     const startBtn = document.querySelector('[data-print-collection-start]');
-    const toggleBtn = toolbar.querySelector('[data-print-collection-toggle]');
-    const cancelBtn = toolbar.querySelector('[data-print-collection-cancel]');
-    const labelEl = toolbar.querySelector('[data-print-collection-label]');
-    const listEl = toolbar.querySelector('[data-print-collection-list]');
-    const count = printCollectionSelected.length;
-
-    if (actionsEl) {
-      actionsEl.hidden = !isActive;
-    }
 
     if (startBtn) {
       startBtn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-    }
-
-    if (toggleBtn) {
-      toggleBtn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-    }
-
-    if (cancelBtn) {
-      cancelBtn.hidden = !isActive;
-    }
-
-    if (labelEl) {
-      if (isActive) {
-        const nextLabel = count === 0 ? 'SELEZIONA I PROGETTI' : 'STAMPA RACCOLTA';
-        if (labelEl.dataset.targetLabel !== nextLabel) {
-          labelEl.dataset.targetLabel = nextLabel;
-          if (animateLabel) {
-            typewriterSwap(labelEl, nextLabel, { prop: 'textContent', charDelay: 38, pauseMs: 60 });
-          } else {
-            clearTypewriterTimers(labelEl);
-            labelEl.textContent = nextLabel;
-          }
-        }
-      } else {
-        clearTypewriterTimers(labelEl);
-        delete labelEl.dataset.targetLabel;
-        labelEl.textContent = '';
-      }
-    }
-
-    if (listEl) {
-      listEl.textContent = '';
-      if (isActive && count > 0) {
-        printCollectionSelected.forEach((item, idx) => {
-          if (idx > 0) {
-            const sep = document.createElement('span');
-            sep.className = 'orma-archive-toolbar__selected-sep';
-            sep.setAttribute('aria-hidden', 'true');
-            sep.textContent = '+';
-            listEl.appendChild(sep);
-          }
-          const name = document.createElement('span');
-          name.className = 'orma-archive-toolbar__selected-item';
-          name.textContent = item.title;
-          listEl.appendChild(name);
-        });
-        listEl.scrollLeft = listEl.scrollWidth;
-      }
     }
 
     grid.querySelectorAll('.orma-archive-tile').forEach((tile) => {
@@ -1159,11 +1070,7 @@
 
   function exitPrintCollectionMode() {
     printCollectionSelected = [];
-    const toolbar = document.querySelector('[data-archive-toolbar]');
     const grid = document.querySelector('.orma-archive-grid');
-    if (toolbar) {
-      toolbar.classList.remove('is-print-mode');
-    }
     if (grid) {
       grid.classList.remove('is-print-mode');
     }
@@ -1174,67 +1081,23 @@
     const startBtn = event.target.closest('[data-print-collection-start]');
     if (startBtn) {
       event.preventDefault();
-      const toolbar = document.querySelector('[data-archive-toolbar]');
       const grid = document.querySelector('.orma-archive-grid');
-      if (!toolbar || !grid || toolbar.classList.contains('is-print-mode')) return;
+      if (!grid) return;
 
-      const startTile = startBtn.closest('.orma-archive-print-tile');
-      const barColor =
-        (startTile && startTile.style.getPropertyValue('--tile-hover-bg').trim()) ||
-        (startTile && startTile.dataset.tileLastColor) ||
-        pickCtaColor();
-      const barInk = barColor === '#FFE733' ? '#333333' : '#ffffff';
-      toolbar.style.setProperty('--print-bar-bg', barColor);
-      toolbar.style.setProperty('--print-bar-ink', barInk);
-      if (startTile) {
-        clearArchiveTileHoverColor(startTile);
-      }
-
-      printCollectionSelected = [];
-      toolbar.classList.add('is-print-mode');
-      grid.classList.add('is-print-mode');
-      syncPrintCollectionUI();
-      return;
-    }
-
-    const toggleBtn = event.target.closest('[data-print-collection-toggle]');
-    if (toggleBtn) {
-      event.preventDefault();
-      const toolbar = document.querySelector('[data-archive-toolbar]');
-      const grid = document.querySelector('.orma-archive-grid');
-      if (!toolbar || !grid) return;
-
-      const isActive = toolbar.classList.contains('is-print-mode');
+      const isActive = grid.classList.contains('is-print-mode');
       if (!isActive) {
-        const barColor =
-          toggleBtn.style.getPropertyValue('--print-cta-color').trim() ||
-          toggleBtn.dataset.accentLastColor ||
-          pickCtaColor();
-        const barInk = barColor === '#FFE733' ? '#333333' : '#ffffff';
-        toolbar.style.setProperty('--print-bar-bg', barColor);
-        toolbar.style.setProperty('--print-bar-ink', barInk);
-        clearTextAccentColor(toggleBtn, '--print-cta-color');
-
         printCollectionSelected = [];
-        toolbar.classList.add('is-print-mode');
         grid.classList.add('is-print-mode');
         syncPrintCollectionUI();
         return;
       }
 
       if (printCollectionSelected.length > 0) {
-        const baseUrl = toggleBtn.dataset.printUrl || '/archivio/raccolta-stampata';
+        const baseUrl = startBtn.dataset.printUrl || '/archivio/raccolta-stampata';
         const slugs = printCollectionSelected.map((entry) => entry.slug);
         const targetUrl = `${baseUrl}?progetti=${encodeURIComponent(slugs.join(','))}`;
         window.open(targetUrl, '_blank', 'noopener');
       }
-      exitPrintCollectionMode();
-      return;
-    }
-
-    const cancelBtn = event.target.closest('[data-print-collection-cancel]');
-    if (cancelBtn) {
-      event.preventDefault();
       exitPrintCollectionMode();
       return;
     }
@@ -1266,8 +1129,8 @@
 
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
-      const toolbar = document.querySelector('[data-archive-toolbar].is-print-mode');
-      if (toolbar) {
+      const grid = document.querySelector('.orma-archive-grid.is-print-mode');
+      if (grid) {
         event.preventDefault();
         exitPrintCollectionMode();
       }
