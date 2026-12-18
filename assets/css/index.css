@@ -68,6 +68,12 @@
   initial-value: 400;
 }
 
+@property --print-action-wght {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 400;
+}
+
 :root {
   --color-black: #333333;
   --color-white: #ffffff;
@@ -1388,7 +1394,7 @@ h3,
   align-items: center;
   justify-content: flex-start;
   flex-wrap: wrap;
-  column-gap: 20px;
+  column-gap: 40px;
   row-gap: 8px;
   color: var(--color-black);
   font-family: var(--font-body);
@@ -1404,6 +1410,7 @@ h3,
 }
 
 .orma-archive-print-filters__action {
+  --print-action-wght: 400;
   flex: 0 0 auto;
   appearance: none;
   -webkit-appearance: none;
@@ -1413,19 +1420,27 @@ h3,
   background: transparent;
   color: var(--print-action-color, inherit);
   font: inherit;
+  font-weight: var(--print-action-wght);
+  font-variation-settings: 'wght' var(--print-action-wght);
   line-height: 1;
   text-transform: uppercase;
   cursor: default;
   display: inline-flex;
   align-items: center;
   justify-content: flex-start;
-  transition: color 0.25s cubic-bezier(0.25, 0.1, 0.25, 1), opacity 0.25s ease;
+  transition:
+    --print-action-wght 0.48s cubic-bezier(0.25, 0.1, 0.25, 1),
+    color 0.35s cubic-bezier(0.25, 0.1, 0.25, 1),
+    opacity 0.25s ease;
 }
 
 .orma-archive-print-filters__action:not(:disabled) {
   cursor: pointer;
-  font-weight: 700;
-  font-variation-settings: 'wght' 700;
+}
+
+.orma-archive-print-filters__action:not(:disabled):hover,
+.orma-archive-print-filters__action:not(:disabled):focus-visible {
+  --print-action-wght: 900;
 }
 
 .orma-archive-print-filters__action:focus-visible {
