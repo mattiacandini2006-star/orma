@@ -1644,7 +1644,8 @@ h3,
   opacity: 1;
 }
 
-.orma-archive-grid.is-print-mode .orma-archive-upload-tile:not(.orma-archive-print-tile) {
+.orma-archive-grid.is-print-mode .orma-archive-upload-tile:not(.orma-archive-print-tile),
+.orma-archive-grid.is-print-mode .orma-archive-tile {
   pointer-events: none;
 }
 

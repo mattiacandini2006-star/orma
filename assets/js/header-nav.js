@@ -1100,6 +1100,20 @@
       startBtn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
     }
 
+    grid
+      .querySelectorAll(
+        '.orma-archive-tile, .orma-archive-upload-tile:not(.orma-archive-print-tile) .orma-image__upload-link'
+      )
+      .forEach((el) => {
+        if (isActive) {
+          el.setAttribute('tabindex', '-1');
+          el.setAttribute('aria-disabled', 'true');
+        } else {
+          el.removeAttribute('tabindex');
+          el.removeAttribute('aria-disabled');
+        }
+      });
+
     if (filtersBar) {
       filtersBar.hidden = !isActive;
     }
