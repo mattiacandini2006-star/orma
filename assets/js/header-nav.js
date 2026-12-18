@@ -1072,11 +1072,21 @@
     }
 
     const isActive = toolbar.classList.contains('is-print-mode');
+    const actionsEl = toolbar.querySelector('[data-print-collection-actions]');
+    const startBtn = document.querySelector('[data-print-collection-start]');
     const toggleBtn = toolbar.querySelector('[data-print-collection-toggle]');
     const cancelBtn = toolbar.querySelector('[data-print-collection-cancel]');
     const labelEl = toolbar.querySelector('[data-print-collection-label]');
     const listEl = toolbar.querySelector('[data-print-collection-list]');
     const count = printCollectionSelected.length;
+
+    if (actionsEl) {
+      actionsEl.hidden = !isActive;
+    }
+
+    if (startBtn) {
+      startBtn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+    }
 
     if (toggleBtn) {
       toggleBtn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
@@ -1087,18 +1097,21 @@
     }
 
     if (labelEl) {
-      let nextLabel = 'RACCOLTA STAMPATA';
       if (isActive) {
-        nextLabel = count === 0 ? 'SELEZIONA I PROGETTI' : 'STAMPA RACCOLTA';
-      }
-      if (labelEl.dataset.targetLabel !== nextLabel) {
-        labelEl.dataset.targetLabel = nextLabel;
-        if (animateLabel) {
-          typewriterSwap(labelEl, nextLabel, { prop: 'textContent', charDelay: 38, pauseMs: 60 });
-        } else {
-          clearTypewriterTimers(labelEl);
-          labelEl.textContent = nextLabel;
+        const nextLabel = count === 0 ? 'SELEZIONA I PROGETTI' : 'STAMPA RACCOLTA';
+        if (labelEl.dataset.targetLabel !== nextLabel) {
+          labelEl.dataset.targetLabel = nextLabel;
+          if (animateLabel) {
+            typewriterSwap(labelEl, nextLabel, { prop: 'textContent', charDelay: 38, pauseMs: 60 });
+          } else {
+            clearTypewriterTimers(labelEl);
+            labelEl.textContent = nextLabel;
+          }
         }
+      } else {
+        clearTypewriterTimers(labelEl);
+        delete labelEl.dataset.targetLabel;
+        labelEl.textContent = '';
       }
     }
 
@@ -1158,6 +1171,32 @@
   }
 
   document.addEventListener('click', (event) => {
+    const startBtn = event.target.closest('[data-print-collection-start]');
+    if (startBtn) {
+      event.preventDefault();
+      const toolbar = document.querySelector('[data-archive-toolbar]');
+      const grid = document.querySelector('.orma-archive-grid');
+      if (!toolbar || !grid || toolbar.classList.contains('is-print-mode')) return;
+
+      const startTile = startBtn.closest('.orma-archive-print-tile');
+      const barColor =
+        (startTile && startTile.style.getPropertyValue('--tile-hover-bg').trim()) ||
+        (startTile && startTile.dataset.tileLastColor) ||
+        pickCtaColor();
+      const barInk = barColor === '#FFE733' ? '#333333' : '#ffffff';
+      toolbar.style.setProperty('--print-bar-bg', barColor);
+      toolbar.style.setProperty('--print-bar-ink', barInk);
+      if (startTile) {
+        clearArchiveTileHoverColor(startTile);
+      }
+
+      printCollectionSelected = [];
+      toolbar.classList.add('is-print-mode');
+      grid.classList.add('is-print-mode');
+      syncPrintCollectionUI();
+      return;
+    }
+
     const toggleBtn = event.target.closest('[data-print-collection-toggle]');
     if (toggleBtn) {
       event.preventDefault();

@@ -44,7 +44,7 @@ if ($formUrl !== '' || ($items && $items->isNotEmpty())):
       </button>
     </div>
     <div class="orma-archive-toolbar__selected" data-print-collection-list aria-live="polite"></div>
-    <div class="orma-archive-toolbar__actions">
+    <div class="orma-archive-toolbar__actions" data-print-collection-actions hidden>
       <button
         type="button"
         class="orma-archive-toolbar__cancel"
@@ -59,7 +59,7 @@ if ($formUrl !== '' || ($items && $items->isNotEmpty())):
         data-print-url="<?= esc(url('archivio/raccolta-stampata'), 'attr') ?>"
         aria-pressed="false"
       >
-        <span class="orma-archive-toolbar__label" data-print-collection-label>RACCOLTA STAMPATA</span>
+        <span class="orma-archive-toolbar__label" data-print-collection-label></span>
       </button>
     </div>
   </div>
@@ -92,6 +92,24 @@ if ($formUrl !== '' || ($items && $items->isNotEmpty())):
         </div>
         <figcaption>CARICA</figcaption>
       </a>
+    </figure>
+  <?php endif ?>
+  <?php if ($page->uid() === 'archivio'): ?>
+    <figure class="orma-image orma-image--upload orma-archive-upload-tile orma-archive-print-tile">
+      <button
+        type="button"
+        class="orma-image__upload-link orma-archive-print-tile__btn"
+        data-print-collection-start
+        aria-label="RACCOLTA STAMPATA"
+        aria-pressed="false"
+      >
+        <div class="orma-image__frame">
+          <svg width="306" height="307" viewBox="0 0 306 307" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M78 118.393H227V128.029H78V118.393ZM78 180.293H227V189.929H78V180.293Z" fill="currentColor"/>
+          </svg>
+        </div>
+        <figcaption>RACCOLTA STAMPATA</figcaption>
+      </button>
     </figure>
   <?php endif ?>
 
