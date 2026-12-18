@@ -44,16 +44,6 @@ if ($formUrl !== '' || ($items && $items->isNotEmpty())):
         </svg>
       </button>
     </div>
-    <div class="orma-archive-print-filters" data-print-filters hidden>
-      <button
-        type="button"
-        class="orma-archive-print-filters__action"
-        data-print-collection-open
-        data-print-url="<?= esc(url('archivio/raccolta-stampata'), 'attr') ?>"
-        disabled
-      >SELEZIONA I FILTRI</button>
-      <div class="orma-archive-print-filters__list" data-print-filters-list aria-live="polite"></div>
-    </div>
   </div>
 <?php endif ?>
 <div class="orma-archive-grid" data-archive-grid>
@@ -177,4 +167,67 @@ if ($formUrl !== '' || ($items && $items->isNotEmpty())):
   <?php endif ?>
   <p class="orma-archive-grid__empty" hidden>Nessun progetto trovato per i filtri selezionati.</p>
 </div>
+<?php if ($page->uid() === 'archivio'): ?>
+  <div
+    class="orma-print-modal"
+    data-print-modal
+    hidden
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="orma-print-modal-heading"
+  >
+    <div class="orma-print-modal__backdrop" data-print-modal-close></div>
+    <div class="orma-print-modal__dialog">
+      <header class="orma-print-modal__header">
+        <h2 class="orma-print-modal__heading" id="orma-print-modal-heading">Raccolta stampata</h2>
+        <button
+          type="button"
+          class="orma-print-modal__close"
+          data-print-modal-close
+          aria-label="Chiudi finestra stampa"
+        >
+          <svg viewBox="0 0 18 18" width="16" height="16" fill="none" aria-hidden="true" focusable="false">
+            <path d="M2 2L16 16M16 2L2 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+          </svg>
+        </button>
+      </header>
+
+      <div class="orma-print-modal__body">
+        <div class="orma-print-modal__section orma-print-modal__section--title">
+          <label class="orma-print-modal__label" for="orma-print-collection-title">Nome raccolta</label>
+          <input
+            id="orma-print-collection-title"
+            type="text"
+            class="orma-print-modal__title-input"
+            data-print-modal-title-input
+            placeholder="Raccolta stampata"
+            autocomplete="off"
+            autocapitalize="off"
+            maxlength="120"
+          >
+        </div>
+
+        <div class="orma-print-modal__groups" data-print-modal-groups></div>
+      </div>
+
+      <footer class="orma-print-modal__footer">
+        <div class="orma-print-modal__status">
+          <span class="orma-print-modal__count" data-print-modal-count aria-live="polite"></span>
+          <button
+            type="button"
+            class="orma-print-modal__reset"
+            data-print-modal-reset
+            hidden
+          >Azzera filtri</button>
+        </div>
+        <button
+          type="button"
+          class="orma-button orma-print-modal__submit"
+          data-print-modal-submit
+          data-print-url="<?= esc(url('archivio/raccolta-stampata'), 'attr') ?>"
+        >Vedi PDF</button>
+      </footer>
+    </div>
+  </div>
+<?php endif ?>
 <?php endif ?>

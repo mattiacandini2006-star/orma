@@ -3,13 +3,15 @@
   $projectCount = count($projects);
   $archiveUrl = $archivePage ? $archivePage->url() : url('archivio');
   $dateLabel = date('d.m.Y');
+  $customTitle = trim((string)($collectionTitle ?? ''));
+  $displayTitle = $customTitle !== '' ? $customTitle : 'Raccolta Stampata';
 ?>
 <!DOCTYPE html>
 <html lang="it">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Raccolta Stampata — <?= $site->title()->esc() ?></title>
+  <title><?= esc($displayTitle) ?> — <?= $site->title()->esc() ?></title>
   <style>
     @font-face {
       font-family: 'ABC Monument Grotesk';
@@ -476,7 +478,7 @@
 <body>
   <header class="orma-print-bar">
     <div class="orma-print-bar__info">
-      ORMA — RACCOLTA STAMPATA (<?= $projectCount ?> <?= $projectCount === 1 ? 'PROGETTO' : 'PROGETTI' ?>)
+      ORMA — <?= esc(mb_strtoupper($displayTitle, 'UTF-8')) ?> (<?= $projectCount ?> <?= $projectCount === 1 ? 'PROGETTO' : 'PROGETTI' ?>)
     </div>
     <div class="orma-print-bar__actions">
       <?php if ($projectCount > 0): ?>
@@ -518,7 +520,7 @@
         </div>
 
         <div class="orma-print-cover__hero">
-          <h1 class="orma-print-cover__title">RACCOLTA<br>STAMPATA</h1>
+          <h1 class="orma-print-cover__title"><?= $customTitle !== '' ? esc($customTitle) : 'RACCOLTA<br>STAMPATA' ?></h1>
           <p class="orma-print-cover__subtitle">
             <?= $projectCount ?> <?= $projectCount === 1 ? 'PROGETTO SELEZIONATO' : 'PROGETTI SELEZIONATI' ?>
           </p>

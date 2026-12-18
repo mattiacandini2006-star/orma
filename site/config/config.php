@@ -37,10 +37,14 @@ return [
           }
         }
 
+        $rawTitle = trim((string)get('titolo', ''));
+        $collectionTitle = $rawTitle !== '' ? mb_substr($rawTitle, 0, 120, 'UTF-8') : '';
+
         $html = snippet('print-collection', [
-          'site'        => $site,
-          'archivePage' => $archivePage,
-          'projects'    => $selectedProjects,
+          'site'            => $site,
+          'archivePage'     => $archivePage,
+          'projects'        => $selectedProjects,
+          'collectionTitle' => $collectionTitle,
         ], true);
 
         return new Response($html, 'text/html', 200);

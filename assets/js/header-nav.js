@@ -1510,120 +1510,363 @@
     }
   }
 
-  function syncPrintCollectionUI({ immediate = false } = {}) {
-    const grid = document.querySelector('.orma-archive-grid');
-    if (!grid) {
-      return;
-    }
+  const PRINT_MODAL_GROUP_LABELS = {
+    aa: 'A.A.',
+    anno: 'ANNO',
+    sezione: 'SEZIONE',
+    corso: 'CORSO',
+  };
 
-    const isActive = grid.classList.contains('is-print-mode');
-    const printTile = grid.querySelector('.orma-archive-print-tile');
-    const startBtn = document.querySelector('[data-print-collection-start]');
-    const filtersBar = document.querySelector('[data-print-filters]');
-    const actionBtn = document.querySelector('[data-print-collection-open]');
-    const filtersList = document.querySelector('[data-print-filters-list]');
+  let printModalSelected = {
+    aa: new Set(),
+    anno: new Set(),
+    sezione: new Set(),
+    corso: new Set(),
+  };
+  let printModalHasSyncedFromMenu = false;
 
-    if (isActive && printTile && !printTile.style.getPropertyValue('--tile-hover-bg')) {
-      applyArchiveTileHoverColor(printTile);
-    }
-
-    if (startBtn) {
-      startBtn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-    }
-
-    grid
-      .querySelectorAll(
-        '.orma-archive-tile, .orma-archive-upload-tile:not(.orma-archive-print-tile) .orma-image__upload-link'
-      )
-      .forEach((el) => {
-        if (isActive) {
-          el.setAttribute('tabindex', '-1');
-          el.setAttribute('aria-disabled', 'true');
-        } else {
-          el.removeAttribute('tabindex');
-          el.removeAttribute('aria-disabled');
-        }
-      });
-
-    const activeItems = isActive ? getActivePrintFilters() : [];
-    const visibleSlugs = isActive
-      ? Array.from(grid.querySelectorAll('.orma-archive-tile:not([hidden])'))
-          .map((tile) => tile.dataset.slug || '')
-          .filter(Boolean)
-      : [];
-
-    const actionText =
-      isActive && activeItems.length > 0 ? 'VEDI PDF' : 'SELEZIONA I FILTRI';
-
-    renderPrintFiltersBar(filtersBar, actionBtn, filtersList, {
-      isActive,
-      actionText,
-      items: activeItems,
-      hasVisibleProjects: visibleSlugs.length > 0,
-      immediate,
+  function resetPrintModalSelections() {
+    ARCHIVE_FILTER_KEYS.forEach((key) => {
+      printModalSelected[key].clear();
     });
   }
 
-  function exitPrintCollectionMode({ clearFilters = false, immediate = false } = {}) {
+  function getPrintModalAvailableOptions() {
+    const result = { aa: [], anno: [], sezione: [], corso: [] };
+    const menu = document.querySelector('.orma-archive-menu');
+
+    if (menu) {
+      ARCHIVE_FILTER_KEYS.forEach((key) => {
+        const list = menu.querySelector(`.orma-archive-menu__sublist[data-submenu="${key}"]`);
+        if (!list) return;
+        const seen = new Set();
+        list.querySelectorAll('.orma-archive-menu__item[data-option]').forEach((btn) => {
+          const value = (btn.dataset.option || btn.textContent || '').trim();
+          if (!value) return;
+          const norm = normalizeArchiveFilterValue(value, key);
+          if (seen.has(norm)) return;
+          seen.add(norm);
+          const li = btn.closest('li');
+          result[key].push({
+            value,
+            label: (btn.textContent || value).trim(),
+            year: li && li.dataset.year ? li.dataset.year.trim().toUpperCase() : '',
+          });
+        });
+      });
+      return result;
+    }
+
     const grid = document.querySelector('.orma-archive-grid');
-    let printTile = null;
     if (grid) {
-      printTile = grid.querySelector('.orma-archive-print-tile');
-      grid.classList.remove('is-print-mode');
+      const seenByKey = { aa: new Set(), anno: new Set(), sezione: new Set(), corso: new Set() };
+      grid.querySelectorAll('.orma-archive-tile').forEach((tile) => {
+        ARCHIVE_FILTER_KEYS.forEach((key) => {
+          const raw = String(tile.dataset[key] || '');
+          raw
+            .split(',')
+            .map((part) => part.trim())
+            .filter(Boolean)
+            .forEach((value) => {
+              const norm = normalizeArchiveFilterValue(value, key);
+              if (seenByKey[key].has(norm)) return;
+              seenByKey[key].add(norm);
+              result[key].push({ value, label: value, year: '' });
+            });
+        });
+      });
     }
-    if (printTile && !printTile.matches(':hover')) {
-      clearArchiveTileHoverColor(printTile);
+
+    return result;
+  }
+
+  function buildPrintModalGroups(modal) {
+    const container = modal ? modal.querySelector('[data-print-modal-groups]') : null;
+    if (!container) return;
+
+    const optionsByKey = getPrintModalAvailableOptions();
+    container.textContent = '';
+
+    ARCHIVE_FILTER_KEYS.forEach((key) => {
+      const options = optionsByKey[key] || [];
+      if (options.length === 0) return;
+
+      const group = document.createElement('div');
+      group.className = 'orma-print-modal__group';
+      group.dataset.printGroup = key;
+
+      const label = document.createElement('div');
+      label.className = 'orma-print-modal__label';
+      label.textContent = PRINT_MODAL_GROUP_LABELS[key] || key.toUpperCase();
+      group.appendChild(label);
+
+      const chips = document.createElement('div');
+      chips.className = 'orma-print-modal__chips';
+
+      options.forEach((opt) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'orma-print-modal__chip';
+        btn.dataset.printFilterKey = key;
+        btn.dataset.printFilterValue = opt.value;
+        if (opt.year) {
+          btn.dataset.year = opt.year;
+        }
+        btn.setAttribute('aria-pressed', 'false');
+        btn.textContent = opt.label;
+        chips.appendChild(btn);
+      });
+
+      group.appendChild(chips);
+      container.appendChild(group);
+    });
+  }
+
+  function getPrintModalMatchingSlugs() {
+    const grid = document.querySelector('.orma-archive-grid');
+    if (!grid) return [];
+
+    const tiles = Array.from(grid.querySelectorAll('.orma-archive-tile'));
+    const matching = [];
+
+    tiles.forEach((tile) => {
+      let ok = true;
+      for (let i = 0; i < ARCHIVE_FILTER_KEYS.length; i += 1) {
+        const key = ARCHIVE_FILTER_KEYS[i];
+        const selectedSet = printModalSelected[key];
+        if (selectedSet.size === 0) continue;
+
+        let matchedAny = false;
+        selectedSet.forEach((val) => {
+          if (tileMatchesArchiveFilter(tile.dataset[key], val, key)) {
+            matchedAny = true;
+          }
+        });
+        if (!matchedAny) {
+          ok = false;
+          break;
+        }
+      }
+
+      if (ok && tile.dataset.slug) {
+        matching.push(tile.dataset.slug);
+      }
+    });
+
+    return matching;
+  }
+
+  function syncPrintModalUI(modal) {
+    if (!modal) return;
+
+    const selectedYears = new Set(
+      Array.from(printModalSelected.anno).map((v) => String(v).trim().toUpperCase())
+    );
+
+    modal.querySelectorAll('.orma-print-modal__chip[data-print-filter-key="corso"]').forEach((chip) => {
+      const chipYear = (chip.dataset.year || '').trim().toUpperCase();
+      const shouldHide = selectedYears.size > 0 && chipYear !== '' && !selectedYears.has(chipYear);
+      chip.hidden = shouldHide;
+      if (shouldHide) {
+        const val = chip.dataset.printFilterValue || '';
+        printModalSelected.corso.delete(val);
+      }
+    });
+
+    modal.querySelectorAll('.orma-print-modal__chip').forEach((chip) => {
+      const key = chip.dataset.printFilterKey;
+      const val = chip.dataset.printFilterValue || '';
+      const isSelected = Boolean(key && printModalSelected[key] && printModalSelected[key].has(val));
+      chip.classList.toggle('is-selected', isSelected);
+      chip.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+      if (isSelected && !chip.style.getPropertyValue('--chip-bg')) {
+        const color = pickCtaColor(chip.dataset.chipLastColor);
+        chip.dataset.chipLastColor = color;
+        chip.style.setProperty('--chip-bg', color);
+        chip.style.setProperty('--chip-color', color === '#FFE733' ? '#333333' : '#ffffff');
+      } else if (!isSelected) {
+        chip.style.removeProperty('--chip-bg');
+        chip.style.removeProperty('--chip-color');
+      }
+    });
+
+    const totalSelected = ARCHIVE_FILTER_KEYS.reduce(
+      (sum, key) => sum + printModalSelected[key].size,
+      0
+    );
+    const matchingSlugs = getPrintModalMatchingSlugs();
+
+    const countEl = modal.querySelector('[data-print-modal-count]');
+    if (countEl) {
+      if (matchingSlugs.length === 0) {
+        countEl.textContent = 'NESSUN PROGETTO TROVATO';
+      } else if (totalSelected === 0) {
+        countEl.textContent =
+          matchingSlugs.length === 1
+            ? 'TUTTI I PROGETTI (1)'
+            : `TUTTI I PROGETTI (${matchingSlugs.length})`;
+      } else {
+        countEl.textContent =
+          matchingSlugs.length === 1
+            ? '1 PROGETTO SELEZIONATO'
+            : `${matchingSlugs.length} PROGETTI SELEZIONATI`;
+      }
     }
-    if (clearFilters) {
-      resetArchiveFilters();
+
+    const resetBtn = modal.querySelector('[data-print-modal-reset]');
+    if (resetBtn) {
+      resetBtn.hidden = totalSelected === 0;
     }
-    syncPrintCollectionUI({ immediate });
+
+    const submitBtn = modal.querySelector('[data-print-modal-submit]');
+    if (submitBtn) {
+      submitBtn.disabled = matchingSlugs.length === 0;
+      if (submitBtn.disabled) {
+        clearCtaHoverColor(submitBtn);
+      }
+    }
+  }
+
+  function openPrintModal() {
+    const modal = document.querySelector('[data-print-modal]');
+    if (!modal) return;
+
+    if (!printModalHasSyncedFromMenu) {
+      resetPrintModalSelections();
+      const menu = document.querySelector('.orma-archive-menu');
+      if (menu) {
+        ARCHIVE_FILTER_KEYS.forEach((key) => {
+          const trigger = menu.querySelector(
+            `.orma-archive-menu__bar .orma-archive-menu__item[data-filter="${key}"]`
+          );
+          const val = trigger && trigger.dataset.selectedValue ? trigger.dataset.selectedValue.trim() : '';
+          if (val) {
+            printModalSelected[key].add(val);
+          }
+        });
+      }
+      printModalHasSyncedFromMenu = true;
+    }
+
+    buildPrintModalGroups(modal);
+    syncPrintModalUI(modal);
+
+    modal.hidden = false;
+    document.body.classList.add('has-print-modal');
+
+    const startBtn = document.querySelector('[data-print-collection-start]');
+    if (startBtn) {
+      startBtn.setAttribute('aria-pressed', 'true');
+    }
+
+    const titleInput = modal.querySelector('[data-print-modal-title-input]');
+    if (titleInput) {
+      requestAnimationFrame(() => titleInput.focus());
+    }
+  }
+
+  function closePrintModal({ resetState = false } = {}) {
+    const modal = document.querySelector('[data-print-modal]');
+    if (modal) {
+      modal.hidden = true;
+    }
+    document.body.classList.remove('has-print-modal');
+
+    const startBtn = document.querySelector('[data-print-collection-start]');
+    if (startBtn) {
+      startBtn.setAttribute('aria-pressed', 'false');
+    }
+
+    if (resetState) {
+      resetPrintModalSelections();
+      printModalHasSyncedFromMenu = false;
+    }
+  }
+
+  function syncPrintCollectionUI() {
+    const modal = document.querySelector('[data-print-modal]');
+    if (modal && !modal.hidden) {
+      syncPrintModalUI(modal);
+    }
   }
 
   document.addEventListener('click', (event) => {
     const startBtn = event.target.closest('[data-print-collection-start]');
     if (startBtn) {
       event.preventDefault();
-      const grid = document.querySelector('.orma-archive-grid');
-      if (!grid) return;
-
-      const isActive = grid.classList.contains('is-print-mode');
-      if (!isActive) {
-        const printTile = grid.querySelector('.orma-archive-print-tile');
-        if (printTile && !printTile.style.getPropertyValue('--tile-hover-bg')) {
-          applyArchiveTileHoverColor(printTile);
-        }
-        grid.classList.add('is-print-mode');
-        syncPrintCollectionUI();
-        return;
-      }
-
-      exitPrintCollectionMode({ clearFilters: true });
+      openPrintModal();
       return;
     }
 
-    const openPdfBtn = event.target.closest('[data-print-collection-open]');
-    if (openPdfBtn) {
+    const closeTrigger = event.target.closest('[data-print-modal-close]');
+    if (closeTrigger) {
       event.preventDefault();
-      if (openPdfBtn.disabled) return;
-      const grid = document.querySelector('.orma-archive-grid');
-      if (!grid) return;
+      closePrintModal();
+      return;
+    }
 
-      const visibleSlugs = Array.from(grid.querySelectorAll('.orma-archive-tile:not([hidden])'))
-        .map((tile) => tile.dataset.slug || '')
-        .filter(Boolean);
+    const chip = event.target.closest('[data-print-filter-key]');
+    if (chip) {
+      event.preventDefault();
+      const modal = chip.closest('[data-print-modal]');
+      const key = chip.dataset.printFilterKey;
+      const val = chip.dataset.printFilterValue || '';
+      if (!key || !printModalSelected[key]) return;
 
-      if (visibleSlugs.length > 0) {
-        const baseUrl = openPdfBtn.dataset.printUrl || '/archivio/raccolta-stampata';
-        const targetUrl = `${baseUrl}?progetti=${encodeURIComponent(visibleSlugs.join(','))}`;
-        window.open(targetUrl, '_blank', 'noopener');
+      if (printModalSelected[key].has(val)) {
+        printModalSelected[key].delete(val);
+      } else {
+        printModalSelected[key].add(val);
       }
+      syncPrintModalUI(modal);
+      return;
+    }
+
+    const resetBtn = event.target.closest('[data-print-modal-reset]');
+    if (resetBtn) {
+      event.preventDefault();
+      const modal = resetBtn.closest('[data-print-modal]');
+      resetPrintModalSelections();
+      syncPrintModalUI(modal);
+      return;
+    }
+
+    const submitBtn = event.target.closest('[data-print-modal-submit]');
+    if (submitBtn) {
+      event.preventDefault();
+      if (submitBtn.disabled) return;
+      const modal = submitBtn.closest('[data-print-modal]');
+      const matchingSlugs = getPrintModalMatchingSlugs();
+      if (matchingSlugs.length === 0) return;
+
+      const baseUrl = submitBtn.dataset.printUrl || '/archivio/raccolta-stampata';
+      const params = new URLSearchParams();
+      params.set('progetti', matchingSlugs.join(','));
+
+      const titleInput = modal ? modal.querySelector('[data-print-modal-title-input]') : null;
+      const customTitle = titleInput ? titleInput.value.trim() : '';
+      if (customTitle !== '') {
+        params.set('titolo', customTitle);
+      }
+
+      const targetUrl = `${baseUrl}?${params.toString()}`;
+      window.open(targetUrl, '_blank', 'noopener');
       return;
     }
   });
 
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      const modal = document.querySelector('[data-print-modal]');
+      if (modal && !modal.hidden) {
+        event.preventDefault();
+        closePrintModal();
+      }
+    }
+  });
+
   window.addEventListener('orma:navigate', () => {
-    exitPrintCollectionMode({ immediate: true });
+    closePrintModal({ resetState: true });
   });
 
   document.addEventListener('click', (event) => {
