@@ -74,6 +74,12 @@
   initial-value: 400;
 }
 
+@property --print-chip-wght {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 400;
+}
+
 :root {
   --color-black: #333333;
   --color-white: #ffffff;
@@ -1866,47 +1872,57 @@ body.has-print-modal {
 }
 
 .orma-print-modal__chips {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 20px;
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  column-gap: var(--grid-gutter);
   row-gap: 10px;
+  align-items: start;
+  justify-items: start;
+}
+
+.orma-print-modal__group:not([data-print-group='corso']) .orma-print-modal__chip {
+  grid-column: span 2;
+  white-space: nowrap;
+}
+
+.orma-print-modal__group[data-print-group='corso'] .orma-print-modal__chips {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.orma-print-modal__group[data-print-group='corso'] .orma-print-modal__chip {
+  white-space: normal;
+  line-height: 1.15;
 }
 
 .orma-print-modal__chip {
+  --print-chip-wght: 400;
   appearance: none;
   -webkit-appearance: none;
-  border: 1px solid rgba(51, 51, 51, 0.28);
+  border: 0;
   border-radius: 0;
   margin: 0;
-  padding: 8px 14px;
-  background-color: transparent;
-  color: var(--color-black);
+  padding: 0;
+  background: none;
+  color: var(--chip-color, var(--color-black));
   font-family: var(--font-body);
-  font-weight: 400;
-  font-variation-settings: 'wght' 400;
+  font-weight: var(--print-chip-wght);
+  font-variation-settings: 'wght' var(--print-chip-wght);
   font-size: 15px;
   line-height: 1;
   text-transform: uppercase;
   text-align: left;
   cursor: pointer;
   transition:
-    background-color 0.22s ease,
-    border-color 0.22s ease,
-    color 0.22s ease;
+    --print-chip-wght 0.48s cubic-bezier(0.25, 0.1, 0.25, 1),
+    color 0.35s cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
 .orma-print-modal__chip:hover,
-.orma-print-modal__chip:focus-visible {
-  border-color: var(--color-black);
-  outline: none;
-}
-
+.orma-print-modal__chip:focus-visible,
+.orma-print-modal__chip:active,
 .orma-print-modal__chip.is-selected {
-  background-color: var(--chip-bg, var(--color-black));
-  border-color: var(--chip-bg, var(--color-black));
-  color: var(--chip-color, var(--color-white));
-  font-weight: 700;
-  font-variation-settings: 'wght' 700;
+  --print-chip-wght: 900;
+  outline: none;
 }
 
 .orma-print-modal__chip[hidden] {
@@ -1996,6 +2012,15 @@ body.has-print-modal {
   .orma-print-modal__body {
     margin-top: 20px;
     gap: 20px;
+  }
+
+  .orma-print-modal__chips,
+  .orma-print-modal__group[data-print-group='corso'] .orma-print-modal__chips {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .orma-print-modal__group:not([data-print-group='corso']) .orma-print-modal__chip {
+    grid-column: span 1;
   }
 
   .orma-print-modal__footer {

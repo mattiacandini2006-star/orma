@@ -134,6 +134,15 @@
       applyTextAccentColor(printAction, '--print-action-color');
     }
 
+    const printChip = event.target.closest('.orma-print-modal__chip');
+    if (
+      printChip &&
+      !printChip.classList.contains('is-selected') &&
+      (!event.relatedTarget || !printChip.contains(event.relatedTarget))
+    ) {
+      applyTextAccentColor(printChip, '--chip-color');
+    }
+
     const projectMedia = event.target.closest('.orma-project__image, .orma-video-player');
     if (projectMedia && (!event.relatedTarget || !projectMedia.contains(event.relatedTarget))) {
       applyProjectMediaGlowColor(projectMedia);
@@ -192,6 +201,15 @@
     const printAction = event.target.closest('.orma-archive-print-filters__action');
     if (printAction && (!event.relatedTarget || !printAction.contains(event.relatedTarget))) {
       clearTextAccentColor(printAction, '--print-action-color');
+    }
+
+    const printChip = event.target.closest('.orma-print-modal__chip');
+    if (
+      printChip &&
+      !printChip.classList.contains('is-selected') &&
+      (!event.relatedTarget || !printChip.contains(event.relatedTarget))
+    ) {
+      clearTextAccentColor(printChip, '--chip-color');
     }
   });
 
@@ -1679,14 +1697,16 @@
       const isSelected = Boolean(key && printModalSelected[key] && printModalSelected[key].has(val));
       chip.classList.toggle('is-selected', isSelected);
       chip.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
-      if (isSelected && !chip.style.getPropertyValue('--chip-bg')) {
-        const color = pickCtaColor(chip.dataset.chipLastColor);
-        chip.dataset.chipLastColor = color;
-        chip.style.setProperty('--chip-bg', color);
-        chip.style.setProperty('--chip-color', color === '#FFE733' ? '#333333' : '#ffffff');
+      if (isSelected && !chip.dataset.chipSelectedColor) {
+        const color = chip.style.getPropertyValue('--chip-color').trim() || pickCtaColor(chip.dataset.accentLastColor);
+        chip.dataset.accentLastColor = color;
+        chip.dataset.chipSelectedColor = color;
+        chip.style.setProperty('--chip-color', color);
       } else if (!isSelected) {
-        chip.style.removeProperty('--chip-bg');
-        chip.style.removeProperty('--chip-color');
+        delete chip.dataset.chipSelectedColor;
+        if (!chip.matches(':hover')) {
+          chip.style.removeProperty('--chip-color');
+        }
       }
     });
 
