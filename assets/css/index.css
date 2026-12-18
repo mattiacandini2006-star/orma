@@ -979,7 +979,7 @@ h3,
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--grid-gutter);
-  align-items: start;
+  align-items: center;
   padding: 20px 0;
 }
 
@@ -996,7 +996,7 @@ h3,
 .orma-book__author {
   grid-column: 10 / span 3;
   justify-self: end;
-  align-self: start;
+  align-self: center;
   text-align: right;
   white-space: nowrap;
   font-family: var(--font-body);
