@@ -1280,51 +1280,64 @@
       actionBtn.textContent = '';
     }
 
-    // Animate action button text (SELEZIONA I FILTRI <-> VEDI PDF)
-    if (actionBtn) {
+    const scheduleActionTextSwap = (startAt) => {
+      if (!actionBtn) return 0;
       const currentAction = actionBtn.textContent || '';
-      if (currentAction !== actionText) {
-        const currentChars = Array.from(currentAction);
-        const nextChars = Array.from(actionText);
-        let commonChars = 0;
-        while (
-          commonChars < currentChars.length &&
-          commonChars < nextChars.length &&
-          currentChars[commonChars] === nextChars[commonChars]
-        ) {
-          commonChars += 1;
-        }
-
-        let actionElapsed = 40;
-        for (let len = currentChars.length - 1; len >= commonChars; len -= 1) {
-          const slice = currentChars.slice(0, len).join('');
-          const timerId = window.setTimeout(() => {
-            if (actionBtn.isConnected) {
-              actionBtn.textContent = slice;
-            }
-          }, actionElapsed);
-          printFilterTypeTimers.push(timerId);
-          actionElapsed += BREADCRUMB_CHAR_DELAY_MS;
-        }
-
-        if (currentChars.length > commonChars && nextChars.length > commonChars) {
-          actionElapsed += BREADCRUMB_SEP_PAUSE_MS;
-        }
-
-        for (let len = commonChars + 1; len <= nextChars.length; len += 1) {
-          const slice = nextChars.slice(0, len).join('');
-          const timerId = window.setTimeout(() => {
-            if (actionBtn.isConnected) {
-              actionBtn.textContent = slice;
-            }
-          }, actionElapsed);
-          printFilterTypeTimers.push(timerId);
-          actionElapsed += BREADCRUMB_CHAR_DELAY_MS;
-        }
+      if (currentAction === actionText) {
+        return 0;
       }
+      const currentChars = Array.from(currentAction);
+      const nextChars = Array.from(actionText);
+      let commonChars = 0;
+      while (
+        commonChars < currentChars.length &&
+        commonChars < nextChars.length &&
+        currentChars[commonChars] === nextChars[commonChars]
+      ) {
+        commonChars += 1;
+      }
+
+      let actionElapsed = startAt;
+      for (let len = currentChars.length - 1; len >= commonChars; len -= 1) {
+        const slice = currentChars.slice(0, len).join('');
+        const timerId = window.setTimeout(() => {
+          if (actionBtn.isConnected) {
+            actionBtn.textContent = slice;
+          }
+        }, actionElapsed);
+        printFilterTypeTimers.push(timerId);
+        actionElapsed += BREADCRUMB_CHAR_DELAY_MS;
+      }
+
+      if (currentChars.length > commonChars && nextChars.length > commonChars) {
+        actionElapsed += BREADCRUMB_SEP_PAUSE_MS;
+      }
+
+      for (let len = commonChars + 1; len <= nextChars.length; len += 1) {
+        const slice = nextChars.slice(0, len).join('');
+        const timerId = window.setTimeout(() => {
+          if (actionBtn.isConnected) {
+            actionBtn.textContent = slice;
+          }
+        }, actionElapsed);
+        printFilterTypeTimers.push(timerId);
+        actionElapsed += BREADCRUMB_CHAR_DELAY_MS;
+      }
+
+      return actionElapsed;
+    };
+
+    // When entering/adding filters: swap action label (SELEZIONA I FILTRI -> VEDI PDF) FIRST,
+    // then type the selected filters next to it.
+    let actionEndElapsed = 0;
+    if (items.length > 0) {
+      actionEndElapsed = scheduleActionTextSwap(40);
     }
 
     if (!filtersList) {
+      if (items.length === 0) {
+        scheduleActionTextSwap(40);
+      }
       return;
     }
 
@@ -1485,8 +1498,15 @@
         });
       };
 
-      const startTimer = window.setTimeout(appendNewItems, elapsed);
+      const appendStartAt =
+        actionEndElapsed > 0
+          ? Math.max(elapsed, actionEndElapsed + BREADCRUMB_SEP_PAUSE_MS)
+          : elapsed;
+      const startTimer = window.setTimeout(appendNewItems, appendStartAt);
       printFilterTypeTimers.push(startTimer);
+    } else if (items.length === 0) {
+      const swapStartAt = elapsed > 40 ? elapsed + BREADCRUMB_SEP_PAUSE_MS : 40;
+      scheduleActionTextSwap(swapStartAt);
     }
   }
 
