@@ -1859,7 +1859,7 @@ body.has-print-modal {
   font-family: var(--font-body);
   font-weight: 400;
   font-variation-settings: 'wght' 400;
-  font-size: 16px;
+  font-size: 12px;
   line-height: 1.35;
   text-transform: uppercase;
   color: var(--color-black);
