@@ -47,6 +47,14 @@
     el.style.removeProperty(cssVar);
   }
 
+  function isPrintTileSelected(tile) {
+    return Boolean(
+      tile &&
+        tile.classList.contains('orma-archive-print-tile') &&
+        tile.closest('.orma-archive-grid.is-print-mode')
+    );
+  }
+
   function applyArchiveTileHoverColor(tile) {
     const color = pickCtaColor(tile.dataset.tileLastColor);
     tile.dataset.tileLastColor = color;
@@ -55,6 +63,9 @@
   }
 
   function clearArchiveTileHoverColor(tile) {
+    if (isPrintTileSelected(tile)) {
+      return;
+    }
     tile.style.removeProperty('--tile-hover-color');
   }
 
@@ -108,9 +119,19 @@
     const archiveTile = event.target.closest('.orma-archive-tile, .orma-archive-upload-tile');
     if (
       archiveTile &&
+      !isPrintTileSelected(archiveTile) &&
       (!event.relatedTarget || !archiveTile.contains(event.relatedTarget))
     ) {
       applyArchiveTileHoverColor(archiveTile);
+    }
+
+    const printAction = event.target.closest('.orma-archive-print-filters__action');
+    if (
+      printAction &&
+      !printAction.disabled &&
+      (!event.relatedTarget || !printAction.contains(event.relatedTarget))
+    ) {
+      applyTextAccentColor(printAction, '--print-action-color');
     }
 
     const projectMedia = event.target.closest('.orma-project__image, .orma-video-player');
@@ -167,6 +188,11 @@
     if (archiveTile && (!event.relatedTarget || !archiveTile.contains(event.relatedTarget))) {
       clearArchiveTileHoverColor(archiveTile);
     }
+
+    const printAction = event.target.closest('.orma-archive-print-filters__action');
+    if (printAction && (!event.relatedTarget || !printAction.contains(event.relatedTarget))) {
+      clearTextAccentColor(printAction, '--print-action-color');
+    }
   });
 
   function clearAllStaleAccents() {
@@ -208,6 +234,11 @@
     document.querySelectorAll('.orma-archive-tile, .orma-archive-upload-tile').forEach((el) => {
       if (!el.matches(':hover')) {
         clearArchiveTileHoverColor(el);
+      }
+    });
+    document.querySelectorAll('.orma-archive-print-filters__action').forEach((el) => {
+      if (!el.matches(':hover') || el.disabled) {
+        clearTextAccentColor(el, '--print-action-color');
       }
     });
   }
@@ -257,8 +288,13 @@
     }
 
     const archiveTile = event.target.closest('.orma-archive-tile, .orma-archive-upload-tile');
-    if (archiveTile && event.target.matches(':focus-visible')) {
+    if (archiveTile && !isPrintTileSelected(archiveTile) && event.target.matches(':focus-visible')) {
       applyArchiveTileHoverColor(archiveTile);
+    }
+
+    const printAction = event.target.closest('.orma-archive-print-filters__action');
+    if (printAction && !printAction.disabled && printAction.matches(':focus-visible')) {
+      applyTextAccentColor(printAction, '--print-action-color');
     }
 
     const pdfCta = event.target.closest('.orma-pdf-viewer__open-cta, .orma-pdf-viewer__arrow');
@@ -309,6 +345,11 @@
     const archiveTile = event.target.closest('.orma-archive-tile, .orma-archive-upload-tile');
     if (archiveTile && !archiveTile.matches(':hover')) {
       clearArchiveTileHoverColor(archiveTile);
+    }
+
+    const printAction = event.target.closest('.orma-archive-print-filters__action');
+    if (printAction && !printAction.matches(':hover')) {
+      clearTextAccentColor(printAction, '--print-action-color');
     }
   });
 
@@ -1092,9 +1133,15 @@
     }
 
     const isActive = grid.classList.contains('is-print-mode');
+    const printTile = grid.querySelector('.orma-archive-print-tile');
     const startBtn = document.querySelector('[data-print-collection-start]');
     const filtersBar = document.querySelector('[data-print-filters]');
+    const actionBtn = document.querySelector('[data-print-collection-open]');
     const filtersList = document.querySelector('[data-print-filters-list]');
+
+    if (isActive && printTile && !printTile.style.getPropertyValue('--tile-hover-bg')) {
+      applyArchiveTileHoverColor(printTile);
+    }
 
     if (startBtn) {
       startBtn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
@@ -1118,10 +1165,30 @@
       filtersBar.hidden = !isActive;
     }
 
+    const activeItems = isActive ? getActivePrintFilters() : [];
+    const visibleSlugs = isActive
+      ? Array.from(grid.querySelectorAll('.orma-archive-tile:not([hidden])'))
+          .map((tile) => tile.dataset.slug || '')
+          .filter(Boolean)
+      : [];
+
+    if (actionBtn) {
+      if (isActive && activeItems.length > 0) {
+        actionBtn.textContent = 'VEDI PDF';
+        actionBtn.disabled = visibleSlugs.length === 0;
+        if (actionBtn.disabled) {
+          clearTextAccentColor(actionBtn, '--print-action-color');
+        }
+      } else {
+        actionBtn.textContent = 'SELEZIONA I FILTRI';
+        actionBtn.disabled = true;
+        clearTextAccentColor(actionBtn, '--print-action-color');
+      }
+    }
+
     if (filtersList) {
       filtersList.textContent = '';
       if (isActive) {
-        const activeItems = getActivePrintFilters();
         activeItems.forEach((label, idx) => {
           if (idx > 0) {
             const sep = document.createElement('span');
@@ -1141,8 +1208,13 @@
 
   function exitPrintCollectionMode({ clearFilters = false } = {}) {
     const grid = document.querySelector('.orma-archive-grid');
+    let printTile = null;
     if (grid) {
+      printTile = grid.querySelector('.orma-archive-print-tile');
       grid.classList.remove('is-print-mode');
+    }
+    if (printTile && !printTile.matches(':hover')) {
+      clearArchiveTileHoverColor(printTile);
     }
     if (clearFilters) {
       resetArchiveFilters();
@@ -1159,42 +1231,36 @@
 
       const isActive = grid.classList.contains('is-print-mode');
       if (!isActive) {
+        const printTile = grid.querySelector('.orma-archive-print-tile');
+        if (printTile && !printTile.style.getPropertyValue('--tile-hover-bg')) {
+          applyArchiveTileHoverColor(printTile);
+        }
         grid.classList.add('is-print-mode');
         syncPrintCollectionUI();
         return;
       }
 
-      const activeFilters = getActivePrintFilters();
+      exitPrintCollectionMode({ clearFilters: true });
+      return;
+    }
+
+    const openPdfBtn = event.target.closest('[data-print-collection-open]');
+    if (openPdfBtn) {
+      event.preventDefault();
+      if (openPdfBtn.disabled) return;
+      const grid = document.querySelector('.orma-archive-grid');
+      if (!grid) return;
+
       const visibleSlugs = Array.from(grid.querySelectorAll('.orma-archive-tile:not([hidden])'))
         .map((tile) => tile.dataset.slug || '')
         .filter(Boolean);
 
-      if (activeFilters.length > 0 && visibleSlugs.length > 0) {
-        const baseUrl = startBtn.dataset.printUrl || '/archivio/raccolta-stampata';
+      if (visibleSlugs.length > 0) {
+        const baseUrl = openPdfBtn.dataset.printUrl || '/archivio/raccolta-stampata';
         const targetUrl = `${baseUrl}?progetti=${encodeURIComponent(visibleSlugs.join(','))}`;
         window.open(targetUrl, '_blank', 'noopener');
-        exitPrintCollectionMode();
-      } else if (activeFilters.length === 0) {
-        exitPrintCollectionMode();
       }
       return;
-    }
-
-    const cancelBtn = event.target.closest('[data-print-collection-cancel]');
-    if (cancelBtn) {
-      event.preventDefault();
-      exitPrintCollectionMode({ clearFilters: true });
-      return;
-    }
-  });
-
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
-      const grid = document.querySelector('.orma-archive-grid.is-print-mode');
-      if (grid) {
-        event.preventDefault();
-        exitPrintCollectionMode({ clearFilters: true });
-      }
     }
   });
 

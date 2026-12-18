@@ -45,13 +45,14 @@ if ($formUrl !== '' || ($items && $items->isNotEmpty())):
       </button>
     </div>
     <div class="orma-archive-print-filters" data-print-filters hidden>
-      <div class="orma-archive-print-filters__list" data-print-filters-list aria-live="polite"></div>
       <button
         type="button"
-        class="orma-archive-print-filters__cancel"
-        data-print-collection-cancel
-        aria-label="Annulla stampa"
-      >X</button>
+        class="orma-archive-print-filters__action"
+        data-print-collection-open
+        data-print-url="<?= esc(url('archivio/raccolta-stampata'), 'attr') ?>"
+        disabled
+      >SELEZIONA I FILTRI</button>
+      <div class="orma-archive-print-filters__list" data-print-filters-list aria-live="polite"></div>
     </div>
   </div>
 <?php endif ?>
@@ -96,8 +97,9 @@ if ($formUrl !== '' || ($items && $items->isNotEmpty())):
         aria-pressed="false"
       >
         <div class="orma-image__frame">
-          <svg width="306" height="307" viewBox="0 0 306 307" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <path d="M78 118.393H227V128.029H78V118.393ZM78 180.293H227V189.929H78V180.293Z" fill="currentColor"/>
+          <svg class="orma-archive-print-tile__icon" width="306" height="307" viewBox="0 0 306 307" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect class="orma-archive-print-tile__bar orma-archive-print-tile__bar--top" x="78" y="118.393" width="149" height="9.636" fill="currentColor"/>
+            <rect class="orma-archive-print-tile__bar orma-archive-print-tile__bar--bottom" x="78" y="180.293" width="149" height="9.636" fill="currentColor"/>
           </svg>
         </div>
         <figcaption>STAMPA</figcaption>
