@@ -192,21 +192,35 @@ if ($formUrl !== '' || ($items && $items->isNotEmpty())):
         </button>
       </header>
 
-      <div class="orma-print-modal__body">
-        <div class="orma-print-modal__section orma-print-modal__section--title">
-          <label class="orma-print-modal__label" for="orma-print-collection-title">Nome raccolta</label>
+      <div class="orma-print-modal__title-bar">
+        <label class="orma-archive-search__field">
           <input
             id="orma-print-collection-title"
-            type="text"
-            class="orma-print-modal__title-input"
+            type="search"
+            class="orma-archive-search__input orma-print-modal__title-input"
             data-print-modal-title-input
-            placeholder="Raccolta stampata"
+            placeholder="NOME RACCOLTA"
+            aria-label="Nome raccolta"
             autocomplete="off"
             autocapitalize="off"
+            spellcheck="false"
             maxlength="120"
           >
-        </div>
+        </label>
+        <button
+          type="button"
+          class="orma-archive-search__clear"
+          data-print-modal-title-clear
+          aria-label="Cancella nome raccolta"
+          hidden
+        >
+          <svg viewBox="0 0 15 15" width="12" height="12" fill="none" aria-hidden="true" focusable="false">
+            <path d="M2 2L13 13M13 2L2 13" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" />
+          </svg>
+        </button>
+      </div>
 
+      <div class="orma-print-modal__body">
         <div class="orma-print-modal__groups" data-print-modal-groups></div>
       </div>
 

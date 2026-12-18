@@ -1760,8 +1760,15 @@
     }
 
     const titleInput = modal.querySelector('[data-print-modal-title-input]');
+    const titleClear = modal.querySelector('[data-print-modal-title-clear]');
     if (titleInput) {
-      requestAnimationFrame(() => titleInput.focus());
+      clearTypewriterTimers(titleInput);
+      if (titleInput.value === '') {
+        titleInput.placeholder = 'NOME RACCOLTA';
+      }
+      if (titleClear) {
+        titleClear.hidden = titleInput.value.trim() === '';
+      }
     }
   }
 
@@ -1831,6 +1838,21 @@
       return;
     }
 
+    const titleClearBtn = event.target.closest('[data-print-modal-title-clear]');
+    if (titleClearBtn) {
+      event.preventDefault();
+      const modal = titleClearBtn.closest('[data-print-modal]');
+      const titleInput = modal ? modal.querySelector('[data-print-modal-title-input]') : null;
+      if (titleInput) {
+        clearTypewriterTimers(titleInput);
+        titleInput.value = '';
+        titleInput.placeholder = '';
+        titleClearBtn.hidden = true;
+        titleInput.focus();
+      }
+      return;
+    }
+
     const submitBtn = event.target.closest('[data-print-modal-submit]');
     if (submitBtn) {
       event.preventDefault();
@@ -1855,8 +1877,52 @@
     }
   });
 
+  document.addEventListener('input', (event) => {
+    const titleInput = event.target.closest('[data-print-modal-title-input]');
+    if (!titleInput) return;
+    if (titleInput.value !== '') {
+      clearTypewriterTimers(titleInput);
+      titleInput.placeholder = '';
+    }
+    const modal = titleInput.closest('[data-print-modal]');
+    const titleClear = modal ? modal.querySelector('[data-print-modal-title-clear]') : null;
+    if (titleClear) {
+      titleClear.hidden = titleInput.value.trim() === '';
+    }
+  });
+
+  document.addEventListener('focusin', (event) => {
+    const titleInput = event.target.closest('[data-print-modal-title-input]');
+    if (!titleInput) return;
+    if (titleInput.value === '') {
+      typewriterSwap(titleInput, '', { prop: 'placeholder', charDelay: 60, pauseMs: 0 });
+    }
+  });
+
+  document.addEventListener('focusout', (event) => {
+    const titleInput = event.target.closest('[data-print-modal-title-input]');
+    if (!titleInput) return;
+    if (titleInput.value === '') {
+      typewriterSwap(titleInput, 'NOME RACCOLTA', { prop: 'placeholder', charDelay: 60, pauseMs: 0 });
+    }
+  });
+
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
+      const titleInput = event.target.closest('[data-print-modal-title-input]');
+      if (titleInput && titleInput.value !== '') {
+        event.preventDefault();
+        clearTypewriterTimers(titleInput);
+        titleInput.value = '';
+        titleInput.placeholder = '';
+        const modal = titleInput.closest('[data-print-modal]');
+        const titleClear = modal ? modal.querySelector('[data-print-modal-title-clear]') : null;
+        if (titleClear) {
+          titleClear.hidden = true;
+        }
+        return;
+      }
+
       const modal = document.querySelector('[data-print-modal]');
       if (modal && !modal.hidden) {
         event.preventDefault();
