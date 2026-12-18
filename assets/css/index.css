@@ -1078,8 +1078,11 @@ h3,
 }
 
 .orma-book__publisher {
-  grid-column: 11 / span 2;
+  grid-column: 10 / span 3;
+  justify-self: end;
   align-self: end;
+  text-align: right;
+  white-space: nowrap;
   font-family: var(--font-body);
   font-size: 16px;
   line-height: 1.3;
