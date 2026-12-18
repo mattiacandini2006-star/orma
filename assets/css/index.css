@@ -1846,13 +1846,13 @@ body.has-print-modal {
 .orma-print-modal__group {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .orma-print-modal__groups {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 40px;
 }
 
 .orma-print-modal__label {
@@ -1868,7 +1868,7 @@ body.has-print-modal {
 .orma-print-modal__chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 20px;
 }
 
 .orma-print-modal__chip {
@@ -1883,8 +1883,8 @@ body.has-print-modal {
   font-family: var(--font-body);
   font-weight: 400;
   font-variation-settings: 'wght' 400;
-  font-size: 13px;
-  line-height: 1.15;
+  font-size: 15px;
+  line-height: 1;
   text-transform: uppercase;
   text-align: left;
   cursor: pointer;
