@@ -1466,7 +1466,7 @@ h3,
   font-variation-settings: 'wght' 400;
   font-size: 15px;
   line-height: 1;
-  text-transform: uppercase;
+  text-transform: none;
   outline: none;
 }
 

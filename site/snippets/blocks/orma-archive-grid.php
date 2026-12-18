@@ -28,6 +28,7 @@ if ($formUrl !== '' || ($items && $items->isNotEmpty())):
           placeholder="CERCA"
           aria-label="Cerca nell'archivio"
           autocomplete="off"
+          autocapitalize="off"
           spellcheck="false"
         >
       </label>
