@@ -100,7 +100,7 @@ if ($formUrl !== '' || ($items && $items->isNotEmpty())):
         type="button"
         class="orma-image__upload-link orma-archive-print-tile__btn"
         data-print-collection-start
-        aria-label="RACCOLTA STAMPATA"
+        aria-label="STAMPA"
         aria-pressed="false"
       >
         <div class="orma-image__frame">
@@ -108,7 +108,7 @@ if ($formUrl !== '' || ($items && $items->isNotEmpty())):
             <path d="M78 118.393H227V128.029H78V118.393ZM78 180.293H227V189.929H78V180.293Z" fill="currentColor"/>
           </svg>
         </div>
-        <figcaption>RACCOLTA STAMPATA</figcaption>
+        <figcaption>STAMPA</figcaption>
       </button>
     </figure>
   <?php endif ?>
